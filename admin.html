@@ -1997,6 +1997,30 @@
             <textarea class="form-control" id="footer_lema" oninput="markDirty()">«Integración de Sombra y Luz con soberanía personal, respeto a tus tiempos y amor incondicional.»</textarea>
           </div>
         </div>
+
+        <div class="card searchable-card" style="margin-top: 1.5rem;">
+          <h2 class="card-title"><span class="material-symbols-outlined">graphic_eq</span> Agente de Voz IA (ElevenLabs)</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.15rem;">
+            Activa u oculta el asistente conversacional de voz en todas las páginas públicas del sitio web.
+          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--surface-dim, #f8f5ef); border: 1px solid rgba(116, 136, 115, 0.22); border-radius: 12px; margin-bottom: 1rem; flex-wrap: wrap;">
+            <label for="widget-elevenlabs-active" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600; color: var(--text-dark, #2f342e); margin: 0;">
+              <input type="checkbox" id="widget-elevenlabs-active" checked onchange="updateElevenLabsStatusBadge(); markDirty();" style="width: 20px; height: 20px; accent-color: var(--primary, #614d38); cursor: pointer;">
+              <span>Mostrar Agente de Voz IA en la web</span>
+            </label>
+            <span id="widget-elevenlabs-status" style="font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; background: #e8f5e9; color: #2e7d32;">ACTIVO EN LA WEB</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>ID del Agente ElevenLabs</span><span class="form-tag">elevenlabsAgentId</span></label>
+            <input type="text" class="form-control" id="widget-elevenlabs-agent-id" value="agent_4301m6vny004frp8mgcqy6cb1xyj" oninput="markDirty()">
+          </div>
+          <div style="margin-top: 1rem;">
+            <button type="button" class="btn btn-primary" onclick="saveAllCms()">
+              <span class="material-symbols-outlined">save</span>
+              <span>Guardar Estado del Agente</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- ===================================================================
@@ -2181,11 +2205,15 @@
       
       fetch('/api/cms', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({ promo: promoData })
       })
-      .then(res => res.json())
+      .then(res => {
+        if (handleAdminUnauthorized(res)) return null;
+        return res.json();
+      })
       .then(result => {
+        if (!result) return;
         showToast('✦ ¡Tirilla de Promoción guardada y sincronizada en el servidor!');
         isDirty = false;
         const bar = document.getElementById('floatingSaveBar');
@@ -2629,14 +2657,18 @@
       
       fetch('/api/cms', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({
           landingKey: 'landing' + num,
           landing: data
         })
       })
-      .then(res => res.json())
-      .then(() => {
+      .then(res => {
+        if (handleAdminUnauthorized(res)) return null;
+        return res.json();
+      })
+      .then(result => {
+        if (!result) return;
         showToast('✦ ¡Landing ' + num + ' guardada y publicada en el servidor!');
       })
       .catch(() => {
@@ -2660,12 +2692,27 @@
       }
     }
 
+    function updateElevenLabsStatusBadge() {
+      const cb = document.getElementById('widget-elevenlabs-active');
+      const badge = document.getElementById('widget-elevenlabs-status');
+      if (!cb || !badge) return;
+      if (cb.checked) {
+        badge.textContent = 'ACTIVO EN LA WEB';
+        badge.style.background = '#e8f5e9';
+        badge.style.color = '#2e7d32';
+      } else {
+        badge.textContent = 'OCULTO EN LA WEB';
+        badge.style.background = '#fbe9e7';
+        badge.style.color = '#c62828';
+      }
+    }
+
     // SINCRONIZACIÓN MAESTRA CON EL SERVIDOR NODE/EXPRESS (/api/cms)
     function syncCmsWithServer() {
       // 1. Recoger datos de todas las páginas de CMS
       const cmsData = {};
       document.querySelectorAll('input[id], textarea[id]').forEach(input => {
-        if (!input.id.startsWith('l1-') && !input.id.startsWith('l2-') && !input.id.startsWith('l3-') && !input.id.startsWith('promo-') && input.id !== 'quickSearchInput') {
+        if (!input.id.startsWith('l1-') && !input.id.startsWith('l2-') && !input.id.startsWith('l3-') && !input.id.startsWith('promo-') && !input.id.startsWith('widget-') && input.id !== 'quickSearchInput') {
           cmsData[input.id] = input.value;
         }
       });
@@ -2681,7 +2728,15 @@
         textColor: document.getElementById('promo-text-color') ? document.getElementById('promo-text-color').value : '#f7d598'
       };
 
-      // 3. Landings
+      // 3. Widgets (Agente de Voz ElevenLabs)
+      const widgetActiveEl = document.getElementById('widget-elevenlabs-active');
+      const widgetAgentEl = document.getElementById('widget-elevenlabs-agent-id');
+      const widgetsData = {
+        elevenlabsActive: widgetActiveEl ? !!widgetActiveEl.checked : true,
+        elevenlabsAgentId: widgetAgentEl && widgetAgentEl.value.trim() ? widgetAgentEl.value.trim() : 'agent_4301m6vny004frp8mgcqy6cb1xyj'
+      };
+
+      // 4. Landings
       const landingsData = {
         landing1: getLandingFormData(1),
         landing2: getLandingFormData(2),
@@ -2689,12 +2744,14 @@
       };
 
       const fullPayload = {
+        widgets: widgetsData,
         promo: promoData,
         cms: cmsData,
         landings: landingsData
       };
 
       // Guardar también en localStorage para rendimiento y offline
+      localStorage.setItem('cata_widgets', JSON.stringify(widgetsData));
       localStorage.setItem('cata_cms_content', JSON.stringify(cmsData));
       localStorage.setItem('cata_promo_strip', JSON.stringify(promoData));
       localStorage.setItem('cata_landing_1', JSON.stringify(landingsData.landing1));
@@ -2704,11 +2761,17 @@
       // Envío al Servidor
       return fetch('/api/cms', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(fullPayload)
       })
-      .then(res => res.json())
+      .then(res => {
+        if (handleAdminUnauthorized(res)) {
+          throw new Error('Unauthorized');
+        }
+        return res.json();
+      })
       .catch(err => {
+        if (err && err.message === 'Unauthorized') throw err;
         console.warn('Sync notice: cambios guardados localmente, pendiente sincronizar al servidor:', err);
       });
     }
@@ -2720,7 +2783,7 @@
         const bar = document.getElementById('floatingSaveBar');
         if (bar) bar.classList.remove('visible');
         showToast('✦ ¡Todos los cambios han sido guardados y sincronizados con éxito!');
-      });
+      }).catch(() => {});
     }
 
     // EXPORTAR E IMPORTAR JSON
@@ -2767,7 +2830,19 @@
     }
 
     // RESTAURAR AL INICIAR
-    function populateAdminFieldsFromData(promo, cms, landings) {
+    function populateAdminFieldsFromData(promo, cms, landings, widgets) {
+      if (widgets && typeof widgets === 'object') {
+        const activeEl = document.getElementById('widget-elevenlabs-active');
+        const agentEl = document.getElementById('widget-elevenlabs-agent-id');
+        if (activeEl && widgets.elevenlabsActive !== undefined) {
+          activeEl.checked = widgets.elevenlabsActive !== false;
+        }
+        if (agentEl && widgets.elevenlabsAgentId) {
+          agentEl.value = widgets.elevenlabsAgentId;
+        }
+        updateElevenLabsStatusBadge();
+      }
+
       if (cms && typeof cms === 'object') {
         Object.keys(cms).forEach(k => {
           const el = document.getElementById(k);
@@ -2817,16 +2892,18 @@
 
       const localCms = JSON.parse(localStorage.getItem('cata_cms_content') || '{}');
       const localPromo = JSON.parse(localStorage.getItem('cata_promo_strip') || '{}');
-      populateAdminFieldsFromData(localPromo, localCms, null);
+      const localWidgets = JSON.parse(localStorage.getItem('cata_widgets') || 'null');
+      populateAdminFieldsFromData(localPromo, localCms, null, localWidgets);
 
       // Sincronizar en vivo con el servidor backend
       fetch('/api/cms')
         .then(res => res.json())
         .then(data => {
           if (data) {
+            if (data.widgets) localStorage.setItem('cata_widgets', JSON.stringify(data.widgets));
             if (data.cms) localStorage.setItem('cata_cms_content', JSON.stringify(data.cms));
             if (data.promo) localStorage.setItem('cata_promo_strip', JSON.stringify(data.promo));
-            populateAdminFieldsFromData(data.promo, data.cms, data.landings);
+            populateAdminFieldsFromData(data.promo, data.cms, data.landings, data.widgets);
           }
         })
         .catch(err => {
@@ -2837,11 +2914,36 @@
     // =========================================================================
     // SISTEMA DE SEGURIDAD Y ACCESO AL PANEL DE AUTOGESTIÓN
     // =========================================================================
-    const MASTER_PINS = ['cata2026', 'trascendamos2026', 'cataarango2026'];
+    function getAdminToken() {
+      return sessionStorage.getItem('cata_admin_token') || localStorage.getItem('cata_admin_token') || '';
+    }
+
+    function getAdminAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = getAdminToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      return headers;
+    }
+
+    function clearAdminSession() {
+      sessionStorage.removeItem('cata_admin_authenticated');
+      localStorage.removeItem('cata_admin_authenticated');
+      sessionStorage.removeItem('cata_admin_token');
+      localStorage.removeItem('cata_admin_token');
+    }
+
+    function handleAdminUnauthorized(res) {
+      if (res && res.status === 401) {
+        clearAdminSession();
+        checkAdminAuth();
+        showToast('Tu sesión ha expirado. Ingresa nuevamente para guardar.');
+        return true;
+      }
+      return false;
+    }
 
     function checkAdminAuth() {
-      const isAuth = sessionStorage.getItem('cata_admin_authenticated') === 'true' ||
-                     localStorage.getItem('cata_admin_authenticated') === 'true';
+      const isAuth = !!getAdminToken();
 
       const authScreen = document.getElementById('adminAuthScreen');
       const mainHeader = document.getElementById('adminMainHeader');
@@ -2852,7 +2954,10 @@
         if (mainHeader) mainHeader.style.display = 'flex';
         if (mainLayout) mainLayout.style.display = 'grid';
       } else {
-        if (authScreen) authScreen.style.display = 'flex';
+        if (authScreen) {
+          authScreen.style.display = 'flex';
+          authScreen.style.opacity = '1';
+        }
         if (mainHeader) mainHeader.style.display = 'none';
         if (mainLayout) mainLayout.style.display = 'none';
         const passInput = document.getElementById('adminAuthPass');
@@ -2873,7 +2978,7 @@
       }
     }
 
-    function attemptAdminLogin() {
+    async function attemptAdminLogin() {
       const passInput = document.getElementById('adminAuthPass');
       const rememberCheck = document.getElementById('adminAuthRemember');
       const errorBox = document.getElementById('adminAuthError');
@@ -2881,45 +2986,58 @@
       if (!passInput) return;
 
       const entered = (passInput.value || '').trim();
-      const customPin = localStorage.getItem('cata_admin_custom_pin');
-      const isValid = MASTER_PINS.includes(entered) || (customPin && entered === customPin);
+      if (!entered) return;
 
-      if (isValid) {
-        if (errorBox) errorBox.style.display = 'none';
-        
-        // Guardar sesión
-        if (rememberCheck && rememberCheck.checked) {
-          localStorage.setItem('cata_admin_authenticated', 'true');
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: entered })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.success && data.token) {
+          if (errorBox) errorBox.style.display = 'none';
+
+          if (rememberCheck && rememberCheck.checked) {
+            localStorage.setItem('cata_admin_authenticated', 'true');
+            localStorage.setItem('cata_admin_token', data.token);
+          } else {
+            sessionStorage.setItem('cata_admin_authenticated', 'true');
+            sessionStorage.setItem('cata_admin_token', data.token);
+          }
+
+          const authScreen = document.getElementById('adminAuthScreen');
+          if (authScreen) {
+            authScreen.style.opacity = '0';
+            authScreen.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+              authScreen.style.display = 'none';
+              document.getElementById('adminMainHeader').style.display = 'flex';
+              document.getElementById('adminMainLayout').style.display = 'grid';
+              showToast('✦ ¡Bienvenida al Panel de Autogestión, Catalina!');
+            }, 300);
+          }
         } else {
-          sessionStorage.setItem('cata_admin_authenticated', 'true');
+          if (errorBox) {
+            errorBox.style.display = 'flex';
+            if (errorText) errorText.textContent = data.error || 'Clave incorrecta. Por favor verifica tus credenciales.';
+          }
+          passInput.classList.add('error');
+          passInput.focus();
+          passInput.select();
         }
-
-        const authScreen = document.getElementById('adminAuthScreen');
-        if (authScreen) {
-          authScreen.style.opacity = '0';
-          authScreen.style.transition = 'opacity 0.3s ease';
-          setTimeout(() => {
-            authScreen.style.display = 'none';
-            document.getElementById('adminMainHeader').style.display = 'flex';
-            document.getElementById('adminMainLayout').style.display = 'grid';
-            showToast('✦ ¡Bienvenida al Panel de Autogestión, Catalina!');
-          }, 300);
-        }
-      } else {
+      } catch (err) {
         if (errorBox) {
           errorBox.style.display = 'flex';
-          if (errorText) errorText.textContent = 'Clave incorrecta. Por favor verifica tus credenciales.';
+          if (errorText) errorText.textContent = 'Error de conexión con el servidor. Inténtalo de nuevo.';
         }
-        passInput.classList.add('error');
-        passInput.focus();
-        passInput.select();
       }
     }
 
     function logoutAdmin() {
       if (confirm('¿Deseas cerrar la sesión del Panel de Autogestión?')) {
-        sessionStorage.removeItem('cata_admin_authenticated');
-        localStorage.removeItem('cata_admin_authenticated');
+        clearAdminSession();
         window.location.reload();
       }
     }

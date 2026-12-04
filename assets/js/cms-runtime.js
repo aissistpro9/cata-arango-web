@@ -202,6 +202,10 @@
         localStorage.setItem('cata_cms_content', JSON.stringify(data.cms));
         applyCmsOverrides(data.cms);
       }
+      if (data.widgets) {
+        localStorage.setItem('cata_widgets', JSON.stringify(data.widgets));
+        renderElevenLabsWidget(data.widgets);
+      }
       if (data.landings) {
         if (data.landings.landing1) localStorage.setItem('cata_landing_1', JSON.stringify(data.landings.landing1));
         if (data.landings.landing2) localStorage.setItem('cata_landing_2', JSON.stringify(data.landings.landing2));
@@ -212,9 +216,60 @@
     }
   }
 
+  // 4. WIDGET DE VOZ CONVERSACIONAL ELEVENLABS (Controlado desde /panel)
+  function renderElevenLabsWidget(widgetsData) {
+    try {
+      const path = (window.location.pathname || '').toLowerCase();
+      if (path === '/panel' || path.endsWith('/admin.html')) return;
+
+      const defaultWidgets = {
+        elevenlabsActive: true,
+        elevenlabsAgentId: 'agent_4301m6vny004frp8mgcqy6cb1xyj'
+      };
+      let stored = null;
+      try {
+        stored = JSON.parse(localStorage.getItem('cata_widgets') || 'null');
+      } catch (e) {}
+      const cfg = Object.assign({}, defaultWidgets, stored || {}, widgetsData || {});
+      const isActive = cfg.elevenlabsActive !== false;
+      const agentId = (cfg.elevenlabsAgentId || defaultWidgets.elevenlabsAgentId).trim();
+
+      if (isActive && agentId) {
+        let el = document.querySelector('elevenlabs-convai');
+        if (!el) {
+          el = document.createElement('elevenlabs-convai');
+          el.setAttribute('agent-id', agentId);
+          document.body.appendChild(el);
+        } else if (el.getAttribute('agent-id') !== agentId) {
+          el.setAttribute('agent-id', agentId);
+        }
+
+        if (!document.getElementById('elevenlabs-convai-script')) {
+          const script = document.createElement('script');
+          script.id = 'elevenlabs-convai-script';
+          script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+          script.async = true;
+          script.type = 'text/javascript';
+          document.body.appendChild(script);
+        }
+      } else {
+        document.querySelectorAll('elevenlabs-convai').forEach(function(node) {
+          node.remove();
+        });
+      }
+    } catch (e) {
+      console.warn('Error rendering ElevenLabs widget:', e);
+    }
+  }
+
   // Ejecución inicial rápida (0ms con datos locales)
   renderPromoStrip();
   applyCmsOverrides();
+  if (document.body) {
+    renderElevenLabsWidget();
+  } else {
+    document.addEventListener('DOMContentLoaded', function() { renderElevenLabsWidget(); });
+  }
 
   // Sincronización con el servidor
   if (document.readyState === 'loading') {
@@ -227,5 +282,6 @@
   window.refreshCmsRuntime = function(data) {
     if (data && data.promo) renderPromoStrip(data.promo);
     if (data && data.cms) applyCmsOverrides(data.cms);
+    if (data && data.widgets) renderElevenLabsWidget(data.widgets);
   };
 })();

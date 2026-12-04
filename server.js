@@ -1,9 +1,21 @@
 const express = require('express');
 const compression = require('compression');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// Bloquear métodos HTTP inseguros (TRACE, TRACK, CONNECT)
+app.use((req, res, next) => {
+  if (['TRACE', 'TRACK', 'CONNECT'].includes(req.method)) {
+    return res.status(405).send('Method Not Allowed');
+  }
+  next();
+});
 
 // High-performance gzip/deflate compression for all static assets & responses
 app.use(compression({
@@ -14,9 +26,9 @@ app.use(compression({
   }
 }));
 
-// Middleware to parse JSON and urlencoded bodies
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Middleware to parse JSON and urlencoded bodies (límite estricto 1MB)
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Security, Strict Transport & Permissions Headers
 app.use((req, res, next) => {
@@ -25,9 +37,123 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=*, geolocation=(), payment=*');
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://checkout.bold.co https://api.web3forms.com https://unpkg.com https://cdn.jsdelivr.net https://elevenlabs.io https://*.elevenlabs.io https://apis.google.com https://accounts.google.com; worker-src 'self' blob: data: https:; child-src 'self' blob: https:; connect-src 'self' https: wss: ws: blob: data: stun: turn: turns:; media-src 'self' data: https: blob:; frame-src 'self' https://checkout.bold.co https://www.youtube.com https://youtube.com https://elevenlabs.io https://*.elevenlabs.io https://calendar.google.com https://meet.google.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://checkout.bold.co;");
   next();
+});
+
+// ============================================================================
+// RATE LIMITER & ADMIN AUTHENTICATION (IN-MEMORY + HMAC-SHA256)
+// ============================================================================
+function createRateLimiter({ windowMs, max, message }) {
+  const hits = new Map();
+  const timer = setInterval(() => {
+    const now = Date.now();
+    for (const [ip, record] of hits.entries()) {
+      if (now > record.resetAt) hits.delete(ip);
+    }
+  }, Math.min(windowMs, 60000));
+  if (timer.unref) timer.unref();
+
+  return (req, res, next) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    let record = hits.get(ip);
+    if (!record || now > record.resetAt) {
+      record = { count: 0, resetAt: now + windowMs };
+      hits.set(ip, record);
+    }
+    record.count += 1;
+    if (record.count > max) {
+      return res.status(429).json({
+        error: message || 'Demasiadas solicitudes. Por favor intenta de nuevo más tarde.'
+      });
+    }
+    next();
+  };
+}
+
+const apiRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: 'Límite de peticiones a la API excedido. Intenta en un minuto.'
+});
+
+const loginRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Demasiados intentos de acceso. Espera 15 minutos.'
+});
+
+app.use('/api', apiRateLimiter);
+
+const ADMIN_SECRET = process.env.ADMIN_SESSION_SECRET ||
+  crypto.createHash('sha256').update(process.env.BOLD_SECRET_KEY || 'cata-arango-2026-secure-salt').digest('hex');
+
+const ALLOWED_PINS = process.env.ADMIN_PINS
+  ? process.env.ADMIN_PINS.split(',').map(p => p.trim()).filter(Boolean)
+  : ['cata2026', 'trascendamos2026', 'cataarango2026'];
+
+function safeCompareStr(a, b) {
+  const bufA = Buffer.from(String(a), 'utf8');
+  const bufB = Buffer.from(String(b), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function signAdminToken() {
+  const payload = Buffer.from(JSON.stringify({
+    role: 'admin',
+    iat: Date.now(),
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('base64url');
+  if (!safeCompareStr(sig, expectedSig)) return false;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || parsed.role !== 'admin' || Date.now() > parsed.exp) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const authHeader = req.headers['authorization'] || '';
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const token = bearer || req.headers['x-admin-token'] || '';
+  if (!verifyAdminToken(token)) {
+    return res.status(401).json({ error: 'No autorizado. Inicia sesión en /panel para guardar cambios.' });
+  }
+  next();
+}
+
+app.post('/api/admin/login', loginRateLimiter, (req, res) => {
+  const pin = req.body && typeof req.body.pin === 'string' ? req.body.pin.trim() : '';
+  if (!pin) {
+    return res.status(400).json({ error: 'Ingresa tu clave de acceso.' });
+  }
+  let valid = false;
+  for (const allowed of ALLOWED_PINS) {
+    if (safeCompareStr(pin, allowed)) {
+      valid = true;
+    }
+  }
+  if (!valid) {
+    return res.status(401).json({ error: 'Clave incorrecta. Verifica tus credenciales.' });
+  }
+  return res.json({ success: true, token: signAdminToken() });
 });
 
 // ============================================================================
@@ -139,17 +265,25 @@ const CMS_FILE = path.join(__dirname, 'data', 'cms.json');
 let cmsMemoryCache = null;
 
 function getCmsData() {
-  if (cmsMemoryCache) return cmsMemoryCache;
+  const defaultWidgets = {
+    elevenlabsActive: true,
+    elevenlabsAgentId: 'agent_4301m6vny004frp8mgcqy6cb1xyj'
+  };
+  if (cmsMemoryCache) {
+    if (!cmsMemoryCache.widgets) cmsMemoryCache.widgets = defaultWidgets;
+    return cmsMemoryCache;
+  }
   try {
     if (fs.existsSync(CMS_FILE)) {
       const raw = fs.readFileSync(CMS_FILE, 'utf8');
       cmsMemoryCache = JSON.parse(raw);
+      if (!cmsMemoryCache.widgets) cmsMemoryCache.widgets = defaultWidgets;
       return cmsMemoryCache;
     }
   } catch (err) {
     console.error('Error reading data/cms.json:', err);
   }
-  return { promo: { active: false }, cms: {}, landings: {} };
+  return { widgets: defaultWidgets, promo: { active: false }, cms: {}, landings: {} };
 }
 
 // GET /api/cms — Read persisted CMS data
@@ -159,12 +293,15 @@ app.get('/api/cms', (req, res) => {
   res.json(data);
 });
 
-// POST /api/cms — Persist CMS updates from Admin Panel
-app.post('/api/cms', (req, res) => {
+// POST /api/cms — Persist CMS updates from Admin Panel (protegido con token)
+app.post('/api/cms', requireAdminAuth, (req, res) => {
   try {
     const payload = req.body || {};
     const current = getCmsData();
 
+    if (payload.widgets !== undefined) {
+      current.widgets = Object.assign({}, current.widgets || {}, payload.widgets);
+    }
     if (payload.promo !== undefined) {
       current.promo = Object.assign({}, current.promo || {}, payload.promo);
     }
@@ -305,10 +442,43 @@ app.all('/api/send-scanner-link', runNetlifyFunction('./netlify/functions/send-s
 // Health check endpoint
 app.get('/health', (req, res) => res.status(200).send('OK'));
 
+// Bloqueo estricto de archivos internos, dotfiles, scripts y directorios privados
+const BLOCKED_EXACT_PATHS = new Set([
+  '/server.js',
+  '/package.json',
+  '/package-lock.json',
+  '/dockerfile',
+  '/netlify.toml',
+  '/_headers',
+  '/_redirects'
+]);
+
+const BLOCKED_DIR_PREFIXES = [
+  '/data/',
+  '/netlify/',
+  '/node_modules/',
+  '/scratch/',
+  '/meta_ads_video/'
+];
+
+app.use((req, res, next) => {
+  const reqPath = decodeURIComponent(req.path || '/').toLowerCase();
+  if (
+    reqPath.split('/').some(seg => seg.startsWith('.') && seg.length > 1) ||
+    BLOCKED_DIR_PREFIXES.some(prefix => reqPath === prefix.slice(0, -1) || reqPath.startsWith(prefix)) ||
+    BLOCKED_EXACT_PATHS.has(reqPath) ||
+    (!reqPath.startsWith('/assets/') && /\.(md|py|sh|log|json)$/i.test(reqPath))
+  ) {
+    return res.status(403).send('Forbidden');
+  }
+  next();
+});
+
 // Optimized Static Assets Delivery (index and extensions disabled to enforce clean routes)
 app.use(express.static(path.join(__dirname, '.'), {
   index: false,
   extensions: false,
+  dotfiles: 'deny',
   maxAge: '7d',
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html')) {

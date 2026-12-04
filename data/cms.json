@@ -1,4 +1,8 @@
 {
+  "widgets": {
+    "elevenlabsActive": true,
+    "elevenlabsAgentId": "agent_4301m6vny004frp8mgcqy6cb1xyj"
+  },
   "promo": {
     "active": false,
     "text": "¡Nuevos cupos abiertos para procesos individuales y grupales con Catalina Arango!",
