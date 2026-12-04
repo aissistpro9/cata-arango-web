@@ -1,3 +1,5 @@
+require('./netlify/functions/_security').loadLocalEnv();
+
 const express = require('express');
 const compression = require('compression');
 const crypto = require('crypto');
@@ -26,8 +28,13 @@ app.use(compression({
   }
 }));
 
-// Middleware to parse JSON and urlencoded bodies (límite estricto 1MB)
-app.use(express.json({ limit: '1mb' }));
+// Middleware to parse JSON and urlencoded bodies (límite estricto 1MB + rawBody para firma HMAC)
+app.use(express.json({
+  limit: '1mb',
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Security, Strict Transport & Permissions Headers
@@ -89,12 +96,15 @@ const loginRateLimiter = createRateLimiter({
 
 app.use('/api', apiRateLimiter);
 
-const ADMIN_SECRET = process.env.ADMIN_SESSION_SECRET ||
-  crypto.createHash('sha256').update(process.env.BOLD_SECRET_KEY || 'cata-arango-2026-secure-salt').digest('hex');
+const ADMIN_SECRET = (process.env.ADMIN_SESSION_SECRET || '').trim() || (() => {
+  console.warn('[SECURITY] ADMIN_SESSION_SECRET no definido en entorno; usando secreto efímero en memoria.');
+  return crypto.randomBytes(32).toString('hex');
+})();
 
-const ALLOWED_PINS = process.env.ADMIN_PINS
-  ? process.env.ADMIN_PINS.split(',').map(p => p.trim()).filter(Boolean)
-  : ['cata2026', 'trascendamos2026', 'cataarango2026'];
+const ALLOWED_PINS = (process.env.ADMIN_PINS || '')
+  .split(',')
+  .map(p => p.trim())
+  .filter(Boolean);
 
 function safeCompareStr(a, b) {
   const bufA = Buffer.from(String(a), 'utf8');
@@ -140,6 +150,9 @@ function requireAdminAuth(req, res, next) {
 }
 
 app.post('/api/admin/login', loginRateLimiter, (req, res) => {
+  if (ALLOWED_PINS.length === 0) {
+    return res.status(503).json({ error: 'Acceso administrativo no configurado en variables de entorno (ADMIN_PINS).' });
+  }
   const pin = req.body && typeof req.body.pin === 'string' ? req.body.pin.trim() : '';
   if (!pin) {
     return res.status(400).json({ error: 'Ingresa tu clave de acceso.' });
@@ -242,7 +255,9 @@ function runNetlifyFunction(fnPath) {
         path: req.path,
         headers: req.headers,
         queryStringParameters: req.query,
-        body: typeof req.body === 'object' ? JSON.stringify(req.body) : (req.body || ''),
+        body: req.rawBody
+          ? req.rawBody.toString('utf8')
+          : (typeof req.body === 'object' ? JSON.stringify(req.body) : (req.body || '')),
       };
       const response = await handler(event, {});
       if (response.headers) {
@@ -324,7 +339,9 @@ app.post('/api/cms', requireAdminAuth, (req, res) => {
       fs.mkdirSync(dir, { recursive: true });
     }
 
-    fs.writeFileSync(CMS_FILE, JSON.stringify(current, null, 2), 'utf8');
+    const tmpFile = CMS_FILE + '.tmp';
+    fs.writeFileSync(tmpFile, JSON.stringify(current, null, 2), 'utf8');
+    fs.renameSync(tmpFile, CMS_FILE);
     cmsMemoryCache = current;
 
     res.json({
@@ -334,8 +351,8 @@ app.post('/api/cms', requireAdminAuth, (req, res) => {
       data: current
     });
   } catch (err) {
-    console.error('Error saving data to cms.json:', err);
-    res.status(500).json({ error: 'Error guardando en el servidor', details: err.message });
+    console.error('Error saving data to cms.json:', err.message);
+    res.status(500).json({ error: 'Error guardando en el servidor.' });
   }
 });
 
@@ -504,6 +521,9 @@ app.use((req, res) => {
   }
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Cata Arango Holistic Server running on port ${PORT}`);
 });
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+server.requestTimeout = 30000;

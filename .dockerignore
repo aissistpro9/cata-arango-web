@@ -1,5 +1,14 @@
 node_modules
 npm-debug.log
 .git
-.env.local
+.env
+.env.*
 *.py
+*.md
+*.log
+Testimonio*.mp4
+meta_ads_video
+scratch
+assets/images/raw_backups
+assets/images/backup_old_sobremi
+assets/images/*.backup.jpg

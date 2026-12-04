@@ -6,6 +6,31 @@
 (function() {
   'use strict';
 
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeSafeHtml(str) {
+    const escaped = escapeHtml(str);
+    return escaped
+      .replace(/&lt;(\/?)(strong|em|b|i)&gt;/gi, '<$1$2>')
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  }
+
+  function sanitizeSafeUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || raw === '#') return '#';
+    if (/^(\/(?!\/)|#|https?:\/\/|mailto:)/i.test(raw)) {
+      return raw;
+    }
+    return '#';
+  }
+
   // 1. RENDER DE TIRILLA DE PROMOCIÓN SUPERIOR
   function renderPromoStrip(promoData) {
     try {
@@ -24,8 +49,8 @@
           document.body.insertBefore(bar, document.body.firstChild);
         }
 
-        const bgColor = p.bgColor || '#2f342e';
-        const textColor = p.textColor || '#f7d598';
+        const bgColor = /^#[0-9a-fA-F]{3,8}$/.test(String(p.bgColor || '').trim()) ? p.bgColor.trim() : '#2f342e';
+        const textColor = /^#[0-9a-fA-F]{3,8}$/.test(String(p.textColor || '').trim()) ? p.textColor.trim() : '#f7d598';
 
         bar.style.display = 'flex';
         bar.style.alignItems = 'center';
@@ -46,15 +71,16 @@
         bar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.18)';
         bar.style.transition = 'all 0.25s ease';
 
+        const safeCtaUrl = escapeHtml(sanitizeSafeUrl(p.ctaUrl || '#'));
         const cta = p.ctaText
-          ? `<a href="${p.ctaUrl || '#'}" style="color:${textColor};text-decoration:underline;font-weight:700;margin-left:0.5rem;display:inline-block;">${p.ctaText}</a>`
+          ? `<a href="${safeCtaUrl}" style="color:${textColor};text-decoration:underline;font-weight:700;margin-left:0.5rem;display:inline-block;">${escapeHtml(p.ctaText)}</a>`
           : '';
 
-        const emoji = p.emoji ? `<span style="font-size:1.1rem;margin-right:0.35rem;">${p.emoji}</span>` : '';
+        const emoji = p.emoji ? `<span style="font-size:1.1rem;margin-right:0.35rem;">${escapeHtml(p.emoji)}</span>` : '';
 
         bar.innerHTML = `
           <div style="display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0.35rem;">
-            ${emoji}<span>${p.text}</span>${cta}
+            ${emoji}<span>${escapeHtml(p.text)}</span>${cta}
           </div>
           <button type="button" aria-label="Cerrar aviso" id="promoCloseBtn" style="background:none;border:none;color:${textColor};cursor:pointer;font-size:1.2rem;position:absolute;right:0.85rem;top:50%;transform:translateY(-50%);line-height:1;padding:0.25rem 0.5rem;opacity:0.85;display:inline-flex;align-items:center;justify-content:center;" title="Cerrar aviso">✕</button>
         `;
@@ -123,7 +149,7 @@
           if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
             el.value = data[key];
           } else {
-            el.innerHTML = data[key];
+            el.innerHTML = sanitizeSafeHtml(data[key]);
           }
         }
       });
@@ -136,7 +162,7 @@
           if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
             el.value = val;
           } else {
-            el.innerHTML = val;
+            el.innerHTML = sanitizeSafeHtml(val);
           }
         }
       });

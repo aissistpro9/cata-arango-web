@@ -213,14 +213,6 @@
     }
   }
 
-  // Cálculo de firma SHA-256 en cliente para modo estático o de respaldo
-  async function computeClientIntegrityHash(orderId, amount, currency, secretKey) {
-    const text = `${orderId}${amount}${currency}${secretKey}`;
-    const msgBuffer = new TextEncoder().encode(text);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
   // Procesar Checkout con Bold
   window.handleBoldSubmit = async function (e) {
     e.preventDefault();

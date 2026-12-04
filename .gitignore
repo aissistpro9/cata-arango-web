@@ -8,6 +8,8 @@ node_modules/
 # Scratch and temp files
 scratch/
 *.log
+data/*.jsonl
+data/*.tmp
 
 # Root videos (already preserved in assets/videos/)
 /Testimonio*.mp4

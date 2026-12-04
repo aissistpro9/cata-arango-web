@@ -1,23 +1,23 @@
 /**
  * Netlify Serverless Function: send-scanner-link
  * Gestiona el envío seguro de enlaces mágicos para el Escáner de Patrones Inconscientes.
- * Protege 100% las credenciales en backend serverless (NUNCA expuestas al frontend).
  */
 
 const nodemailer = require('nodemailer');
-const crypto = require('crypto');
+const crypto = require('node:crypto');
+const {
+  loadLocalEnv,
+  getSiteUrl,
+  getCorsHeaders,
+  escapeHtml,
+  sanitizeHeaderText,
+  isValidEmail
+} = require('./_security');
 
-const MAGIC_SECRET = process.env.MAGIC_LINK_SECRET || 'grounded_soul_sanctuary_cata_arango_2026';
-const GMAIL_USER = process.env.GMAIL_USER || 'carango398@gmail.com';
-const GMAIL_APP_PASS = (process.env.GMAIL_APP_PASSWORD || 'ayxiljbfwccmuczf').replace(/\s+/g, '');
+loadLocalEnv();
 
 exports.handler = async (event) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
-  };
+  const headers = getCorsHeaders(event, 'POST, OPTIONS');
 
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 200, headers, body: JSON.stringify({ message: 'OK' }) };
@@ -27,12 +27,24 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Método no permitido' }) };
   }
 
+  const MAGIC_SECRET = (process.env.MAGIC_LINK_SECRET || '').trim();
+  const GMAIL_USER = (process.env.GMAIL_USER || '').trim();
+  const GMAIL_APP_PASS = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+
+  if (!MAGIC_SECRET || !GMAIL_USER || !GMAIL_APP_PASS) {
+    return {
+      statusCode: 503,
+      headers,
+      body: JSON.stringify({ success: false, error: 'Servicio temporalmente no disponible por configuración.' })
+    };
+  }
+
   try {
     const data = JSON.parse(event.body || '{}');
-    const name = (data.name || data.nombre || 'Buscador de Calma').trim();
-    const email = (data.email || '').trim().toLowerCase();
+    const name = sanitizeHeaderText(data.name || data.nombre || 'Buscador de Calma', 120) || 'Buscador de Calma';
+    const email = sanitizeHeaderText(data.email || '', 254).toLowerCase();
 
-    if (!email || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       return {
         statusCode: 400,
         headers,
@@ -40,19 +52,14 @@ exports.handler = async (event) => {
       };
     }
 
-    // Generación criptográfica segura de token de Enlace Mágico
     const token = crypto.createHmac('sha256', MAGIC_SECRET).update(email).digest('hex');
-
-    // Determinación del dominio base
-    const host = event.headers.host || 'cataarango.blessiatech.com';
-    const protocol = host.includes('localhost') ? 'http' : 'https';
-    const baseUrl = `${protocol}://${host}`;
+    const baseUrl = getSiteUrl();
     const magicUrl = `${baseUrl}/escaner?magic_token=${token}&email=${encodeURIComponent(email)}&nombre=${encodeURIComponent(name)}`;
+    const safeName = escapeHtml(name);
+    const safeMagicUrl = escapeHtml(magicUrl);
 
     let emailSent = false;
-    let emailError = null;
 
-    // Configuración del transporte Nodemailer seguro con la App Password
     try {
       const transporter = nodemailer.createTransport({
         service: 'gmail',
@@ -87,24 +94,19 @@ exports.handler = async (event) => {
             <h1>CATALINA ARANGO RIVERA</h1>
           </div>
           <div class="content">
-            <p>Hola, <strong>${name}</strong>.</p>
+            <p>Hola, <strong>${safeName}</strong>.</p>
             <p>Qué alegría darte la bienvenida a este espacio seguro y consciente creado especialmente para ti.</p>
-            
             <div class="highlight">
               "Dejo de ser mi crítica para empezar a ser mi refugio."
             </div>
-            
             <p>Aquí tienes tu <strong>Enlace Mágico Privado</strong> para acceder al <strong>Escáner de Patrones Inconscientes</strong> y a tu <strong>Audio Guiado de 8 Minutos</strong> para silenciar el sobrepensamiento y reconectar con tu paz interior.</p>
-            
             <div class="btn-container">
-              <a href="${magicUrl}" class="btn" target="_blank">INGRESAR A MI ESCÁNER Y AUDIO AHORA &rarr;</a>
+              <a href="${safeMagicUrl}" class="btn" target="_blank">INGRESAR A MI ESCÁNER Y AUDIO AHORA &rarr;</a>
             </div>
-            
             <p style="font-size: 14px; color: #6b6055;">
               Este enlace es personal y exclusivo para ti. Si el botón no abre automáticamente, puedes copiar y pegar el siguiente enlace en tu navegador:<br>
-              <a href="${magicUrl}" style="color: #8c7355; word-break: break-all;">${magicUrl}</a>
+              <a href="${safeMagicUrl}" style="color: #8c7355; word-break: break-all;">${safeMagicUrl}</a>
             </p>
-            
             <p style="margin-top: 30px;">
               Tómate estos minutos en un lugar tranquilo, respira profundo y permítete mirar con compasión lo que tu mente inconsciente ha querido proteger.<br><br>
               Con amor y presencia,<br>
@@ -124,14 +126,13 @@ exports.handler = async (event) => {
       await transporter.sendMail({
         from: `"Catalina Arango · Grounded Soul Sanctuary" <${GMAIL_USER}>`,
         to: email,
-        subject: `✨ Tu Enlace Mágico: Escáner de Patrones Inconscientes + Audio de Reconexión`,
+        subject: '✨ Tu Enlace Mágico: Escáner de Patrones Inconscientes + Audio de Reconexión',
         html: htmlBody
       });
 
       emailSent = true;
     } catch (err) {
       console.error('Error al enviar correo con Gmail SMTP:', err.message);
-      emailError = err.message;
     }
 
     if (!emailSent) {
@@ -140,8 +141,7 @@ exports.handler = async (event) => {
         headers,
         body: JSON.stringify({
           success: false,
-          error: 'No se pudo enviar el correo de acceso. Verifica que la contraseña de aplicación de Gmail esté activa.',
-          details: emailError
+          error: 'No se pudo enviar el correo de acceso. Intenta nuevamente en unos minutos.'
         })
       };
     }
@@ -156,14 +156,13 @@ exports.handler = async (event) => {
       })
     };
   } catch (error) {
-    console.error('Error general en send-scanner-link:', error);
+    console.error('Error general en send-scanner-link:', error.message);
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({
         success: false,
-        error: 'Ocurrió un error al procesar tu solicitud.',
-        details: error.message
+        error: 'Ocurrió un error al procesar tu solicitud.'
       })
     };
   }

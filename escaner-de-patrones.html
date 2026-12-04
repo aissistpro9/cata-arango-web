@@ -1150,7 +1150,11 @@
 
         document.getElementById('gateBlock').style.display = 'none';
         document.getElementById('welcomeSection').style.display = 'block';
-        document.getElementById('welcomeGreeting').innerHTML = `Bienvenida/o, <strong>${userName}</strong>. Identificar lo que repites es el primer paso, pero entender de qué te está protegiendo tu mente inconsciente lo cambia todo.`;
+        const greetingEl = document.getElementById('welcomeGreeting');
+        const greetingStrong = document.createElement('strong');
+        greetingStrong.textContent = userName;
+        greetingEl.textContent = '';
+        greetingEl.append('Bienvenida/o, ', greetingStrong, '. Identificar lo que repites es el primer paso, pero entender de qué te está protegiendo tu mente inconsciente lo cambia todo.');
       } else {
         document.getElementById('gateBlock').style.display = 'block';
         document.getElementById('welcomeSection').style.display = 'none';
