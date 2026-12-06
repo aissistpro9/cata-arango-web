@@ -53,25 +53,15 @@
   status = 200
 
 # ==============================================================================
-# SLUGS DE ACCESO AL PANEL DE AUTOGESTIÓN
+# SLUGS PRIVADOS DE ACCESO AL PANEL DE AUTOGESTIÓN
 # ==============================================================================
 [[redirects]]
-  from = "/panel"
+  from = "/transcendamos333"
   to = "/admin.html"
   status = 200
 
 [[redirects]]
-  from = "/autogestion"
-  to = "/admin.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin"
-  to = "/admin.html"
-  status = 200
-
-[[redirects]]
-  from = "/acceso"
+  from = "/trascendamos333"
   to = "/admin.html"
   status = 200
 

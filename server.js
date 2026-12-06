@@ -573,9 +573,10 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// 2. Panel de Autogestión (Acceso oficial y seguro)
-app.get('/panel', (req, res) => {
+// 2. Panel de Autogestión (Acceso privado exclusivamente por slug secreto)
+app.get(['/transcendamos333', '/trascendamos333'], (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
@@ -679,6 +680,7 @@ app.get('/health', (req, res) => res.status(200).send('OK'));
 
 // Bloqueo estricto de archivos internos, dotfiles, scripts y directorios privados
 const BLOCKED_EXACT_PATHS = new Set([
+  '/admin.html',
   '/server.js',
   '/package.json',
   '/package-lock.json',
