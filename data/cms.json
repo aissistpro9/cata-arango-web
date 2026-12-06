@@ -27,7 +27,19 @@
     "mentorias_renacer_usd": "999",
     "mentorias_renacer_cop": "4.100.000",
     "escritura_terapeutica_usd": "55",
-    "escritura_terapeutica_cop": "225.000"
+    "escritura_terapeutica_cop": "225.000",
+    "escaner_oferta_usd": "33",
+    "escaner_oferta_cop": "135.000",
+    "comunidad_nivel1_price": "$0",
+    "comunidad_nivel2_price": "$17",
+    "comunidad_nivel3_price": "$45",
+    "comunidad_nivel4_price": "$297",
+    "comunidad_memoria_usd": "17",
+    "comunidad_memoria_cop": "70.000",
+    "comunidad_refugio_usd": "45",
+    "comunidad_refugio_cop": "185.000",
+    "comunidad_santuario_usd": "297",
+    "comunidad_santuario_cop": "1.200.000"
   },
   "landings": {
     "landing1": {

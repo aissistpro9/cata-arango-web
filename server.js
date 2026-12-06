@@ -1,10 +1,12 @@
-require('./netlify/functions/_security').loadLocalEnv();
+const security = require('./netlify/functions/_security');
+security.loadLocalEnv();
 
 const express = require('express');
 const compression = require('compression');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const supabase = require('./netlify/functions/_supabase');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -27,6 +29,27 @@ app.use(compression({
     return compression.filter(req, res);
   }
 }));
+
+// Middleware específico para subida de imágenes (hasta 6MB JSON base64 -> 4MB binario)
+app.post('/api/admin/upload-image', express.json({ limit: '6mb' }), async (req, res) => {
+  const authHeader = req.headers['authorization'] || '';
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const token = bearer || req.headers['x-admin-token'] || '';
+  if (!verifyAdminToken(token)) {
+    return res.status(401).json({ error: 'No autorizado. Inicia sesión en /panel para subir imágenes.' });
+  }
+  try {
+    const { filename, contentType, base64 } = req.body || {};
+    if (!base64 || !contentType) {
+      return res.status(400).json({ error: 'Faltan datos de la imagen.' });
+    }
+    const url = await supabase.uploadImageToSupabase({ filename, contentType, base64 });
+    return res.json({ success: true, url });
+  } catch (err) {
+    console.error('Error subiendo imagen:', err.message);
+    return res.status(400).json({ error: err.message || 'No se pudo subir la imagen.' });
+  }
+});
 
 // Middleware to parse JSON and urlencoded bodies (límite estricto 1MB + rawBody para firma HMAC)
 app.use(express.json({
@@ -170,6 +193,180 @@ app.post('/api/admin/login', loginRateLimiter, (req, res) => {
 });
 
 // ============================================================================
+// AUTENTICACIÓN DE CONSULTANTES (HOJA DE VIDA HOLÍSTICA & PAGOS)
+// ============================================================================
+function signUserToken(email) {
+  const payload = Buffer.from(JSON.stringify({
+    role: 'user',
+    email: String(email).trim().toLowerCase(),
+    iat: Date.now(),
+    exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyUserToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('base64url');
+  if (!safeCompareStr(sig, expectedSig)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || parsed.role !== 'user' || !parsed.email || Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function requireUserAuth(req, res, next) {
+  const authHeader = req.headers['authorization'] || '';
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const decoded = verifyUserToken(bearer);
+  if (!decoded) {
+    return res.status(401).json({ error: 'Sesión inválida o expirada. Inicia sesión con tu correo y contraseña.' });
+  }
+  req.holisticUser = decoded;
+  next();
+}
+
+app.post('/api/auth/register', loginRateLimiter, async (req, res) => {
+  try {
+    const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    const fullName = security.sanitizeHeaderText(req.body?.fullName || req.body?.name || '', 120);
+    const phone = security.sanitizeHeaderText(req.body?.phone || '', 40);
+    const password = String(req.body?.password || '');
+
+    if (!security.isValidEmail(email)) {
+      return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres.' });
+    }
+
+    const existing = await supabase.findUserByEmail(email);
+    if (existing) {
+      return res.status(409).json({ error: 'Este correo ya tiene una Hoja de Vida Holística registrada. Inicia sesión con tu contraseña.' });
+    }
+
+    const created = await supabase.createHolisticUser({ email, fullName, phone, password });
+    const token = signUserToken(email);
+    return res.status(201).json({
+      success: true,
+      token,
+      user: {
+        email: created.email,
+        fullName: created.full_name || fullName,
+        phone: created.phone || phone
+      }
+    });
+  } catch (err) {
+    console.error('Error en /api/auth/register:', err.message);
+    return res.status(500).json({ error: 'No se pudo crear la cuenta en este momento.' });
+  }
+});
+
+app.post('/api/auth/login', loginRateLimiter, async (req, res) => {
+  try {
+    const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!security.isValidEmail(email) || !password) {
+      return res.status(400).json({ error: 'Ingresa tu correo y contraseña.' });
+    }
+
+    const user = await supabase.findUserByEmail(email);
+    if (!user || !supabase.verifyPassword(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
+    }
+
+    return res.json({
+      success: true,
+      token: signUserToken(user.email),
+      user: {
+        email: user.email,
+        fullName: user.full_name || '',
+        phone: user.phone || ''
+      }
+    });
+  } catch (err) {
+    console.error('Error en /api/auth/login:', err.message);
+    return res.status(500).json({ error: 'Error al iniciar sesión.' });
+  }
+});
+
+app.get('/api/me/holistic-profile', requireUserAuth, async (req, res) => {
+  try {
+    const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+    if (!profile) {
+      return res.status(404).json({ error: 'Perfil holístico no encontrado.' });
+    }
+    return res.json({ success: true, profile });
+  } catch (err) {
+    console.error('Error en /api/me/holistic-profile:', err.message);
+    return res.status(500).json({ error: 'No se pudo consultar tu Hoja de Vida Holística.' });
+  }
+});
+
+app.post('/api/quiz/archetypes', async (req, res) => {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const decoded = verifyUserToken(bearer);
+
+    const bodyEmail = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    const userEmail = decoded?.email || (security.isValidEmail(bodyEmail) ? bodyEmail : '');
+    const userName = security.sanitizeHeaderText(req.body?.name || req.body?.userName || '', 120);
+    const predominantArchetype = security.sanitizeHeaderText(req.body?.predominantArchetype || '', 80);
+    const scores = req.body?.scores && typeof req.body.scores === 'object' ? req.body.scores : null;
+    const answers = Array.isArray(req.body?.answers) ? req.body.answers.slice(0, 15) : null;
+
+    if (!predominantArchetype || !scores) {
+      return res.status(400).json({ error: 'Resultado del quiz incompleto.' });
+    }
+
+    const saved = await supabase.saveArchetypeQuizResult({
+      userEmail,
+      userName,
+      predominantArchetype,
+      scores,
+      answers
+    });
+
+    return res.json({ success: true, saved });
+  } catch (err) {
+    console.error('Error en /api/quiz/archetypes:', err.message);
+    return res.status(500).json({ error: 'No se pudo guardar el resultado del quiz.' });
+  }
+});
+
+app.post('/api/scanner/save-result', async (req, res) => {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const decoded = verifyUserToken(bearer);
+
+    const bodyEmail = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    const userEmail = decoded?.email || (security.isValidEmail(bodyEmail) ? bodyEmail : '');
+    const userName = security.sanitizeHeaderText(req.body?.name || '', 120);
+    const detectedPattern = security.sanitizeHeaderText(req.body?.detectedPattern || '', 120);
+
+    if (!detectedPattern) {
+      return res.status(400).json({ error: 'Patrón detectado requerido.' });
+    }
+
+    const saved = await supabase.saveScannerResult({ userEmail, userName, detectedPattern });
+    return res.json({ success: true, saved });
+  } catch (err) {
+    console.error('Error en /api/scanner/save-result:', err.message);
+    return res.status(500).json({ error: 'No se pudo guardar el resultado.' });
+  }
+});
+
+// ============================================================================
 // CLEAN SLUGS & CANONICAL 301 REDIRECTS (ELIMINACIÓN ESTRICTA DE .HTML)
 // ============================================================================
 const SLUG_MAP_FROM_HTML = {
@@ -198,7 +395,9 @@ const SLUG_MAP_FROM_HTML = {
   '/regreso-a-ti.html': '/regreso-a-ti',
   '/bienvenida.html': '/bienvenida',
   '/presentacion_profesional_cata_arango.html': '/presentacion',
-  '/presentacion.html': '/presentacion'
+  '/presentacion.html': '/presentacion',
+  '/quiz-arquetipos.html': '/quiz-arquetipos',
+  '/mi-espacio.html': '/mi-espacio'
 };
 
 const LEGACY_SLUG_REDIRECTS = {
@@ -301,15 +500,21 @@ function getCmsData() {
   return { widgets: defaultWidgets, promo: { active: false }, cms: {}, landings: {} };
 }
 
-// GET /api/cms — Read persisted CMS data
-app.get('/api/cms', (req, res) => {
+// GET /api/cms — Read persisted CMS data (Supabase + respaldo local)
+app.get('/api/cms', async (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  if (!cmsMemoryCache && supabase.isSupabaseConfigured()) {
+    const sbData = await supabase.getCmsFromSupabase();
+    if (sbData) {
+      cmsMemoryCache = sbData;
+    }
+  }
   const data = getCmsData();
   res.json(data);
 });
 
 // POST /api/cms — Persist CMS updates from Admin Panel (protegido con token)
-app.post('/api/cms', requireAdminAuth, (req, res) => {
+app.post('/api/cms', requireAdminAuth, async (req, res) => {
   try {
     const payload = req.body || {};
     const current = getCmsData();
@@ -344,9 +549,11 @@ app.post('/api/cms', requireAdminAuth, (req, res) => {
     fs.renameSync(tmpFile, CMS_FILE);
     cmsMemoryCache = current;
 
+    await supabase.saveCmsToSupabase(current);
+
     res.json({
       success: true,
-      message: 'Configuración guardada exitosamente en el servidor',
+      message: 'Configuración guardada exitosamente en el servidor y base de datos',
       updated_at: new Date().toISOString(),
       data: current
     });
@@ -446,6 +653,17 @@ app.get('/escritura', (req, res) => {
 app.get('/regreso-a-ti', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
   res.sendFile(path.join(__dirname, 'landing-regreso-a-ti.html'));
+});
+
+// 13. Quiz Identificador de Arquetipos & Mi Espacio (Hoja de Vida Holística)
+app.get('/quiz-arquetipos', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+  res.sendFile(path.join(__dirname, 'quiz-arquetipos.html'));
+});
+
+app.get('/mi-espacio', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(__dirname, 'mi-espacio.html'));
 });
 
 // Standard API Routes

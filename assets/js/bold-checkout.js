@@ -87,6 +87,20 @@
                 </div>
               </div>
 
+              <div class="bold-form-group" id="boldPasswordWrap">
+                <label for="boldCustomerPassword">Contraseña para tu Hoja de Vida Holística *</label>
+                <input type="password" id="boldCustomerPassword" minlength="6" placeholder="Mínimo 6 caracteres (crea o ingresa tu clave)" class="bold-input">
+                <span style="display: block; font-size: 0.74rem; color: #7a6f63; margin-top: 0.35rem;">
+                  Con tu correo y contraseña guardaremos tus pagos, quizzes mensuales y tu Hoja de Vida Holística en <a href="/mi-espacio" target="_blank" style="color: #8c7355; text-decoration: underline;">Mi Espacio</a>.
+                </span>
+              </div>
+
+              <div id="boldSessionActiveBadge" style="display: none; padding: 0.65rem 0.9rem; border-radius: 10px; background: #eef4ec; border: 1px solid #b5c9b0; color: #2f422b; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.75rem;">
+                ✦ Sesión holística activa — tu compra se guardará en tu Hoja de Vida Holística.
+              </div>
+
+              <div id="boldCheckoutAlert" style="display: none; padding: 0.9rem 1rem; border-radius: 10px; background: #fdf2ef; border: 1px solid #e6b8ad; color: #7a271a; font-size: 0.85rem; margin-bottom: 0.85rem; line-height: 1.45;"></div>
+
               <!-- Banner de Medios de Pago Aceptados -->
               <div class="bold-badges-container">
                 <div class="bold-badges-header">
@@ -167,6 +181,25 @@
       if (detectedEmail) emailField.value = detectedEmail;
     }
 
+    const userToken = localStorage.getItem('cata_user_token') || sessionStorage.getItem('cata_user_token') || '';
+    const pwWrap = document.getElementById('boldPasswordWrap');
+    const pwInput = document.getElementById('boldCustomerPassword');
+    const sessionBadge = document.getElementById('boldSessionActiveBadge');
+    const alertBox = document.getElementById('boldCheckoutAlert');
+    if (alertBox) {
+      alertBox.style.display = 'none';
+      alertBox.innerHTML = '';
+    }
+    if (userToken) {
+      if (pwWrap) pwWrap.style.display = 'none';
+      if (pwInput) pwInput.required = false;
+      if (sessionBadge) sessionBadge.style.display = 'block';
+    } else {
+      if (pwWrap) pwWrap.style.display = 'block';
+      if (pwInput) pwInput.required = true;
+      if (sessionBadge) sessionBadge.style.display = 'none';
+    }
+
     // Sincronizar botones de selector de moneda
     document.querySelectorAll('.bold-cur-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-cur') === currentCurrency);
@@ -226,7 +259,14 @@
     const name = document.getElementById('boldCustomerName').value.trim();
     const email = document.getElementById('boldCustomerEmail').value.trim();
     const phone = document.getElementById('boldCustomerPhone').value.trim();
+    const password = document.getElementById('boldCustomerPassword')?.value || '';
     const amount = currentCurrency === 'COP' ? currentProduct.priceCOP : currentProduct.priceUSD;
+
+    const alertBox = document.getElementById('boldCheckoutAlert');
+    if (alertBox) {
+      alertBox.style.display = 'none';
+      alertBox.innerHTML = '';
+    }
 
     const payload = {
       serviceId: currentProduct.id,
@@ -235,25 +275,57 @@
       currency: currentCurrency,
       customerName: name,
       customerEmail: email,
-      customerPhone: phone
+      customerPhone: phone,
+      customerPassword: password
     };
 
+    const userToken = localStorage.getItem('cata_user_token') || sessionStorage.getItem('cata_user_token') || '';
+    const reqHeaders = { 'Content-Type': 'application/json' };
+    if (userToken) {
+      reqHeaders['Authorization'] = 'Bearer ' + userToken;
+    }
+
     let orderData = null;
+    let httpStatus = 0;
 
     try {
-      // 1. Firmar de forma 100% segura en el servidor (Netlify Serverless Function)
-      // Sin exponer llaves privadas en el navegador del cliente
       const res = await fetch('/api/bold-checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reqHeaders,
         body: JSON.stringify(payload)
       });
-
-      if (res.ok) {
-        orderData = await res.json();
-      }
+      httpStatus = res.status;
+      orderData = await res.json().catch(() => null);
     } catch (err) {
       console.warn('Servidor de pago seguro no disponible:', err);
+    }
+
+    if (orderData && !orderData.ok && httpStatus >= 400 && httpStatus < 500) {
+      if (alertBox) {
+        alertBox.style.display = 'block';
+        alertBox.textContent = orderData.error || 'Verifica tus datos para continuar.';
+        if (orderData.requiresUpgrade && orderData.upgradeProductId) {
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn btn-primary';
+          upBtn.style.cssText = 'margin-top: 0.75rem; width: 100%; font-size: 0.85rem;';
+          upBtn.textContent = 'Continuar con el Plan Mensual ($55 USD / mes)';
+          upBtn.onclick = function () {
+            window.openBoldCheckout(orderData.upgradeProductId, currentCurrency);
+          };
+          alertBox.appendChild(document.createElement('br'));
+          alertBox.appendChild(upBtn);
+        }
+      }
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+      return;
+    }
+
+    if (orderData && orderData.userToken) {
+      localStorage.setItem('cata_user_token', orderData.userToken);
+      localStorage.setItem('cata_user_email', email.toLowerCase());
+      localStorage.setItem('cata_user_name', name);
     }
 
     // 2. Si no hubo respuesta serverless, derivar a atención directa sin exponer credenciales

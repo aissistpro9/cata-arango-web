@@ -204,6 +204,33 @@
           }
         });
       }
+
+      // Sincronizar precios en tiempo real con window.BOLD_CONFIG.products
+      if (window.BOLD_CONFIG && window.BOLD_CONFIG.products) {
+        const parseNum = function(v) {
+          const digits = String(v || '').replace(/[^\d]/g, '');
+          const n = parseInt(digits, 10);
+          return isFinite(n) && n > 0 ? n : 0;
+        };
+        const map = {
+          'regreso-a-ti': ['mentorias_regreso_usd', 'mentorias_regreso_cop'],
+          'proceso-despertar': ['mentorias_despertar_usd', 'mentorias_despertar_cop'],
+          'renacer-interno': ['mentorias_renacer_usd', 'mentorias_renacer_cop'],
+          'escritura-terapeutica': ['escritura_terapeutica_usd', 'escritura_terapeutica_cop'],
+          'escritura-terapeutica-scanner': ['escaner_oferta_usd', 'escaner_oferta_cop'],
+          'membresia-memoria': ['comunidad_memoria_usd', 'comunidad_memoria_cop'],
+          'membresia-refugio': ['comunidad_refugio_usd', 'comunidad_refugio_cop'],
+          'membresia-santuario': ['comunidad_santuario_usd', 'comunidad_santuario_cop']
+        };
+        Object.keys(map).forEach(function(prodId) {
+          const prod = window.BOLD_CONFIG.products[prodId];
+          if (!prod) return;
+          const u = parseNum(data[map[prodId][0]]);
+          const c = parseNum(data[map[prodId][1]]);
+          if (u > 0) prod.priceUSD = u;
+          if (c > 0) prod.priceCOP = c;
+        });
+      }
     } catch(e) {}
   }
 

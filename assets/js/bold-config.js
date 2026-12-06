@@ -79,7 +79,7 @@ window.BOLD_CONFIG = {
       priceCOP: 4100000,
       duration: "12 sesiones personalizadas de 90 min",
       badge: "Acompañamiento VIP",
-      description: "Contenedor holístico VIP de 3 meses. 12 sesiones personalizadas para sanar linajes familiares, heridas y traumas individuales y reprogramación de la mente y sistema nervioso, para que recuerdes que eres la grandeza misma."
+      description: "Contenedor holístico VIP de 3 meses. 12 sesiones personalizadas para sanar heridas y traumas ancestrales (Árbol genealógico - linaje femenino y masculino), heridas y traumas individuales y reprogramación de la mente y sistema nervioso, para que recuerdes que eres la grandeza misma."
     },
     "escritura-terapeutica": {
       id: "escritura-terapeutica",
@@ -90,51 +90,51 @@ window.BOLD_CONFIG = {
       priceCOP: 225000,
       duration: "Mensual",
       badge: "Programa Mensual",
-      description: "Programa estructurado de escritura terapéutica: guías de escritura e audios de reprogramación interior para sanar desde adentro."
+      description: "Guía de escritura terapéutica según arquetipo, sesión en vivo grupal semanal (30 min) y Quiz identificador de arquetipo mensual."
     },
     "escritura-terapeutica-scanner": {
       id: "escritura-terapeutica-scanner",
       name: "Escritura Terapéutica — Oferta Especial Post-Escáner",
-      shortName: "Escritura Terapéutica ($20 USD)",
-      category: "Oferta Especial Post-Escáner",
-      priceUSD: 20,
-      priceCOP: 82000,
-      duration: "Mensual (Precio Especial)",
+      shortName: "Escritura Terapéutica ($33 USD)",
+      category: "Oferta Única Primer Mes",
+      priceUSD: 33,
+      priceCOP: 135000,
+      duration: "Primer mes (1 sola vez por cuenta)",
       badge: "Oferta Post-Escáner",
-      description: "Acceso mensual al programa de escritura terapéutica: guías de escritura e audios de reprogramación interior. Tarifa especial exclusiva por completar el Escáner de Patrones."
+      description: "Guía de escritura terapéutica según arquetipo, sesión en vivo grupal semanal (30 min) y Quiz identificador de arquetipo. Tarifa única de primer mes ($33 USD); renovación en $55 USD/mes."
     },
     "membresia-memoria": {
       id: "membresia-memoria",
-      name: "Membresía Memoria Sagrada (Nivel II)",
+      name: "Membresía Memoria Sagrada (Nivel I)",
       shortName: "Memoria Sagrada",
       category: "Membresía Mensual",
       priceUSD: 17,
       priceCOP: 70000,
       duration: "Mensual Recurrente",
-      badge: "Nivel II",
-      description: "Circuito de hábitos conscientes, meditaciones exclusivas descargables y bitácora de autorregulación."
+      badge: "Nivel I",
+      description: "1 audio semanal progresivo de reprogramación subconsciente, La Voz Que Habita En Mí - Sanando Mi Diálogo Interno (PDF) y acceso a la Bóveda Activa."
     },
     "membresia-refugio": {
       id: "membresia-refugio",
-      name: "Membresía El Refugio (Nivel III)",
+      name: "Membresía El Refugio (Nivel II)",
       shortName: "El Refugio",
-      category: "Círculos Quincenales en Vivo",
+      category: "Círculos Grupales en Vivo",
       priceUSD: 45,
       priceCOP: 185000,
       duration: "Mensual Recurrente",
-      badge: "Nivel III · Recomendado",
-      description: "2 círculos en vivo al mes por Zoom con Catalina Arango, canal privado de Telegram con Cata y sesiones de preguntas en vivo."
+      badge: "Nivel II · Recomendado",
+      description: "2 círculos en vivo al mes por Zoom con Catalina Arango, canal privado de WhatsApp con Cata y sesiones de preguntas en vivo."
     },
     "membresia-santuario": {
       id: "membresia-santuario",
-      name: "Membresía El Santuario (Nivel IV VIP)",
+      name: "Membresía El Santuario (Nivel III VIP)",
       shortName: "El Santuario",
       category: "Membresía VIP Integral",
-      priceUSD: 99,
-      priceCOP: 400000,
+      priceUSD: 297,
+      priceCOP: 1200000,
       duration: "Mensual Recurrente",
-      badge: "Nivel IV · VIP",
-      description: "Todo el acceso a El Refugio más 1 sesión individual privada mensual de 60 minutos con Catalina Arango y canal prioritario."
+      badge: "Nivel III · VIP",
+      description: "1 sesión en vivo al mes de manera grupal, 1 audio semanal + canal prioritario de WhatsApp y pase total (Despertar + Memoria Sagrada + El Refugio)."
     }
   }
 };

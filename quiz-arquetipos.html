@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Identificador de Arquetipo · Cata Arango</title>
+  <meta name="description" content="Descubre desde qué arquetipo de supervivencia te estás moviendo este mes con el Quiz profesional de 4 arquetipos y recibe tu guía de escritura terapéutica.">
+  <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
+  <link rel="apple-touch-icon" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .quiz-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+    .quiz-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: clamp(1.75rem, 4vw, 3rem);
+      border: 1px solid rgba(116, 136, 115, 0.22);
+      box-shadow: 0 20px 50px -15px rgba(30, 28, 16, 0.12);
+    }
+    .quiz-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #efe9de;
+      overflow: hidden;
+      margin: 1rem 0 2rem;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #614d38, #c9a87a);
+      transition: width 0.35s ease;
+    }
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      background: #faf7f2;
+      border: 1.5px solid rgba(167, 127, 96, 0.28);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: #2f342e;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      transition: all 0.22s ease;
+    }
+    .quiz-option-btn:hover {
+      background: #f3ece1;
+      border-color: #8c7355;
+      transform: translateY(-1px);
+    }
+    .quiz-option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e9dfd0;
+      color: #614d38;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .arch-bar-row {
+      margin-bottom: 1.1rem;
+    }
+    .arch-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.4rem;
+      color: #2f342e;
+    }
+    .arch-bar-track {
+      width: 100%;
+      height: 12px;
+      background: #efe9de;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .arch-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .monthly-note-box {
+      background: rgba(167, 127, 96, 0.12);
+      border-left: 4px solid #8c7355;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      color: #3d342d;
+      font-size: 0.92rem;
+      margin: 1.5rem 0;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body style="background: var(--surface, #fbf9f5);">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-wrapper" title="Cata Arango · Trascendamos Juntos">
+        <img src="assets/images/LOGO_COMPLETO-removebg.png" alt="Cata Arango · Trascendamos Juntos" class="brand-logo-img">
+      </a>
+      <nav class="nav-menu">
+        <a href="/" class="nav-link">Inicio</a>
+        <a href="/sobre-mi" class="nav-link">Sobre Mí</a>
+        <a href="/mentorias" class="nav-link">Mentorías y Cursos</a>
+        <a href="/comunidad" class="nav-link">Comunidad</a>
+        <a href="/mi-espacio" class="nav-link">Mi Espacio</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/comunidad" class="btn btn-primary header-cta">Ver Programas</a>
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileMenu()">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer">
+    <a href="/" class="nav-link" onclick="toggleMobileMenu()">Inicio</a>
+    <a href="/sobre-mi" class="nav-link" onclick="toggleMobileMenu()">Sobre Mí</a>
+    <a href="/mentorias" class="nav-link" onclick="toggleMobileMenu()">Mentorías y Cursos</a>
+    <a href="/comunidad" class="nav-link" onclick="toggleMobileMenu()">Comunidad</a>
+    <a href="/mi-espacio" class="nav-link" onclick="toggleMobileMenu()">Mi Espacio Holístico</a>
+  </div>
+
+  <main style="padding-top: 96px;">
+    <section class="quiz-shell">
+
+      <!-- INTRO -->
+      <div id="quizIntro" class="quiz-card" style="text-align: center;">
+        <div style="display: inline-flex; align-items: center; gap: 0.6rem; background: #f4eee4; padding: 0.45rem 1.1rem; border-radius: 999px; margin-bottom: 1.25rem;">
+          <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" style="width: 24px; height: 24px;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #614d38;">Escritura Terapéutica &amp; Sanación Consciente</span>
+        </div>
+
+        <h1 class="headline-lg" style="margin-bottom: 1rem;">Quiz Identificador de Arquetipo</h1>
+        <p class="body-md" style="max-width: 640px; margin: 0 auto 1.25rem; color: #5a4f44;">
+          Basado en los <strong>4 Arquetipos de Supervivencia</strong> (Niño Interior, Víctima, Saboteador y Complaciente). Son <strong>10 preguntas</strong> diseñadas para revelar desde qué patrón inconsciente estás tomando decisiones hoy y qué guía de escritura terapéutica necesitas trabajar este mes.
+        </p>
+
+        <div class="monthly-note-box" style="text-align: left; max-width: 640px; margin: 1.25rem auto 1.75rem;">
+          <strong>NOTA:</strong> Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
+        </div>
+
+        <div style="max-width: 460px; margin: 0 auto 1.5rem; text-align: left;">
+          <label for="quizUserName" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Nombre (opcional para tu registro)</label>
+          <input type="text" id="quizUserName" class="form-control" placeholder="Ej: Marcela" style="margin-bottom: 0.75rem;">
+          <label for="quizUserEmail" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Correo (para guardar el mes en tu Hoja de Vida Holística)</label>
+          <input type="email" id="quizUserEmail" class="form-control" placeholder="tucorreo@ejemplo.com">
+        </div>
+
+        <button type="button" class="btn btn-primary" style="padding: 1rem 2.4rem; font-size: 1rem; border: none; cursor: pointer;" onclick="startArchetypeQuiz()">
+          <span>Comenzar Quiz (10 Preguntas)</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+      </div>
+
+      <!-- PREGUNTAS -->
+      <div id="quizQuestionWrap" class="quiz-card" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+          <span id="quizStepBadge" style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #8c7355;">Pregunta 1 de 10</span>
+          <span id="quizPercentBadge" style="font-size: 0.82rem; font-weight: 700; color: #614d38;">0% completado</span>
+        </div>
+        <div class="quiz-progress-track">
+          <div id="quizProgressFill" class="quiz-progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <h2 id="quizQuestionText" class="headline-md" style="margin-bottom: 1.5rem; font-size: clamp(1.35rem, 2.8vw, 1.75rem);"></h2>
+        <div id="quizOptionsList"></div>
+      </div>
+
+      <!-- RESULTADO -->
+      <div id="quizResultWrap" class="quiz-card" style="display: none;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: #eef4ec; color: #2f422b; padding: 0.45rem 1.1rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 1rem;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">auto_awesome</span>
+            <span>Diagnóstico Mensual Completado</span>
+          </div>
+          <h2 id="resultHeadline" class="headline-lg" style="color: #2f342e; margin-bottom: 0.5rem;"></h2>
+          <p id="resultSubtitle" class="body-md" style="color: #614d38; font-weight: 600;"></p>
+        </div>
+
+        <!-- Porcentajes de los 4 Arquetipos -->
+        <div style="background: #faf7f2; border: 1px solid rgba(167, 127, 96, 0.25); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.75rem;">
+          <h3 style="font-size: 1.05rem; margin-bottom: 1.15rem; color: #2f342e;">Tu Distribución Arquetípica (100%):</h3>
+          <div id="archetypeBarsContainer"></div>
+        </div>
+
+        <!-- Interpretación y Guía Recomendada -->
+        <div id="archetypeDetailBox" style="display: grid; gap: 1rem; margin-bottom: 1.5rem;"></div>
+
+        <div class="monthly-note-box">
+          <strong>NOTA:</strong> Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
+          <div id="quizSaveStatus" style="margin-top: 0.4rem; font-size: 0.82rem; color: #2e7d32; font-weight: 600;"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; margin-top: 1.75rem;">
+          <button type="button" class="btn btn-primary" style="border: none; cursor: pointer;" onclick="openBoldCheckout('escritura-terapeutica', 'USD')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">edit_note</span>
+            <span>Ir al Programa de Escritura ($55 USD / mes)</span>
+          </button>
+          <a href="/mi-espacio" class="btn btn-outline">
+            <span class="material-symbols-outlined" style="font-size: 18px;">folder_shared</span>
+            <span>Ver Mi Hoja de Vida Holística</span>
+          </a>
+          <button type="button" class="btn btn-secondary-light" style="border: 1px solid rgba(97, 77, 56, 0.3); cursor: pointer;" onclick="restartQuiz()">
+            <span>Repetir Quiz</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    function toggleMobileMenu() {
+      document.getElementById('mobileNavDrawer').classList.toggle('open');
+    }
+
+    const ARCHETYPE_INFO = {
+      nino: {
+        name: 'El Niño / La Niña Interior',
+        color: '#c9a87a',
+        shadow: 'Sombra activa: Búsqueda inconsciente de rescate externo, miedo al abandono o dificultad para sostener límites adultos sin sentir culpa.',
+        gift: 'Don a despertar: Presencia lúdica, creatividad pura, confianza intuitiva y auto-maternaje/auto-paternaje compasivo.',
+        guide: 'Guía Recomendada: "Abrazando al Niño Interior" — 21 consignas de escritura terapéutica para pasar de la dependencia emocional a tu autoridad amorosa.'
+      },
+      victima: {
+        name: 'La Víctima',
+        color: '#748873',
+        shadow: 'Sombra activa: Sensación de estar atrapada sin salida, agotamiento por sentir que todo pasa "contra ti" o dificultad para reclamar tu poder personal.',
+        gift: 'Don a despertar: Radar nítido de límites sanos y soberanía emocional; saber decir "no" sin justificarte.',
+        guide: 'Guía Recomendada: "Del Desamparo a la Soberanía" — Escritura terapéutica para recuperar tu voz y detectar dónde estás cediendo tu poder.'
+      },
+      saboteador: {
+        name: 'El Saboteador',
+        color: '#614d38',
+        shadow: 'Sombra activa: Procrastinación, duda paralizante o rupturas justo antes de un gran avance por miedo inconsciente a ser vista o fracasar.',
+        gift: 'Don a despertar: Guardián de la Elección Consciente; transforma el miedo al cambio en disciplina serena y discernimiento.',
+        guide: 'Guía Recomendada: "Desarmando al Crítico Interno" — Cuaderno de escritura somática para desactivar el boicot y sostener tu expansión.'
+      },
+      complaciente: {
+        name: 'El Complaciente (Negociador del Alma)',
+        color: '#a77f60',
+        shadow: 'Sombra activa: Negociar tu paz, tiempo o verdad interna para comprar pertenencia, evitar conflicto o asegurar aprobación.',
+        gift: 'Don a despertar: Integridad innegociable y autoestima enraizada; dar desde la abundancia y nunca desde el miedo.',
+        guide: 'Guía Recomendada: "La Voz Que Habita En Mí" — Prácticas de escritura para dejar de traicionarte por encajar y honrar tu verdad.'
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. Cuando estás frente a una oportunidad importante de crecimiento o cambio, ¿qué pensamiento aparece primero?',
+        options: [
+          { text: 'Ojalá alguien me acompañara paso a paso o me dijera exactamente qué hacer para no sentirme sola.', arch: 'nino' },
+          { text: 'Siento que siempre me toca el camino difícil y que las circunstancias externas me juegan en contra.', arch: 'victima' },
+          { text: 'Empiezo con mucha fuerza, pero a mitad de camino encuentro excusas o dudas y lo pospongo.', arch: 'saboteador' },
+          { text: 'Pienso primero en cómo afectará a los demás o si me seguirán aceptando si doy ese paso.', arch: 'complaciente' }
+        ]
+      },
+      {
+        q: '2. En tus relaciones cercanas (pareja, familia o amistad), ¿qué patrón suele generarte más desgaste?',
+        options: [
+          { text: 'Sentir que el otro nunca te da todo el cariño o la atención que realmente necesitas.', arch: 'victima' },
+          { text: 'Decir que sí cuando por dentro querías decir que no, para evitar caras largas o conflictos.', arch: 'complaciente' },
+          { text: 'Aferrarte o volverte muy vulnerable cuando percibes distancia o frialdad en la otra persona.', arch: 'nino' },
+          { text: 'Cerrar tu corazón de golpe o crear distancia justo cuando la conexión se vuelve profunda.', arch: 'saboteador' }
+        ]
+      },
+      {
+        q: '3. Ante un límite que alguien cruza contigo en tu trabajo o en tu casa, normalmente tú:',
+        options: [
+          { text: 'Sonríes, te adaptas y cedes una vez más para no parecer conflictiva o difícil.', arch: 'complaciente' },
+          { text: 'Te sientes pequeña/o y esperas que la otra persona note por sí sola que te lastimó.', arch: 'nino' },
+          { text: 'Te quedas rumiando lo injusto que fue y sientes que no tenías otra opción.', arch: 'victima' },
+          { text: 'Te criticas duramente por no haber reaccionado bien y luego te aíslas.', arch: 'saboteador' }
+        ]
+      },
+      {
+        q: '4. ¿Qué ocurre en tu mente cuando algo te sale realmente bien y recibes reconocimiento?',
+        options: [
+          { text: 'Sientes que debes devolver el favor o bajar el brillo para no incomodar a nadie.', arch: 'complaciente' },
+          { text: 'Buscas rápidamente el error o temes que en cualquier momento se acabe o se derrumbe.', arch: 'saboteador' },
+          { text: 'Necesitas que alguien importante valide tu logro para poder disfrutarlo de verdad.', arch: 'nino' },
+          { text: 'Piensas que fue suerte temporal y que pronto volverán las cargas de siempre.', arch: 'victima' }
+        ]
+      },
+      {
+        q: '5. Cuando te sientes saturada/o emocionalmente y con el sistema nervioso cansado, ¿qué haces?',
+        options: [
+          { text: 'Postergas tus tareas importantes, te distraes y luego te sientes culpable por no avanzar.', arch: 'saboteador' },
+          { text: 'Sigues cumpliendo con las expectativas de todos mientras dejas tus necesidades al final.', arch: 'complaciente' },
+          { text: 'Deseas desaparecer un rato y que alguien llegue a hacerse cargo de todo por ti.', arch: 'nino' },
+          { text: 'Sientes impotencia pensando que nadie entiende cuánto cargas ni valora tu esfuerzo.', arch: 'victima' }
+        ]
+      },
+      {
+        q: '6. ¿Cuál de estas frases suena más parecida a tu diálogo interno en momentos de estrés?',
+        options: [
+          { text: '"A mí nadie me ayuda; siempre termino cargando con lo que los demás dejan."', arch: 'victima' },
+          { text: '"¿Y si me equivoco y descubren que no soy suficiente? Mejor espero a estar lista."', arch: 'saboteador' },
+          { text: '"Si no hago esto como esperan, me van a rechazar o dejar de querer."', arch: 'complaciente' },
+          { text: '"Me da miedo tomar esta decisión por mi cuenta sin alguien que me respalde."', arch: 'nino' }
+        ]
+      },
+      {
+        q: '7. Al iniciar una práctica de sanación o autocuidado diario, ¿qué suele frenarte a los pocos días?',
+        options: [
+          { text: 'Aparecen mil urgencias de otras personas a las que terminas priorizando antes que a ti.', arch: 'complaciente' },
+          { text: 'Cuando empiezas a sentir alivio o cambio real, inexplicablemente dejas de hacerlo.', arch: 'saboteador' },
+          { text: 'Te cuesta sostener la disciplina a solas si no hay alguien animándote constantemente.', arch: 'nino' },
+          { text: 'Sientes que tu historia ha sido tan pesada que nada cambia tan rápido en tu entorno.', arch: 'victima' }
+        ]
+      },
+      {
+        q: '8. En temas de dinero, proyectos o valor personal, tu mayor reto actual es:',
+        options: [
+          { text: 'Cobrar o pedir lo que mereces sin bajar tu valor por miedo a perder el vínculo.', arch: 'complaciente' },
+          { text: 'Evitar arruinar tus propios avances con decisiones impulsivas o exceso de duda.', arch: 'saboteador' },
+          { text: 'Asumir la estructura práctica y financiera sin esperar que alguien o la vida te resuelva.', arch: 'nino' },
+          { text: 'Dejar de sentir que las circunstancias económicas siempre te limitan y te quitan poder.', arch: 'victima' }
+        ]
+      },
+      {
+        q: '9. ¿Qué emoción aparece con más fuerza cuando alguien te dice que no está de acuerdo contigo?',
+        options: [
+          { text: 'Ansiedad por arreglarlo rápido o cambiar tu postura para recuperar la armonía.', arch: 'complaciente' },
+          { text: 'Sensación de abandono o tristeza profunda de sentirte incomprendida/o.', arch: 'nino' },
+          { text: 'Frustración e impotencia sintiendo que siempre te juzgan injustamente.', arch: 'victima' },
+          { text: 'Autoexigencia extrema: repasas mil veces qué hiciste mal o te encierras en silencio.', arch: 'saboteador' }
+        ]
+      },
+      {
+        q: '10. Si hoy pudieras liberar una sola carga para sentir paz profunda este mes, sería:',
+        options: [
+          { text: 'Dejar de boicotear mis metas y confiar en que merezco sostener mi propio éxito.', arch: 'saboteador' },
+          { text: 'Dejar de vender mi paz y mi tiempo por agradar o asegurar aprobación externa.', arch: 'complaciente' },
+          { text: 'Dejar de sentir miedo a caminar como adulta/o libre y sostenerme con amor.', arch: 'nino' },
+          { text: 'Salir del rol de impotencia y reclamar mis límites con total calma y claridad.', arch: 'victima' }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let scores = { nino: 0, victima: 0, saboteador: 0, complaciente: 0 };
+    let answers = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedName = localStorage.getItem('cata_user_name') || '';
+      const savedEmail = localStorage.getItem('cata_user_email') || '';
+      if (savedName) document.getElementById('quizUserName').value = savedName;
+      if (savedEmail) document.getElementById('quizUserEmail').value = savedEmail;
+    });
+
+    function startArchetypeQuiz() {
+      currentIdx = 0;
+      scores = { nino: 0, victima: 0, saboteador: 0, complaciente: 0 };
+      answers = [];
+      document.getElementById('quizIntro').style.display = 'none';
+      document.getElementById('quizResultWrap').style.display = 'none';
+      document.getElementById('quizQuestionWrap').style.display = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = QUIZ_QUESTIONS[currentIdx];
+      document.getElementById('quizStepBadge').textContent = `Pregunta ${currentIdx + 1} de ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quizPercentBadge').textContent = `${currentIdx * 10}% completado`;
+      document.getElementById('quizProgressFill').style.width = `${(currentIdx + 1) * 10}%`;
+      document.getElementById('quizQuestionText').textContent = item.q;
+
+      const list = document.getElementById('quizOptionsList');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-option-btn';
+        const badge = document.createElement('span');
+        badge.className = 'quiz-option-letter';
+        badge.textContent = letters[i];
+        const txt = document.createElement('span');
+        txt.textContent = opt.text;
+        btn.append(badge, txt);
+        btn.onclick = () => selectOption(opt.arch, i);
+        list.appendChild(btn);
+      });
+    }
+
+    function selectOption(arch, optIdx) {
+      scores[arch] = (scores[arch] || 0) + 10;
+      answers.push({ question: currentIdx + 1, archetype: arch, option: optIdx });
+      currentIdx += 1;
+      if (currentIdx < QUIZ_QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    async function showResults() {
+      document.getElementById('quizQuestionWrap').style.display = 'none';
+      document.getElementById('quizResultWrap').style.display = 'block';
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const topKey = sorted[0][0];
+      const topInfo = ARCHETYPE_INFO[topKey];
+
+      document.getElementById('resultHeadline').textContent = `Tu arquetipo predominante es: ${topInfo.name}`;
+      document.getElementById('resultSubtitle').textContent = `Obtuviste ${scores[topKey]}% en ${topInfo.name} este mes.`;
+
+      const barsWrap = document.getElementById('archetypeBarsContainer');
+      barsWrap.innerHTML = '';
+      sorted.forEach(([key, pct]) => {
+        const info = ARCHETYPE_INFO[key];
+        const row = document.createElement('div');
+        row.className = 'arch-bar-row';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'arch-bar-header';
+        const left = document.createElement('span');
+        left.textContent = info.name;
+        const right = document.createElement('span');
+        right.textContent = `${pct}%`;
+        hdr.append(left, right);
+
+        const track = document.createElement('div');
+        track.className = 'arch-bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'arch-bar-fill';
+        fill.style.width = `${pct}%`;
+        fill.style.background = info.color;
+        track.appendChild(fill);
+
+        row.append(hdr, track);
+        barsWrap.appendChild(row);
+      });
+
+      const detailBox = document.getElementById('archetypeDetailBox');
+      detailBox.innerHTML = '';
+      [
+        { title: 'Lo que hoy opera en Sombra', text: topInfo.shadow, bg: '#fff', border: 'rgba(116, 136, 115, 0.25)' },
+        { title: 'Tu Don y Luz a Despertar', text: topInfo.gift, bg: '#f4f7f3', border: 'rgba(116, 136, 115, 0.35)' },
+        { title: 'Guía de Escritura Terapéutica Recomendada', text: topInfo.guide, bg: '#faf4ea', border: 'rgba(201, 168, 122, 0.5)' }
+      ].forEach(card => {
+        const div = document.createElement('div');
+        div.style.cssText = `background:${card.bg}; border:1px solid ${card.border}; border-radius:14px; padding:1.15rem 1.25rem;`;
+        const h4 = document.createElement('h4');
+        h4.style.cssText = 'font-size:0.95rem; font-weight:700; color:#2f342e; margin-bottom:0.35rem;';
+        h4.textContent = card.title;
+        const p = document.createElement('p');
+        p.className = 'body-sm';
+        p.style.color = '#473e35';
+        p.textContent = card.text;
+        div.append(h4, p);
+        detailBox.appendChild(div);
+      });
+
+      // Guardar resultado en Supabase
+      const name = document.getElementById('quizUserName').value.trim();
+      const email = document.getElementById('quizUserEmail').value.trim().toLowerCase();
+      const statusEl = document.getElementById('quizSaveStatus');
+      const token = localStorage.getItem('cata_user_token') || sessionStorage.getItem('cata_user_token') || '';
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      try {
+        const res = await fetch('/api/quiz/archetypes', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            name,
+            email,
+            predominantArchetype: topInfo.name,
+            scores: {
+              'El Niño / La Niña Interior': scores.nino,
+              'La Víctima': scores.victima,
+              'El Saboteador': scores.saboteador,
+              'El Complaciente': scores.complaciente
+            },
+            answers
+          })
+        });
+        if (res.ok && statusEl) {
+          statusEl.textContent = (email || token)
+            ? '✓ Resultado guardado en tu Hoja de Vida Holística.'
+            : '✓ Resultado registrado exitosamente.';
+        }
+      } catch (err) {}
+    }
+
+    function restartQuiz() {
+      document.getElementById('quizResultWrap').style.display = 'none';
+      document.getElementById('quizIntro').style.display = 'block';
+    }
+  </script>
+
+  <script src="assets/js/bold-config.js"></script>
+  <script src="assets/js/bold-checkout.js"></script>
+  <script src="assets/js/cms-runtime.js?v=3.0" defer></script>
+</body>
+</html>

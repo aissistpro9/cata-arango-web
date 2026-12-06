@@ -1,13 +1,16 @@
 /**
  * Netlify Function: bold-checkout
- * Genera la firma de integridad obligatoria de Bold: SHA256(orderId + amount + currency + secretKey)
- * Seguridad: el catálogo y las tarifas se validan autoritativamente en el servidor.
+ * Genera firma de integridad Bold: SHA256(orderId + amount + currency + secretKey)
+ * - Lee precios autoritativos desde Supabase cms_state / data/cms.json (ignora amount del cliente).
+ * - Valida cuenta holística (correo + contraseña o userToken) y la registra si es nueva.
+ * - Aplica la regla de uso único para $33 USD (escritura-terapeutica-scanner).
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash, randomBytes } = require('node:crypto');
+const crypto = require('node:crypto');
 const { loadLocalEnv, getCorsHeaders, sanitizeHeaderText, isValidEmail } = require('./_security');
+const supabase = require('./_supabase');
 
 loadLocalEnv();
 
@@ -41,24 +44,32 @@ const OFFICIAL_CATALOG = {
     cmsCopKey: 'escritura_terapeutica_cop'
   },
   'escritura-terapeutica-scanner': {
-    name: 'Escritura Terapéutica — Oferta Especial Post-Escáner',
-    priceUSD: 20,
-    priceCOP: 82000
+    name: 'Escritura Terapéutica — Oferta Especial Post-Escáner (Primer Mes)',
+    priceUSD: 33,
+    priceCOP: 135000,
+    cmsUsdKey: 'escaner_oferta_usd',
+    cmsCopKey: 'escaner_oferta_cop'
   },
   'membresia-memoria': {
-    name: 'Membresía Memoria Sagrada (Nivel II)',
+    name: 'Membresía Memoria Sagrada (Nivel I)',
     priceUSD: 17,
-    priceCOP: 70000
+    priceCOP: 70000,
+    cmsUsdKey: 'comunidad_memoria_usd',
+    cmsCopKey: 'comunidad_memoria_cop'
   },
   'membresia-refugio': {
-    name: 'Membresía El Refugio (Nivel III)',
+    name: 'Membresía El Refugio (Nivel II)',
     priceUSD: 45,
-    priceCOP: 185000
+    priceCOP: 185000,
+    cmsUsdKey: 'comunidad_refugio_usd',
+    cmsCopKey: 'comunidad_refugio_cop'
   },
   'membresia-santuario': {
-    name: 'Membresía El Santuario (Nivel IV VIP)',
-    priceUSD: 99,
-    priceCOP: 400000
+    name: 'Membresía El Santuario (Nivel III VIP)',
+    priceUSD: 297,
+    priceCOP: 1200000,
+    cmsUsdKey: 'comunidad_santuario_usd',
+    cmsCopKey: 'comunidad_santuario_cop'
   }
 };
 
@@ -69,7 +80,7 @@ function parseServerPrice(rawValue) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
-function resolveAuthoritativePrice(serviceId, currency) {
+async function resolveAuthoritativePrice(serviceId, currency) {
   const baseProduct = OFFICIAL_CATALOG[serviceId];
   if (!baseProduct) return null;
 
@@ -77,27 +88,66 @@ function resolveAuthoritativePrice(serviceId, currency) {
   let priceCOP = baseProduct.priceCOP;
 
   try {
-    const cmsPath = path.resolve(__dirname, '..', '..', 'data', 'cms.json');
-    if (fs.existsSync(cmsPath)) {
-      const cmsData = JSON.parse(fs.readFileSync(cmsPath, 'utf8'));
-      const cms = (cmsData && cmsData.cms) || {};
-      if (baseProduct.cmsUsdKey) {
-        const overrideUsd = parseServerPrice(cms[baseProduct.cmsUsdKey]);
-        if (overrideUsd > 0) priceUSD = overrideUsd;
-      }
-      if (baseProduct.cmsCopKey) {
-        const overrideCop = parseServerPrice(cms[baseProduct.cmsCopKey]);
-        if (overrideCop > 0) priceCOP = overrideCop;
+    let cmsData = await supabase.getCmsFromSupabase();
+    if (!cmsData) {
+      const cmsPath = path.resolve(__dirname, '..', '..', 'data', 'cms.json');
+      if (fs.existsSync(cmsPath)) {
+        cmsData = JSON.parse(fs.readFileSync(cmsPath, 'utf8'));
       }
     }
+    const cms = (cmsData && cmsData.cms) || {};
+    if (baseProduct.cmsUsdKey) {
+      const overrideUsd = parseServerPrice(cms[baseProduct.cmsUsdKey]);
+      if (overrideUsd > 0) priceUSD = overrideUsd;
+    }
+    if (baseProduct.cmsCopKey) {
+      const overrideCop = parseServerPrice(cms[baseProduct.cmsCopKey]);
+      if (overrideCop > 0) priceCOP = overrideCop;
+    }
   } catch (err) {
-    console.warn('No se pudo leer override de precios en cms.json:', err.message);
+    console.warn('No se pudo leer override de precios:', err.message);
   }
 
   return {
     name: baseProduct.name,
     amount: currency === 'USD' ? priceUSD : priceCOP
   };
+}
+
+function getSigningSecret() {
+  return (process.env.ADMIN_SESSION_SECRET || '').trim();
+}
+
+function signUserToken(email) {
+  const secret = getSigningSecret();
+  if (!secret) return '';
+  const payload = Buffer.from(JSON.stringify({
+    role: 'user',
+    email: String(email).trim().toLowerCase(),
+    iat: Date.now(),
+    exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyUserToken(token) {
+  const secret = getSigningSecret();
+  if (!secret || !token || typeof token !== 'string' || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  const bufA = Buffer.from(sig, 'utf8');
+  const bufB = Buffer.from(expected, 'utf8');
+  if (bufA.length !== bufB.length || !crypto.timingSafeEqual(bufA, bufB)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || parsed.role !== 'user' || !parsed.email || Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 exports.handler = async (event) => {
@@ -132,6 +182,11 @@ exports.handler = async (event) => {
     const customerName = sanitizeHeaderText(payload.customerName || '', 120);
     const customerEmail = sanitizeHeaderText(payload.customerEmail || '', 254).toLowerCase();
     const customerPhone = sanitizeHeaderText(payload.customerPhone || '', 40);
+    const customerPassword = typeof payload.customerPassword === 'string' ? payload.customerPassword : '';
+
+    const authHeader = (event.headers && (event.headers.authorization || event.headers.Authorization)) || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const decodedUser = verifyUserToken(bearerToken);
 
     if (!serviceId || !OFFICIAL_CATALOG[serviceId]) {
       return {
@@ -149,15 +204,68 @@ exports.handler = async (event) => {
       };
     }
 
-    if (customerEmail && !isValidEmail(customerEmail)) {
+    const effectiveEmail = decodedUser ? decodedUser.email : customerEmail;
+    if (!effectiveEmail || !isValidEmail(effectiveEmail)) {
       return {
         statusCode: 400,
         headers,
-        body: JSON.stringify({ error: 'El correo electrónico ingresado no es válido.' })
+        body: JSON.stringify({ error: 'Ingresa un correo electrónico válido para tu historial holístico.' })
       };
     }
 
-    const resolved = resolveAuthoritativePrice(serviceId, currency);
+    let userToken = bearerToken;
+    if (supabase.isSupabaseConfigured()) {
+      const existingUser = await supabase.findUserByEmail(effectiveEmail);
+      if (!decodedUser) {
+        if (!customerPassword || customerPassword.length < 6) {
+          return {
+            statusCode: 400,
+            headers,
+            body: JSON.stringify({
+              error: existingUser
+                ? 'Ingresa tu contraseña (mínimo 6 caracteres) para continuar con tu cuenta holística.'
+                : 'Crea una contraseña (mínimo 6 caracteres) para guardar tu Hoja de Vida Holística y continuar.'
+            })
+          };
+        }
+        if (existingUser) {
+          if (!supabase.verifyPassword(customerPassword, existingUser.password_hash)) {
+            return {
+              statusCode: 401,
+              headers,
+              body: JSON.stringify({
+                error: 'La contraseña ingresada no coincide con la cuenta registrada para este correo.'
+              })
+            };
+          }
+        } else {
+          await supabase.createHolisticUser({
+            email: effectiveEmail,
+            fullName: customerName,
+            phone: customerPhone,
+            password: customerPassword
+          });
+        }
+        userToken = signUserToken(effectiveEmail);
+      }
+
+      if (serviceId === 'escritura-terapeutica-scanner') {
+        const alreadyUsed = await supabase.hasUsedScannerOffer(effectiveEmail);
+        if (alreadyUsed) {
+          return {
+            statusCode: 409,
+            headers,
+            body: JSON.stringify({
+              error: 'La oferta especial de $33 USD aplica una sola vez por cuenta. Para continuar tu proceso sin empezar de cero, continúa con el plan mensual de $55 USD.',
+              requiresUpgrade: true,
+              upgradeProductId: 'escritura-terapeutica'
+            })
+          };
+        }
+      }
+    }
+
+    const resolved = await resolveAuthoritativePrice(serviceId, currency);
     if (!resolved || !resolved.amount || resolved.amount <= 0) {
       return {
         statusCode: 400,
@@ -168,14 +276,24 @@ exports.handler = async (event) => {
 
     const normalizedAmount = Math.round(resolved.amount);
     const timestamp = Date.now();
-    const randomHex = randomBytes(4).toString('hex').toUpperCase();
+    const randomHex = crypto.randomBytes(4).toString('hex').toUpperCase();
     const orderId = `CATA-${serviceId.toUpperCase().slice(0, 8)}-${timestamp}-${randomHex}`;
 
     // Firma de integridad oficial Bold: SHA256(orderId + amount + currency + secretKey)
     const stringToSign = `${orderId}${normalizedAmount}${currency}${secretKey}`;
-    const integritySignature = createHash('sha256').update(stringToSign).digest('hex');
+    const integritySignature = crypto.createHash('sha256').update(stringToSign).digest('hex');
 
     const description = resolved.name.slice(0, 100);
+
+    await supabase.recordPaymentOrder({
+      userEmail: effectiveEmail,
+      orderId,
+      serviceId,
+      serviceName: resolved.name,
+      amount: normalizedAmount,
+      currency,
+      status: 'PENDING'
+    });
 
     return {
       statusCode: 200,
@@ -188,9 +306,10 @@ exports.handler = async (event) => {
         apiKey: identityKey,
         integritySignature,
         description,
+        userToken,
         customer: {
           name: customerName,
-          email: customerEmail,
+          email: effectiveEmail,
           phone: customerPhone
         }
       })

@@ -1194,6 +1194,63 @@ body.has-promo-strip main {
   }
 }
 
+/* Alineación Simétrica 4 Columnas para Tarjetas de Comunidad & Suscripciones */
+.community-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+@media (max-width: 1120px) {
+  .community-tiers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .community-tiers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.community-tiers-grid .pricing-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.75rem 1.35rem 1.75rem !important;
+}
+.community-tiers-grid .pricing-card.featured {
+  transform: none !important;
+}
+.community-tiers-grid .pricing-card.featured:hover {
+  transform: translateY(-4px) !important;
+}
+.community-tiers-grid .pricing-card .card-featured-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  background: rgba(247, 213, 152, 0.14);
+  border-bottom: 1px solid rgba(229, 195, 146, 0.3);
+  font-size: 0.64rem;
+  z-index: 3;
+}
+.community-tiers-grid .pricing-card > div:first-child {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.community-tiers-grid .pricing-card .tier-desc {
+  min-height: 4.6rem;
+  margin-bottom: 1rem;
+}
+.community-tiers-grid .pricing-card .pricing-card-box {
+  flex: 1;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
 /* WhatsApp Payment Coordination Action - REMOVED */
 .btn-whatsapp-action {
   display: none !important;

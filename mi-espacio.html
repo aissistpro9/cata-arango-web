@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Espacio · Hoja de Vida Holística | Cata Arango</title>
+  <meta name="description" content="Accede con tu correo y contraseña para consultar tu Hoja de Vida Holística: historial mensual de arquetipos, pagos y procesos de sanación.">
+  <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
+  <link rel="apple-touch-icon" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .portal-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+    .portal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: clamp(1.5rem, 3.5vw, 2.5rem);
+      border: 1px solid rgba(116, 136, 115, 0.22);
+      box-shadow: 0 18px 45px -15px rgba(30, 28, 16, 0.1);
+      margin-bottom: 1.75rem;
+    }
+    .tab-pill-row {
+      display: flex;
+      gap: 0.5rem;
+      background: #f3eee4;
+      padding: 0.35rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .tab-pill-btn {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #614d38;
+      cursor: pointer;
+    }
+    .tab-pill-btn.active {
+      background: #ffffff;
+      color: #2f342e;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .history-item {
+      background: #faf7f2;
+      border: 1px solid rgba(167, 127, 96, 0.25);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.85rem;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body style="background: var(--surface, #fbf9f5);">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-wrapper" title="Cata Arango · Trascendamos Juntos">
+        <img src="assets/images/LOGO_COMPLETO-removebg.png" alt="Cata Arango · Trascendamos Juntos" class="brand-logo-img">
+      </a>
+      <nav class="nav-menu">
+        <a href="/" class="nav-link">Inicio</a>
+        <a href="/mentorias" class="nav-link">Mentorías y Cursos</a>
+        <a href="/comunidad" class="nav-link">Comunidad</a>
+        <a href="/quiz-arquetipos" class="nav-link">Quiz de Arquetipos</a>
+        <a href="/mi-espacio" class="nav-link active">Mi Espacio</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/quiz-arquetipos" class="btn btn-primary header-cta">Quiz Mensual</a>
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileMenu()">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer">
+    <a href="/" class="nav-link" onclick="toggleMobileMenu()">Inicio</a>
+    <a href="/mentorias" class="nav-link" onclick="toggleMobileMenu()">Mentorías y Cursos</a>
+    <a href="/comunidad" class="nav-link" onclick="toggleMobileMenu()">Comunidad</a>
+    <a href="/quiz-arquetipos" class="nav-link" onclick="toggleMobileMenu()">Quiz de Arquetipos</a>
+    <a href="/mi-espacio" class="nav-link active" onclick="toggleMobileMenu()">Mi Espacio Holístico</a>
+  </div>
+
+  <main style="padding-top: 96px;">
+    <section class="portal-shell">
+
+      <!-- AUTH VIEW -->
+      <div id="portalAuthCard" class="portal-card" style="max-width: 500px; margin: 1.5rem auto;">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" style="width: 44px; height: 44px; margin-bottom: 0.65rem;">
+          <h1 class="headline-md" style="margin-bottom: 0.35rem;">Mi Hoja de Vida Holística</h1>
+          <p class="body-sm" style="color: #5a4f44;">
+            Ingresa con tu correo y contraseña para consultar tu evolución mensual de arquetipos, pagos y procesos activos.
+          </p>
+        </div>
+
+        <div class="tab-pill-row">
+          <button type="button" id="tabLoginBtn" class="tab-pill-btn active" onclick="switchAuthMode('login')">Iniciar Sesión</button>
+          <button type="button" id="tabRegisterBtn" class="tab-pill-btn" onclick="switchAuthMode('register')">Crear Cuenta</button>
+        </div>
+
+        <form id="portalAuthForm" onsubmit="submitPortalAuth(event)">
+          <div id="registerFields" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" for="authName">Nombre Completo</label>
+              <input type="text" id="authName" class="form-control" placeholder="Tu nombre y apellido">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="authPhone">WhatsApp / Teléfono</label>
+              <input type="tel" id="authPhone" class="form-control" placeholder="+57 300 000 0000">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="authEmail">Correo Electrónico *</label>
+            <input type="email" id="authEmail" class="form-control" placeholder="tucorreo@ejemplo.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="authPassword">Contraseña *</label>
+            <input type="password" id="authPassword" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres" required>
+          </div>
+
+          <div id="authAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 10px; background: #fdf2ef; border: 1px solid #e6b8ad; color: #7a271a; font-size: 0.85rem; margin-bottom: 1rem;"></div>
+
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;">
+            Ingresar a Mi Espacio
+          </button>
+        </form>
+      </div>
+
+      <!-- PROFILE DASHBOARD -->
+      <div id="portalDashboard" style="display: none;">
+        <div class="portal-card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+          <div>
+            <span class="eyebrow" style="color: #8c7355;">Hoja de Vida Holística</span>
+            <h1 id="profileWelcome" class="headline-md" style="margin: 0.25rem 0;">Bienvenida/o</h1>
+            <p id="profileEmailLabel" class="body-sm" style="color: #5a4f44;"></p>
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a href="/quiz-arquetipos" class="btn btn-primary" style="font-size: 0.85rem;">Hacer Quiz Mensual de Arquetipo</a>
+            <button type="button" class="btn btn-outline" style="font-size: 0.85rem; cursor: pointer;" onclick="logoutHolisticUser()">Cerrar Sesión</button>
+          </div>
+        </div>
+
+        <div id="offerStatusBanner" class="portal-card" style="background: #faf4ea; border-color: rgba(201, 168, 122, 0.55);"></div>
+
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+          <div class="portal-card">
+            <h2 class="headline-sm" style="margin-bottom: 1rem;">Historial Mensual de Arquetipos</h2>
+            <p class="body-sm" style="color: #6b6055; margin-bottom: 1rem;">
+              NOTA: Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
+            </p>
+            <div id="archetypeHistoryList"></div>
+          </div>
+
+          <div class="portal-card">
+            <h2 class="headline-sm" style="margin-bottom: 1rem;">Procesos &amp; Historial de Pagos</h2>
+            <div id="paymentsHistoryList"></div>
+          </div>
+        </div>
+
+        <div class="portal-card">
+          <h2 class="headline-sm" style="margin-bottom: 1rem;">Escáner de Patrones Inconscientes</h2>
+          <div id="scannerHistoryList"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    let authMode = 'login';
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileNavDrawer').classList.toggle('open');
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
+      document.getElementById('registerFields').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = mode === 'register'
+        ? 'Crear Cuenta y Entrar'
+        : 'Ingresar a Mi Espacio';
+      document.getElementById('authAlert').style.display = 'none';
+    }
+
+    async function submitPortalAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authName').value.trim();
+      const phone = document.getElementById('authPhone').value.trim();
+      const alertEl = document.getElementById('authAlert');
+      alertEl.style.display = 'none';
+
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const body = authMode === 'register' ? { email, password, fullName, phone } : { email, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          alertEl.textContent = data.error || 'No se pudo iniciar sesión.';
+          alertEl.style.display = 'block';
+          return;
+        }
+        localStorage.setItem('cata_user_token', data.token);
+        localStorage.setItem('cata_user_email', data.user?.email || email);
+        if (data.user?.fullName) localStorage.setItem('cata_user_name', data.user.fullName);
+        loadProfile();
+      } catch (err) {
+        alertEl.textContent = 'Error de conexión con el servidor.';
+        alertEl.style.display = 'block';
+      }
+    }
+
+    async function loadProfile() {
+      const token = localStorage.getItem('cata_user_token') || '';
+      if (!token) {
+        document.getElementById('portalAuthCard').style.display = 'block';
+        document.getElementById('portalDashboard').style.display = 'none';
+        return;
+      }
+      try {
+        const res = await fetch('/api/me/holistic-profile', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!res.ok) {
+          localStorage.removeItem('cata_user_token');
+          document.getElementById('portalAuthCard').style.display = 'block';
+          document.getElementById('portalDashboard').style.display = 'none';
+          return;
+        }
+        const { profile } = await res.json();
+        renderProfile(profile);
+      } catch (err) {}
+    }
+
+    function renderProfile(profile) {
+      document.getElementById('portalAuthCard').style.display = 'none';
+      document.getElementById('portalDashboard').style.display = 'block';
+      document.getElementById('profileWelcome').textContent = `Hola, ${profile.user.fullName || profile.user.email}`;
+      document.getElementById('profileEmailLabel').textContent = `${profile.user.email}${profile.user.phone ? ' · ' + profile.user.phone : ''}`;
+
+      const banner = document.getElementById('offerStatusBanner');
+      banner.innerHTML = '';
+      const bTitle = document.createElement('strong');
+      const bText = document.createElement('p');
+      bText.className = 'body-sm';
+      bText.style.marginTop = '0.35rem';
+      if (profile.usedScannerOffer) {
+        bTitle.textContent = 'Estado de Escritura Terapéutica: Oferta única ($33 USD) ya utilizada';
+        bText.textContent = 'Para continuar tu proceso sin empezar de cero, renueva en el plan mensual regular de $55 USD/mes con guía según arquetipo y videollamada grupal semanal.';
+        const payBtn = document.createElement('button');
+        payBtn.type = 'button';
+        payBtn.className = 'btn btn-primary';
+        payBtn.style.cssText = 'margin-top:0.75rem; border:none; cursor:pointer; font-size:0.84rem;';
+        payBtn.textContent = 'Continuar Proceso ($55 USD / mes)';
+        payBtn.onclick = () => openBoldCheckout('escritura-terapeutica', 'USD');
+        banner.append(bTitle, bText, payBtn);
+      } else {
+        bTitle.textContent = 'Estado de tu Cuenta Holística';
+        bText.textContent = 'Aquí se guardan tus resultados mensuales del Quiz de Arquetipos, tus escáneres de patrones y todos tus procesos activos.';
+        banner.append(bTitle, bText);
+      }
+
+      const archWrap = document.getElementById('archetypeHistoryList');
+      archWrap.innerHTML = '';
+      if (!profile.archetypes || profile.archetypes.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'body-sm';
+        empty.textContent = 'Aún no has realizado tu quiz mensual de arquetipos.';
+        archWrap.appendChild(empty);
+      } else {
+        profile.archetypes.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+          const title = document.createElement('div');
+          title.style.fontWeight = '700';
+          title.textContent = item.predominant_archetype;
+          const date = document.createElement('div');
+          date.style.cssText = 'font-size:0.78rem; color:#8c7355; margin:0.2rem 0 0.45rem;';
+          date.textContent = new Date(item.created_at).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+          const scoresLine = document.createElement('div');
+          scoresLine.style.fontSize = '0.82rem';
+          scoresLine.textContent = Object.entries(item.scores || {}).map(([k, v]) => `${k}: ${v}%`).join(' · ');
+          card.append(title, date, scoresLine);
+          archWrap.appendChild(card);
+        });
+      }
+
+      const payWrap = document.getElementById('paymentsHistoryList');
+      payWrap.innerHTML = '';
+      if (!profile.payments || profile.payments.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'body-sm';
+        empty.textContent = 'Aún no registras pagos o inscripciones.';
+        payWrap.appendChild(empty);
+      } else {
+        profile.payments.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:0.5rem;';
+          const title = document.createElement('strong');
+          title.textContent = p.service_name || p.service_id;
+          const badge = document.createElement('span');
+          badge.className = 'status-badge';
+          badge.style.background = p.status === 'APPROVED' ? '#e8f5e9' : '#fff8e1';
+          badge.style.color = p.status === 'APPROVED' ? '#2e7d32' : '#8d6e00';
+          badge.textContent = p.status;
+          row.append(title, badge);
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-size:0.82rem; color:#5a4f44; margin-top:0.35rem;';
+          meta.textContent = `$${p.amount} ${p.currency} · Ref: ${p.order_id} · ${new Date(p.created_at).toLocaleDateString('es-CO')}`;
+          card.append(row, meta);
+          payWrap.appendChild(card);
+        });
+      }
+
+      const scanWrap = document.getElementById('scannerHistoryList');
+      scanWrap.innerHTML = '';
+      if (!profile.scanners || profile.scanners.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'body-sm';
+        empty.textContent = 'Aún no has guardado resultados del Escáner de Patrones Inconscientes.';
+        scanWrap.appendChild(empty);
+      } else {
+        profile.scanners.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+          const title = document.createElement('strong');
+          title.textContent = s.detected_pattern;
+          const meta = document.createElement('span');
+          meta.style.cssText = 'display:block; font-size:0.78rem; color:#8c7355; margin-top:0.2rem;';
+          meta.textContent = new Date(s.created_at).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+          card.append(title, meta);
+          scanWrap.appendChild(card);
+        });
+      }
+    }
+
+    function logoutHolisticUser() {
+      localStorage.removeItem('cata_user_token');
+      window.location.reload();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+
+  <script src="assets/js/bold-config.js"></script>
+  <script src="assets/js/bold-checkout.js"></script>
+  <script src="assets/js/cms-runtime.js?v=3.0" defer></script>
+</body>
+</html>

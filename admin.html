@@ -1360,7 +1360,7 @@
           </div>
           <div class="form-group">
             <label class="form-label"><span>Descripción Oficial</span></label>
-            <textarea class="form-control" id="mentorias_renacer_desc" oninput="markDirty()">Contenedor holístico VIP de 3 meses. 12 sesiones personalizadas para sanar linajes familiares, heridas y traumas individuales y reprogramación de la mente y sistema nervioso, para que recuerdes que eres la grandeza misma.</textarea>
+            <textarea class="form-control" id="mentorias_renacer_desc" oninput="markDirty()">Contenedor holístico VIP de 3 meses. 12 sesiones personalizadas para sanar heridas y traumas ancestrales (Árbol genealógico - linaje femenino y masculino), heridas y traumas individuales y reprogramación de la mente y sistema nervioso, para que recuerdes que eres la grandeza misma.</textarea>
           </div>
           <div class="form-group">
             <label class="form-label"><span>Lista de Beneficios Incluidos</span></label>
@@ -1465,7 +1465,7 @@
             </div>
             <div class="form-group">
               <label class="form-label"><span>Nivel II · Memoria Sagrada (Descripción)</span></label>
-              <textarea class="form-control" id="comunidad_nivel2_desc" oninput="markDirty()">Circuito de hábitos conscientes, meditaciones exclusivas descargables y bitácora de autorregulación emocional.</textarea>
+              <textarea class="form-control" id="comunidad_nivel2_desc" oninput="markDirty()">Reprogramación subconsciente y sanación celular. 1 audio semanal progresivo y guía PDF La Voz Que Habita En Mí - Sanando Mi Diálogo Interno.</textarea>
             </div>
           </div>
 
@@ -1476,18 +1476,18 @@
             </div>
             <div class="form-group">
               <label class="form-label"><span>Nivel III · El Refugio (Descripción)</span></label>
-              <textarea class="form-control" id="comunidad_nivel3_desc" oninput="markDirty()">2 círculos en vivo al mes por Zoom con Catalina Arango, canal privado de Telegram con Cata y sesiones de preguntas en vivo.</textarea>
+              <textarea class="form-control" id="comunidad_nivel3_desc" oninput="markDirty()">2 círculos en vivo al mes por Zoom con Catalina Arango, canal privado de WhatsApp con Cata y sesiones de preguntas en vivo.</textarea>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label class="form-label"><span>Nivel IV · Precio USD</span></label>
-              <input type="text" class="form-control" id="comunidad_nivel4_price" value="$99" oninput="markDirty()">
+              <input type="text" class="form-control" id="comunidad_nivel4_price" value="$297" oninput="markDirty()">
             </div>
             <div class="form-group">
               <label class="form-label"><span>Nivel IV · El Santuario (Descripción)</span></label>
-              <textarea class="form-control" id="comunidad_nivel4_desc" oninput="markDirty()">Todo el acceso a El Refugio más 1 sesión individual privada mensual de 60 minutos con Catalina Arango y canal prioritario.</textarea>
+              <textarea class="form-control" id="comunidad_nivel4_desc" oninput="markDirty()">Todo el acceso a El Refugio más 1 sesión en vivo al mes de manera grupal con Catalina Arango y canal prioritario de WhatsApp.</textarea>
             </div>
           </div>
         </div>
@@ -1653,7 +1653,7 @@
 
         <!-- Oferta Post-Escáner -->
         <div class="card searchable-card">
-          <h2 class="card-title"><span class="material-symbols-outlined">redeem</span> 6.1 Oferta Especial Post-Escáner (Escritura $20 USD)</h2>
+          <h2 class="card-title"><span class="material-symbols-outlined">redeem</span> 6.1 Oferta Especial Post-Escáner (Escritura $33 USD)</h2>
           <div class="form-group">
             <label class="form-label"><span>Distintivo Superior</span></label>
             <input type="text" class="form-control" id="escaner_oferta_badge" value="🎁 OFERTA ESPECIAL POST-ESCÁNER" oninput="markDirty()">
@@ -1668,8 +1668,8 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label"><span>Precio Promocional (USD)</span></label>
-              <input type="number" class="form-control" id="escaner_oferta_precio" value="20" oninput="markDirty()">
+              <label class="form-label"><span>Precio Promocional (USD · 1 sola vez)</span></label>
+              <input type="number" class="form-control" id="escaner_oferta_precio" value="33" oninput="markDirty()">
             </div>
             <div class="form-group">
               <label class="form-label"><span>Precio Habitual Tachado (USD)</span></label>
@@ -1678,11 +1678,11 @@
           </div>
           <div class="form-group">
             <label class="form-label"><span>Descripción de la Oferta</span></label>
-            <textarea class="form-control" id="escaner_oferta_desc" oninput="markDirty()">El complemento perfecto para profundizar en tu proceso de sanación. Con guías de escritura terapéutica y audios de reprogramación interior diseñados para liberar lo que tu cuerpo retiene en silencio.</textarea>
+            <textarea class="form-control" id="escaner_oferta_desc" oninput="markDirty()">El complemento perfecto para profundizar en tu proceso de sanación. Incluye tu guía de escritura terapéutica según tu arquetipo, sesión en vivo grupal semanal y Quiz identificador de arquetipo mensual.</textarea>
           </div>
           <div class="form-group">
             <label class="form-label"><span>Texto del Botón CTA</span></label>
-            <input type="text" class="form-control" id="escaner_oferta_btn" value="🌿 Quiero Comenzar Mi Sanación — $20 USD" oninput="markDirty()">
+            <input type="text" class="form-control" id="escaner_oferta_btn" value="🌿 Quiero Comenzar Mi Sanación — $33 USD" oninput="markDirty()">
           </div>
         </div>
 
@@ -2423,6 +2423,10 @@
                   <label class="form-label"><span>O ingresa URL personalizada de Imagen</span></label>
                   <input type="text" class="form-control" id="l${num}-heroImage" value="${heroImg}" oninput="updateLandingPhotoPreview(${num}, this.value); markDirty();">
                 </div>
+                <div class="form-group">
+                  <label class="form-label"><span>O sube una nueva imagen desde tu equipo (Supabase Storage)</span></label>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control" onchange="uploadLandingPhoto(${num}, this)">
+                </div>
               </div>
               <div style="width: 130px; text-align: center;">
                 <label class="form-label"><span>Miniatura</span></label>
@@ -2676,19 +2680,73 @@
       });
     }
 
-    // PREVIEW DE IMÁGENES GENÉRICAS
-    function previewCmsImg(input, prevId) {
-      if (input.files && input.files[0]) {
+    // SUBIDA SEGURA DE IMÁGENES A SUPABASE STORAGE
+    function uploadFileToSupabaseStorage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('No se seleccionó archivo'));
+        if (file.size > 4 * 1024 * 1024) {
+          return reject(new Error('La imagen supera el máximo de 4 MB'));
+        }
         const reader = new FileReader();
-        reader.onload = function(e) {
-          const p = document.getElementById(prevId);
+        reader.onload = async function(e) {
+          try {
+            const res = await fetch('/api/admin/upload-image', {
+              method: 'POST',
+              headers: getAdminAuthHeaders(),
+              body: JSON.stringify({
+                filename: file.name,
+                contentType: file.type || 'image/jpeg',
+                base64: e.target.result
+              })
+            });
+            if (handleAdminUnauthorized(res)) {
+              return reject(new Error('Sesión expirada'));
+            }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.url) {
+              return reject(new Error(data.error || 'Error subiendo imagen'));
+            }
+            resolve(data.url);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadLandingPhoto(num, input) {
+      if (!input.files || !input.files[0]) return;
+      try {
+        showToast('Subiendo imagen a Supabase Storage...');
+        const publicUrl = await uploadFileToSupabaseStorage(input.files[0]);
+        const urlInput = document.getElementById('l' + num + '-heroImage');
+        if (urlInput) urlInput.value = publicUrl;
+        updateLandingPhotoPreview(num, publicUrl);
+        markDirty();
+        showToast('✦ Imagen subida a Supabase y lista para guardar.');
+      } catch (err) {
+        alert(err.message || 'Error subiendo imagen');
+      }
+    }
+
+    // PREVIEW Y SUBIDA DE IMÁGENES GENÉRICAS A SUPABASE
+    async function previewCmsImg(input, prevId) {
+      if (input.files && input.files[0]) {
+        const p = document.getElementById(prevId);
+        try {
+          showToast('Subiendo imagen a Supabase Storage...');
+          const publicUrl = await uploadFileToSupabaseStorage(input.files[0]);
           if (p) {
-            p.src = e.target.result;
+            p.src = publicUrl;
             p.style.display = 'block';
           }
           markDirty();
-        };
-        reader.readAsDataURL(input.files[0]);
+          showToast('✦ Imagen cargada en Supabase Storage.');
+        } catch (err) {
+          alert(err.message || 'No se pudo subir la imagen');
+        }
       }
     }
 
@@ -2716,6 +2774,15 @@
           cmsData[input.id] = input.value;
         }
       });
+
+      // Sincronización de claves de tarifas para pasarela Bold en tiempo real
+      const digitsOnly = v => String(v || '').replace(/[^\d]/g, '');
+      if (cmsData.mentorias_escritura_usd) cmsData.escritura_terapeutica_usd = digitsOnly(cmsData.mentorias_escritura_usd) || '55';
+      if (cmsData.mentorias_escritura_cop) cmsData.escritura_terapeutica_cop = digitsOnly(cmsData.mentorias_escritura_cop) || '225000';
+      if (cmsData.escaner_oferta_precio) cmsData.escaner_oferta_usd = digitsOnly(cmsData.escaner_oferta_precio) || '33';
+      if (cmsData.comunidad_nivel2_price) cmsData.comunidad_memoria_usd = digitsOnly(cmsData.comunidad_nivel2_price) || '17';
+      if (cmsData.comunidad_nivel3_price) cmsData.comunidad_refugio_usd = digitsOnly(cmsData.comunidad_nivel3_price) || '45';
+      if (cmsData.comunidad_nivel4_price) cmsData.comunidad_santuario_usd = digitsOnly(cmsData.comunidad_nivel4_price) || '297';
 
       // 2. Promo Strip
       const promoData = {

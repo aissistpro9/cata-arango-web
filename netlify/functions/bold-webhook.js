@@ -1,13 +1,14 @@
 /**
  * Netlify Function: bold-webhook
  * Verifica obligatoriamente: x-bold-signature = hex( HMAC_SHA256( secretKey, base64(rawBody) ) )
- * Contrato: responder 401 si falta o falla la firma, 405 si no es POST, 200 a eventos verificados.
+ * Actualiza el estado de pago en Supabase holistic_payments y registra auditoría local.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { loadLocalEnv } = require('./_security');
+const supabase = require('./_supabase');
 
 loadLocalEnv();
 
@@ -78,6 +79,12 @@ exports.handler = async (event) => {
       reference,
       amount
     });
+
+    if (eventType === 'SALE_APPROVED') {
+      await supabase.updatePaymentOrderStatus(reference, 'APPROVED');
+    } else if (eventType === 'SALE_REJECTED') {
+      await supabase.updatePaymentOrderStatus(reference, 'REJECTED');
+    }
 
     return {
       statusCode: 200,
