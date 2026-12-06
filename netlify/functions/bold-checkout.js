@@ -41,13 +41,16 @@ const OFFICIAL_CATALOG = {
     priceUSD: 55,
     priceCOP: 225000,
     cmsUsdKey: 'escritura_terapeutica_usd',
-    cmsCopKey: 'escritura_terapeutica_cop'
+    cmsUsdFallbackKey: 'mentorias_escritura_usd',
+    cmsCopKey: 'escritura_terapeutica_cop',
+    cmsCopFallbackKey: 'mentorias_escritura_cop'
   },
   'escritura-terapeutica-scanner': {
     name: 'Escritura Terapéutica — Oferta Especial Post-Escáner (Primer Mes)',
     priceUSD: 33,
     priceCOP: 135000,
     cmsUsdKey: 'escaner_oferta_usd',
+    cmsUsdFallbackKey: 'escaner_oferta_precio',
     cmsCopKey: 'escaner_oferta_cop'
   },
   'membresia-memoria': {
@@ -55,6 +58,7 @@ const OFFICIAL_CATALOG = {
     priceUSD: 17,
     priceCOP: 70000,
     cmsUsdKey: 'comunidad_memoria_usd',
+    cmsUsdFallbackKey: 'comunidad_nivel2_price',
     cmsCopKey: 'comunidad_memoria_cop'
   },
   'membresia-refugio': {
@@ -62,6 +66,7 @@ const OFFICIAL_CATALOG = {
     priceUSD: 45,
     priceCOP: 185000,
     cmsUsdKey: 'comunidad_refugio_usd',
+    cmsUsdFallbackKey: 'comunidad_nivel3_price',
     cmsCopKey: 'comunidad_refugio_cop'
   },
   'membresia-santuario': {
@@ -69,9 +74,12 @@ const OFFICIAL_CATALOG = {
     priceUSD: 297,
     priceCOP: 1200000,
     cmsUsdKey: 'comunidad_santuario_usd',
+    cmsUsdFallbackKey: 'comunidad_nivel4_price',
     cmsCopKey: 'comunidad_santuario_cop'
   }
 };
+
+const USD_TO_COP_RATE = Number(process.env.USD_TO_COP_RATE) || 4100;
 
 function parseServerPrice(rawValue) {
   if (rawValue === undefined || rawValue === null) return 0;
@@ -96,13 +104,22 @@ async function resolveAuthoritativePrice(serviceId, currency) {
       }
     }
     const cms = (cmsData && cmsData.cms) || {};
-    if (baseProduct.cmsUsdKey) {
-      const overrideUsd = parseServerPrice(cms[baseProduct.cmsUsdKey]);
-      if (overrideUsd > 0) priceUSD = overrideUsd;
+    const overrideUsd =
+      parseServerPrice(baseProduct.cmsUsdKey ? cms[baseProduct.cmsUsdKey] : 0) ||
+      parseServerPrice(baseProduct.cmsUsdFallbackKey ? cms[baseProduct.cmsUsdFallbackKey] : 0);
+    const overrideCop =
+      parseServerPrice(baseProduct.cmsCopKey ? cms[baseProduct.cmsCopKey] : 0) ||
+      parseServerPrice(baseProduct.cmsCopFallbackKey ? cms[baseProduct.cmsCopFallbackKey] : 0);
+
+    if (overrideUsd > 0) {
+      priceUSD = overrideUsd;
     }
-    if (baseProduct.cmsCopKey) {
-      const overrideCop = parseServerPrice(cms[baseProduct.cmsCopKey]);
-      if (overrideCop > 0) priceCOP = overrideCop;
+
+    if (overrideCop > 0 && (overrideUsd === 0 || overrideUsd === baseProduct.priceUSD || overrideCop !== baseProduct.priceCOP)) {
+      priceCOP = overrideCop;
+    } else if (overrideUsd > 0 && overrideUsd !== baseProduct.priceUSD) {
+      // Si se actualizó el precio USD desde /panel sin cambiar COP manualmente, sincronizar COP automáticamente
+      priceCOP = Math.round((priceUSD * USD_TO_COP_RATE) / 1000) * 1000;
     }
   } catch (err) {
     console.warn('No se pudo leer override de precios:', err.message);

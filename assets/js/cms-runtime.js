@@ -205,30 +205,38 @@
         });
       }
 
-      // Sincronizar precios en tiempo real con window.BOLD_CONFIG.products
+      // Sincronizar precios en tiempo real con window.BOLD_CONFIG.products (USD + COP automático)
       if (window.BOLD_CONFIG && window.BOLD_CONFIG.products) {
         const parseNum = function(v) {
           const digits = String(v || '').replace(/[^\d]/g, '');
           const n = parseInt(digits, 10);
           return isFinite(n) && n > 0 ? n : 0;
         };
+        const USD_TO_COP_RATE = 4100;
         const map = {
-          'regreso-a-ti': ['mentorias_regreso_usd', 'mentorias_regreso_cop'],
-          'proceso-despertar': ['mentorias_despertar_usd', 'mentorias_despertar_cop'],
-          'renacer-interno': ['mentorias_renacer_usd', 'mentorias_renacer_cop'],
-          'escritura-terapeutica': ['escritura_terapeutica_usd', 'escritura_terapeutica_cop'],
-          'escritura-terapeutica-scanner': ['escaner_oferta_usd', 'escaner_oferta_cop'],
-          'membresia-memoria': ['comunidad_memoria_usd', 'comunidad_memoria_cop'],
-          'membresia-refugio': ['comunidad_refugio_usd', 'comunidad_refugio_cop'],
-          'membresia-santuario': ['comunidad_santuario_usd', 'comunidad_santuario_cop']
+          'regreso-a-ti': { usd: ['mentorias_regreso_usd'], cop: ['mentorias_regreso_cop'], baseUsd: 88, baseCop: 360000 },
+          'proceso-despertar': { usd: ['mentorias_despertar_usd'], cop: ['mentorias_despertar_cop'], baseUsd: 222, baseCop: 900000 },
+          'renacer-interno': { usd: ['mentorias_renacer_usd'], cop: ['mentorias_renacer_cop'], baseUsd: 999, baseCop: 4100000 },
+          'escritura-terapeutica': { usd: ['escritura_terapeutica_usd', 'mentorias_escritura_usd'], cop: ['escritura_terapeutica_cop', 'mentorias_escritura_cop'], baseUsd: 55, baseCop: 225000 },
+          'escritura-terapeutica-scanner': { usd: ['escaner_oferta_usd', 'escaner_oferta_precio'], cop: ['escaner_oferta_cop'], baseUsd: 33, baseCop: 135000 },
+          'membresia-memoria': { usd: ['comunidad_memoria_usd', 'comunidad_nivel2_price'], cop: ['comunidad_memoria_cop'], baseUsd: 17, baseCop: 70000 },
+          'membresia-refugio': { usd: ['comunidad_refugio_usd', 'comunidad_nivel3_price'], cop: ['comunidad_refugio_cop'], baseUsd: 45, baseCop: 185000 },
+          'membresia-santuario': { usd: ['comunidad_santuario_usd', 'comunidad_nivel4_price'], cop: ['comunidad_santuario_cop'], baseUsd: 297, baseCop: 1200000 }
         };
         Object.keys(map).forEach(function(prodId) {
           const prod = window.BOLD_CONFIG.products[prodId];
           if (!prod) return;
-          const u = parseNum(data[map[prodId][0]]);
-          const c = parseNum(data[map[prodId][1]]);
+          const cfg = map[prodId];
+          let u = 0;
+          for (let i = 0; i < cfg.usd.length && !u; i++) u = parseNum(data[cfg.usd[i]]);
+          let c = 0;
+          for (let i = 0; i < cfg.cop.length && !c; i++) c = parseNum(data[cfg.cop[i]]);
           if (u > 0) prod.priceUSD = u;
-          if (c > 0) prod.priceCOP = c;
+          if (c > 0 && (u === 0 || u === cfg.baseUsd || c !== cfg.baseCop)) {
+            prod.priceCOP = c;
+          } else if (u > 0 && u !== cfg.baseUsd) {
+            prod.priceCOP = Math.round((u * USD_TO_COP_RATE) / 1000) * 1000;
+          }
         });
       }
     } catch(e) {}

@@ -13,6 +13,7 @@ data/*.tmp
 
 # Root videos (already preserved in assets/videos/)
 /Testimonio*.mp4
+/Video Escaner Patrones.mp4
 assets/images/raw_backups/
 assets/images/backup_old_sobremi/
 meta_ads_video/

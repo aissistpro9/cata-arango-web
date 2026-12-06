@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Escáner de Patrones Inconscientes | Catalina Arango · Grounded Soul Sanctuary</title>
-  <meta name="description" content="Descubre el patrón inconsciente raíz detrás de tus bloqueos recurrentes y accede al Audio Guiado de 8 minutos para silenciar el sobrepensamiento y reconectar con tu paz interior con Catalina Arango Rivera.">
+  <meta name="description" content="Descubre el patrón inconsciente raíz detrás de tus bloqueos recurrentes y accede al Video Guiado de reconexión para silenciar el sobrepensamiento y reconectar con tu paz interior con Catalina Arango Rivera.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
   <link rel="apple-touch-icon" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
@@ -505,7 +505,7 @@
         Escáner de Patrones Inconscientes
       </h2>
       <p style="max-width: 540px; margin: 0 auto 2rem auto; color: #6b6055; line-height: 1.6;">
-        Este escáner de diagnóstico y el audio guiado de reconexión interior son un recurso privado. Puedes solicitar tu acceso gratuito ingresando tu correo para recibir tu enlace mágico de inmediato.
+        Este escáner de diagnóstico y el video guiado de reconexión interior son un recurso privado. Puedes solicitar tu acceso gratuito ingresando tu correo para recibir tu enlace mágico de inmediato.
       </p>
 
       <form id="gateForm" onsubmit="requestAccess(event)" style="max-width: 440px; margin: 0 auto; text-align: left;">
@@ -538,7 +538,7 @@
     </div>
 
     <!-- ======================================================================
-         ESTADO 2: BIENVENIDA Y AUDIO DE RECONEXIÓN DE 8 MINUTOS
+         ESTADO 2: BIENVENIDA Y VIDEO DE RECONEXIÓN
          ====================================================================== -->
     <div id="welcomeSection" class="sacred-card" style="display: none;">
       <div style="text-align: center; margin-bottom: 2rem;">
@@ -554,33 +554,30 @@
         </p>
       </div>
 
-      <!-- REPRODUCTOR DE AUDIO DE RECONEXIÓN -->
-      <div class="audio-player-box" id="audioPlayerBox">
-        <div class="audio-header" id="audioHeader">
+      <!-- REPRODUCTOR DE VIDEO DE RECONEXIÓN -->
+      <div class="audio-player-box" id="videoPlayerBox" style="padding: 1.75rem 1.5rem;">
+        <div class="audio-header" id="videoHeader" style="margin-bottom: 1.25rem;">
           <div>
-            <span class="audio-badge">Audio Guiado Exclusivo · Voz de Catalina Arango</span>
+            <span class="audio-badge">Video Guiado Exclusivo · Voz de Catalina Arango</span>
             <p style="font-size: 0.92rem; color: #d6c6b4; margin: 0.5rem 0 0 0; font-style: italic;">
               "Dejo de ser mi crítica para empezar a ser mi refugio."
             </p>
           </div>
-          <span class="material-symbols-outlined eq-icon" style="color: var(--gold-accent); font-size: 38px;">graphic_eq</span>
+          <span class="material-symbols-outlined eq-icon" style="color: var(--gold-accent); font-size: 36px;">play_circle</span>
         </div>
 
-        <audio id="somaticAudio" preload="auto">
-          <source src="assets/audio/escaneer.mp3" type="audio/mpeg">
-          <source src="assets/audio/escaneer.ogg" type="audio/ogg">
-        </audio>
-
-        <div class="audio-controls">
-          <button type="button" class="btn-audio-play" id="audioPlayBtn" onclick="toggleAudio()" title="Reproducir / Pausar">
-            <span class="material-symbols-outlined" id="audioPlayIcon" style="font-size: 32px;">play_arrow</span>
-          </button>
-          
-          <div class="audio-seek-bar" id="audioSeekBar" onclick="seekAudio(event)" title="Haz clic para avanzar o retroceder">
-            <div class="audio-seek-progress" id="audioProgress"></div>
-          </div>
-
-          <div class="audio-time" id="audioTime">00:00 / 05:39</div>
+        <div style="display: flex; justify-content: center;">
+          <video
+            id="somaticVideo"
+            controls
+            playsinline
+            preload="metadata"
+            controlsList="nodownload"
+            style="width: 100%; max-width: 360px; max-height: 540px; aspect-ratio: 9 / 16; border-radius: 16px; background: #0d100d; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); border: 1px solid rgba(203, 180, 147, 0.35); object-fit: cover; display: block;"
+          >
+            <source src="assets/videos/escaner-patrones.mp4" type="video/mp4">
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
         </div>
       </div>
 
@@ -1205,122 +1202,21 @@
       }
     }
 
-    // AUDIO DE RECONEXIÓN ROBUSTO Y SIN FALLOS
-    const audio = document.getElementById('somaticAudio');
-    const playBtn = document.getElementById('audioPlayBtn');
-    const playIcon = document.getElementById('audioPlayIcon');
-    const progressBar = document.getElementById('audioProgress');
-    const timeDisplay = document.getElementById('audioTime');
-    const audioHeader = document.getElementById('audioHeader');
+    // VIDEO DE RECONEXIÓN
+    const somaticVideo = document.getElementById('somaticVideo');
+    const videoHeader = document.getElementById('videoHeader');
 
-    function formatTime(seconds) {
-      if (isNaN(seconds) || !isFinite(seconds) || seconds < 0) return '00:00';
-      const min = Math.floor(seconds / 60);
-      const sec = Math.floor(seconds % 60);
-      return `${min < 10 ? '0' : ''}${min}:${sec < 10 ? '0' : ''}${sec}`;
-    }
-
-    function updateTimeDisplay() {
-      if (!audio) return;
-      const current = formatTime(audio.currentTime);
-      const total = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-        ? formatTime(audio.duration)
-        : '05:39';
-      timeDisplay.textContent = `${current} / ${total}`;
-    }
-
-    if (audio) {
-      // Intentar precargar
-      try { audio.load(); } catch (e) {}
-
-      audio.addEventListener('loadedmetadata', updateTimeDisplay);
-      audio.addEventListener('durationchange', updateTimeDisplay);
-      audio.addEventListener('canplay', updateTimeDisplay);
-
-      audio.addEventListener('timeupdate', () => {
-        if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
-          const pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
-          progressBar.style.width = pct + '%';
-        }
-        updateTimeDisplay();
-      });
-
-      audio.addEventListener('play', () => {
-        playIcon.textContent = 'pause';
-        if (playBtn) playBtn.classList.add('playing');
-        if (audioHeader) audioHeader.classList.add('playing');
-      });
-
-      audio.addEventListener('pause', () => {
-        playIcon.textContent = 'play_arrow';
-        if (playBtn) playBtn.classList.remove('playing');
-        if (audioHeader) audioHeader.classList.remove('playing');
-      });
-
-      audio.addEventListener('ended', () => {
-        playIcon.textContent = 'play_arrow';
-        if (playBtn) playBtn.classList.remove('playing');
-        if (audioHeader) audioHeader.classList.remove('playing');
-        progressBar.style.width = '0%';
-        audio.currentTime = 0;
-        updateTimeDisplay();
-      });
-
-      audio.addEventListener('error', (e) => {
-        console.warn('Reintentando cargar audio con formato directo...', e);
-        if (!audio.dataset.retried) {
-          audio.dataset.retried = 'true';
-          audio.src = 'assets/audio/escaneer.mp3';
-          audio.load();
-        }
-      });
-    }
-
-    function toggleAudio() {
-      if (!audio) return;
-      if (audio.paused) {
-        const promise = audio.play();
-        if (promise !== undefined) {
-          promise.then(() => {
-            playIcon.textContent = 'pause';
-            if (playBtn) playBtn.classList.add('playing');
-            if (audioHeader) audioHeader.classList.add('playing');
-          }).catch(err => {
-            console.warn('Interacción del usuario requerida por el navegador:', err);
-            // Reintento directo
-            audio.play().then(() => {
-              playIcon.textContent = 'pause';
-            }).catch(() => {
-              playIcon.textContent = 'play_arrow';
-            });
-          });
-        }
-      } else {
-        audio.pause();
-        playIcon.textContent = 'play_arrow';
-        if (playBtn) playBtn.classList.remove('playing');
-        if (audioHeader) audioHeader.classList.remove('playing');
-      }
-    }
-
-    function seekAudio(e) {
-      if (!audio) return;
-      const bar = document.getElementById('audioSeekBar');
-      if (!bar) return;
-      const rect = bar.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const width = rect.width;
-      const dur = (audio.duration && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 339.2;
-      if (width > 0) {
-        const pct = Math.max(0, Math.min(1, clickX / width));
-        audio.currentTime = pct * dur;
-        progressBar.style.width = (pct * 100) + '%';
-        updateTimeDisplay();
-      }
+    if (somaticVideo && videoHeader) {
+      somaticVideo.addEventListener('play', () => videoHeader.classList.add('playing'));
+      somaticVideo.addEventListener('pause', () => videoHeader.classList.remove('playing'));
+      somaticVideo.addEventListener('ended', () => videoHeader.classList.remove('playing'));
     }
 
     // CUESTIONARIO
     function startScanner() {
+      if (somaticVideo && !somaticVideo.paused) {
+        try { somaticVideo.pause(); } catch (e) {}
+      }
       document.getElementById('welcomeSection').style.display = 'none';
       document.getElementById('quizSection').style.display = 'block';
       renderQuestion();
