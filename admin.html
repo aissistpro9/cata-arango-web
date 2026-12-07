@@ -3437,6 +3437,15 @@
       }
     }
 
+    function escAdminHtml(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderAdminUsersList(users) {
       const wrap = document.getElementById('platUsersList');
       if (!wrap) return;
@@ -3447,11 +3456,11 @@
       wrap.innerHTML = users.map(u => `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
           <div>
-            <strong>${u.full_name || u.username || u.email}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${u.email}${u.username ? ' · @' + u.username : ''}</div>
-            <div style="font-size:0.75rem; color:var(--gold-light); margin-top:0.2rem;">Servicios: ${(u.activeServices || []).join(', ')}</div>
+            <strong>${escAdminHtml(u.full_name || u.username || u.email)}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${escAdminHtml(u.email)}${u.username ? ' · @' + escAdminHtml(u.username) : ''}</div>
+            <div style="font-size:0.75rem; color:var(--gold-light); margin-top:0.2rem;">Servicios: ${escAdminHtml((u.activeServices || []).join(', '))}</div>
           </div>
-          <button type="button" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.8rem;" onclick="openAdminUserDetail('${String(u.email).replace(/'/g, '')}')">Abrir Hoja de Vida</button>
+          <button type="button" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.8rem;" onclick="openAdminUserDetail(decodeURIComponent('${encodeURIComponent(String(u.email || ''))}'))">Abrir Hoja de Vida</button>
         </div>
       `).join('');
     }
@@ -3468,13 +3477,13 @@
       document.getElementById('platDetailTitle').textContent = `Expediente: ${profile.user.fullName || profile.user.email}`;
 
       const body = document.getElementById('platDetailBody');
-      const archHtml = (profile.archetypes || []).map(a => `<li>${a.month_key || ''} — <strong>${a.predominant_archetype}</strong></li>`).join('') || '<li>Sin quiz aún</li>';
-      const enrHtml = (profile.enrollments || []).map(e => `<li>${e.service_name || e.service_id} (${e.source}) <button type="button" onclick="revokeEnrollment('${e.id}')" style="margin-left:0.5rem; color:#ff9d94; background:none; border:none; cursor:pointer;">Revocar</button></li>`).join('') || '<li>Solo Nivel 0 Gratuito</li>';
-      const jourHtml = (profile.journalEntries || []).slice(0, 6).map(j => `<li><strong>${j.prompt_title}</strong>: ${String(j.content || '').slice(0, 140)}...</li>`).join('') || '<li>Sin entradas de bitácora</li>';
-      const notesHtml = (profile.clinicalNotes || []).map(n => `<li><strong>${n.title}</strong>: ${n.note_text} <button type="button" onclick="deleteClinicalNoteAdmin('${n.id}')" style="color:#ff9d94; background:none; border:none; cursor:pointer;">Eliminar</button></li>`).join('') || '<li>Sin notas terapéuticas aún</li>';
+      const archHtml = (profile.archetypes || []).map(a => `<li>${escAdminHtml(a.month_key || '')} — <strong>${escAdminHtml(a.predominant_archetype)}</strong></li>`).join('') || '<li>Sin quiz aún</li>';
+      const enrHtml = (profile.enrollments || []).map(e => `<li>${escAdminHtml(e.service_name || e.service_id)} (${escAdminHtml(e.source)}) <button type="button" onclick="revokeEnrollment(decodeURIComponent('${encodeURIComponent(String(e.id || ''))}'))" style="margin-left:0.5rem; color:#ff9d94; background:none; border:none; cursor:pointer;">Revocar</button></li>`).join('') || '<li>Solo Nivel 0 Gratuito</li>';
+      const jourHtml = (profile.journalEntries || []).slice(0, 6).map(j => `<li><strong>${escAdminHtml(j.prompt_title)}</strong>: ${escAdminHtml(String(j.content || '').slice(0, 140))}...</li>`).join('') || '<li>Sin entradas de bitácora</li>';
+      const notesHtml = (profile.clinicalNotes || []).map(n => `<li><strong>${escAdminHtml(n.title)}</strong>: ${escAdminHtml(n.note_text)} <button type="button" onclick="deleteClinicalNoteAdmin(decodeURIComponent('${encodeURIComponent(String(n.id || ''))}'))" style="color:#ff9d94; background:none; border:none; cursor:pointer;">Eliminar</button></li>`).join('') || '<li>Sin notas terapéuticas aún</li>';
 
       body.innerHTML = `
-        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.75rem;">Correo: ${profile.user.email} · Usuario: @${profile.user.username || '-'} · WhatsApp: ${profile.user.phone || '-'}</p>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.75rem;">Correo: ${escAdminHtml(profile.user.email)} · Usuario: @${escAdminHtml(profile.user.username || '-')} · WhatsApp: ${escAdminHtml(profile.user.phone || '-')}</p>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:1rem; font-size:0.84rem;">
           <div><strong>Membresías / Servicios Activos:</strong><ul>${enrHtml}</ul></div>
           <div><strong>Arquetipos por Mes:</strong><ul>${archHtml}</ul></div>
@@ -3592,10 +3601,10 @@
       wrap.innerHTML = resources.map(r => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
           <div>
-            <strong>${r.title}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${r.resource_type} · Scope: ${r.service_scope}${r.target_user_email ? ' (' + r.target_user_email + ')' : ''}</div>
+            <strong>${escAdminHtml(r.title)}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${escAdminHtml(r.resource_type)} · Scope: ${escAdminHtml(r.service_scope)}${r.target_user_email ? ' (' + escAdminHtml(r.target_user_email) + ')' : ''}</div>
           </div>
-          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminResource('${r.id}')">Eliminar</button>
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminResource(decodeURIComponent('${encodeURIComponent(String(r.id || ''))}'))">Eliminar</button>
         </div>
       `).join('');
     }
@@ -3634,13 +3643,13 @@
       wrap.innerHTML = sessions.map(s => `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
           <div>
-            <strong>${s.is_live ? '🔴 ' : ''}${s.title}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Scope: ${s.service_scope} · Sala: ${s.room_slug} (${s.provider})</div>
+            <strong>${s.is_live ? '🔴 ' : ''}${escAdminHtml(s.title)}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Scope: ${escAdminHtml(s.service_scope)} · Sala: ${escAdminHtml(s.room_slug)} (${escAdminHtml(s.provider)})</div>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="openAdminLiveHost('${s.room_slug}', '${String(s.title).replace(/'/g, '')}', '${s.provider}', '${s.meet_url || ''}')">Abrir Aquí</button>
-            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="toggleSessionLive('${s.id}', ${!s.is_live})">${s.is_live ? 'Pausar Vivo' : 'Marcar En Vivo'}</button>
-            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminSession('${s.id}')">Eliminar</button>
+            <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="openAdminLiveHost(decodeURIComponent('${encodeURIComponent(String(s.room_slug || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.title || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.provider || 'embedded'))}'), decodeURIComponent('${encodeURIComponent(String(s.meet_url || ''))}'))">Abrir Aquí</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="toggleSessionLive(decodeURIComponent('${encodeURIComponent(String(s.id || ''))}'), ${!s.is_live})">${s.is_live ? 'Pausar Vivo' : 'Marcar En Vivo'}</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminSession(decodeURIComponent('${encodeURIComponent(String(s.id || ''))}'))">Eliminar</button>
           </div>
         </div>
       `).join('');
@@ -3722,10 +3731,10 @@
       wrap.innerHTML = (posts || []).slice(0, 20).map(p => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem;">
           <div>
-            <strong>${p.is_pinned ? '📌 ' : ''}${p.title}</strong>
-            <div style="font-size:0.78rem; color:var(--text-muted);">[${p.channel_slug}] · ${p.author_name} · ❤ ${p.upvotes_count || 0} · 💬 ${p.comments_count || 0}</div>
+            <strong>${p.is_pinned ? '📌 ' : ''}${escAdminHtml(p.title)}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">[${escAdminHtml(p.channel_slug)}] · ${escAdminHtml(p.author_name)} · ❤ ${Number(p.upvotes_count) || 0} · 💬 ${Number(p.comments_count) || 0}</div>
           </div>
-          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminPost('${p.id}')">Borrar</button>
+          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminPost(decodeURIComponent('${encodeURIComponent(String(p.id || ''))}'))">Borrar</button>
         </div>
       `).join('');
     }
@@ -3762,12 +3771,12 @@
       wrap.innerHTML = (ads || []).map(a => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem;">
           <div>
-            <strong>${a.sponsor_name}: ${a.headline}</strong>
-            <div style="font-size:0.78rem; color:var(--text-muted);">${a.is_active ? '🟢 Activo' : '⚪ Pausado'} · ${a.cta_url}</div>
+            <strong>${escAdminHtml(a.sponsor_name)}: ${escAdminHtml(a.headline)}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${a.is_active ? '🟢 Activo' : '⚪ Pausado'} · ${escAdminHtml(a.cta_url)}</div>
           </div>
           <div style="display:flex; gap:0.45rem;">
-            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem;" onclick="toggleAdminAd('${a.id}', ${!a.is_active})">${a.is_active ? 'Pausar' : 'Activar'}</button>
-            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminAd('${a.id}')">Borrar</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem;" onclick="toggleAdminAd(decodeURIComponent('${encodeURIComponent(String(a.id || ''))}'), ${!a.is_active})">${a.is_active ? 'Pausar' : 'Activar'}</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminAd(decodeURIComponent('${encodeURIComponent(String(a.id || ''))}'))">Borrar</button>
           </div>
         </div>
       `).join('');
