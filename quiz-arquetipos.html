@@ -161,9 +161,16 @@
         </div>
 
         <div style="max-width: 460px; margin: 0 auto 1.5rem; text-align: left;">
-          <label for="quizUserName" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Nombre (opcional para tu registro)</label>
+          <div id="quizAuthBanner" style="margin-bottom: 1rem; padding: 0.85rem 1rem; background: #faf7f2; border: 1px solid rgba(167,127,96,0.3); border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
+            <span id="quizAuthHint" style="font-size: 0.82rem; color: #5a4f44;">¿Ya tienes cuenta o quieres guardar con Google?</span>
+            <a id="quizGoogleBtn" href="/api/auth/google/start?returnTo=%2Fquiz-arquetipos" style="display:inline-flex; align-items:center; gap:0.45rem; background:#fff; border:1px solid #d5c4b1; color:#2f342e; font-size:0.8rem; font-weight:700; padding:0.45rem 0.85rem; border-radius:999px; text-decoration:none;">
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="G" style="width:15px; height:15px;">
+              <span>Entrar con Google</span>
+            </a>
+          </div>
+          <label for="quizUserName" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Nombre (para personalizar tu guía)</label>
           <input type="text" id="quizUserName" class="form-control" placeholder="Ej: Marcela" style="margin-bottom: 0.75rem;">
-          <label for="quizUserEmail" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Correo (para guardar el mes en tu Hoja de Vida Holística)</label>
+          <label for="quizUserEmail" style="display: block; font-size: 0.82rem; font-weight: 700; color: #614d38; margin-bottom: 0.35rem;">Tu Correo (guarda tu mes y guía en tu Hoja de Vida Holística)</label>
           <input type="email" id="quizUserEmail" class="form-control" placeholder="tucorreo@ejemplo.com">
         </div>
 
@@ -207,20 +214,23 @@
         <!-- Interpretación y Guía Recomendada -->
         <div id="archetypeDetailBox" style="display: grid; gap: 1rem; margin-bottom: 1.5rem;"></div>
 
+        <!-- GUÍA MENSUAL COMPLETA DE ESCRITURA TERAPÉUTICA -->
+        <div id="monthlyGuideBox" style="background: #ffffff; border: 1.5px solid rgba(201, 168, 122, 0.55); border-radius: 18px; padding: 1.5rem; margin-bottom: 1.5rem;"></div>
+
         <div class="monthly-note-box">
           <strong>NOTA:</strong> Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
           <div id="quizSaveStatus" style="margin-top: 0.4rem; font-size: 0.82rem; color: #2e7d32; font-weight: 600;"></div>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; margin-top: 1.75rem;">
-          <button type="button" class="btn btn-primary" style="border: none; cursor: pointer;" onclick="openBoldCheckout('escritura-terapeutica', 'USD')">
+          <a href="/mi-espacio?tab=guia" class="btn btn-primary" style="border: none; cursor: pointer;">
             <span class="material-symbols-outlined" style="font-size: 18px;">edit_note</span>
-            <span>Ir al Programa de Escritura ($55 USD / mes)</span>
-          </button>
-          <a href="/mi-espacio" class="btn btn-outline">
-            <span class="material-symbols-outlined" style="font-size: 18px;">folder_shared</span>
-            <span>Ver Mi Hoja de Vida Holística</span>
+            <span>Ir a Mi Espacio para Escribir y Guardar Mi Mes</span>
           </a>
+          <button type="button" class="btn btn-outline" style="cursor: pointer;" onclick="openBoldCheckout('escritura-terapeutica', 'USD')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">spa</span>
+            <span>Programa Completo ($55 USD / mes)</span>
+          </button>
           <button type="button" class="btn btn-secondary-light" style="border: 1px solid rgba(97, 77, 56, 0.3); cursor: pointer;" onclick="restartQuiz()">
             <span>Repetir Quiz</span>
           </button>
@@ -474,6 +484,61 @@
         detailBox.appendChild(div);
       });
 
+      // Construir guía mensual exacta según arquetipo y mes actual
+      const monthlyGuide = (window.CATA_ARCHETYPE_GUIDES)
+        ? window.CATA_ARCHETYPE_GUIDES.getMonthlyGuide(topKey)
+        : null;
+
+      const guideBox = document.getElementById('monthlyGuideBox');
+      if (guideBox && monthlyGuide) {
+        guideBox.innerHTML = '';
+        const badge = document.createElement('div');
+        badge.style.cssText = 'display:inline-block; background:#f4eee4; color:#614d38; font-size:0.75rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; padding:0.35rem 0.85rem; border-radius:999px; margin-bottom:0.6rem;';
+        badge.textContent = `Guía de Escritura Terapéutica · ${monthlyGuide.monthLabel}`;
+
+        const gTitle = document.createElement('h3');
+        gTitle.style.cssText = 'font-family:"Playfair Display", serif; font-size:1.35rem; color:#2f342e; margin:0 0 0.45rem 0;';
+        gTitle.textContent = monthlyGuide.title;
+
+        const gFocus = document.createElement('p');
+        gFocus.className = 'body-sm';
+        gFocus.style.cssText = 'color:#5a4f44; margin-bottom:1rem;';
+        gFocus.textContent = `Enfoque del mes: ${monthlyGuide.focus}`;
+
+        const ritualBox = document.createElement('div');
+        ritualBox.style.cssText = 'background:#f4f7f3; border-left:4px solid #748873; padding:0.85rem 1rem; border-radius:8px; font-size:0.86rem; color:#2f342e; margin-bottom:1rem;';
+        const ritualStrong = document.createElement('strong');
+        ritualStrong.textContent = 'Ritual Somático previo (3 min): ';
+        const ritualTxt = document.createElement('span');
+        ritualTxt.textContent = monthlyGuide.somaticRitual;
+        ritualBox.append(ritualStrong, ritualTxt);
+
+        const weeksWrap = document.createElement('div');
+        weeksWrap.style.cssText = 'display:grid; gap:0.75rem; margin-bottom:1rem;';
+        (monthlyGuide.weeks || []).forEach(w => {
+          const wCard = document.createElement('div');
+          wCard.style.cssText = 'background:#faf7f2; border:1px solid rgba(167,127,96,0.22); border-radius:12px; padding:0.9rem 1rem;';
+          const wH = document.createElement('div');
+          wH.style.cssText = 'font-weight:700; font-size:0.9rem; color:#614d38; margin-bottom:0.25rem;';
+          wH.textContent = w.title;
+          const wP = document.createElement('p');
+          wP.className = 'body-sm';
+          wP.style.cssText = 'color:#2f342e; margin-bottom:0.35rem;';
+          wP.textContent = w.prompt;
+          const wQ = document.createElement('div');
+          wQ.style.cssText = 'font-size:0.82rem; font-style:italic; color:#7a6754;';
+          wQ.textContent = `Pregunta clave: ${w.reflectionQuestion}`;
+          wCard.append(wH, wP, wQ);
+          weeksWrap.appendChild(wCard);
+        });
+
+        const mantraBox = document.createElement('div');
+        mantraBox.style.cssText = 'background:#2f342e; color:#f7d598; padding:0.9rem 1.15rem; border-radius:12px; font-size:0.9rem; font-weight:600; text-align:center;';
+        mantraBox.textContent = `Mantra del Mes: "${monthlyGuide.mantra}"`;
+
+        guideBox.append(badge, gTitle, gFocus, ritualBox, weeksWrap, mantraBox);
+      }
+
       // Guardar resultado en Supabase
       const name = document.getElementById('quizUserName').value.trim();
       const email = document.getElementById('quizUserEmail').value.trim().toLowerCase();
@@ -490,6 +555,8 @@
             name,
             email,
             predominantArchetype: topInfo.name,
+            monthKey: monthlyGuide ? monthlyGuide.monthKey : '',
+            guideData: monthlyGuide,
             scores: {
               'El Niño / La Niña Interior': scores.nino,
               'La Víctima': scores.victima,
@@ -501,7 +568,7 @@
         });
         if (res.ok && statusEl) {
           statusEl.textContent = (email || token)
-            ? '✓ Resultado guardado en tu Hoja de Vida Holística.'
+            ? '✓ Resultado y guía de este mes guardados en tu Hoja de Vida Holística.'
             : '✓ Resultado registrado exitosamente.';
         }
       } catch (err) {}
@@ -511,8 +578,47 @@
       document.getElementById('quizResultWrap').style.display = 'none';
       document.getElementById('quizIntro').style.display = 'block';
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const hash = window.location.hash || '';
+      const m = /auth_token=([^&]+)/.exec(hash);
+      if (m && m[1]) {
+        try {
+          const tok = decodeURIComponent(m[1]);
+          localStorage.setItem('cata_user_token', tok);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+      const savedToken = localStorage.getItem('cata_user_token') || '';
+      const savedEmail = localStorage.getItem('cata_user_email') || '';
+      const savedName = localStorage.getItem('cata_user_name') || '';
+      if (savedName && document.getElementById('quizUserName')) document.getElementById('quizUserName').value = savedName;
+      if (savedEmail && document.getElementById('quizUserEmail')) document.getElementById('quizUserEmail').value = savedEmail;
+      if (savedToken) {
+        fetch('/api/me/holistic-profile', { headers: { Authorization: 'Bearer ' + savedToken } })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (data && data.profile && data.profile.user) {
+              const u = data.profile.user;
+              if (u.fullName) {
+                document.getElementById('quizUserName').value = u.fullName;
+                localStorage.setItem('cata_user_name', u.fullName);
+              }
+              if (u.email) {
+                document.getElementById('quizUserEmail').value = u.email;
+                localStorage.setItem('cata_user_email', u.email);
+              }
+              const hint = document.getElementById('quizAuthHint');
+              const gBtn = document.getElementById('quizGoogleBtn');
+              if (hint) hint.textContent = `✓ Sesión activa como ${u.fullName || u.email}. Tu resultado se guardará automáticamente.`;
+              if (gBtn) gBtn.style.display = 'none';
+            }
+          }).catch(() => {});
+      }
+    });
   </script>
 
+  <script src="assets/js/archetype-guides.js"></script>
   <script src="assets/js/bold-config.js"></script>
   <script src="assets/js/bold-checkout.js"></script>
   <script src="assets/js/cms-runtime.js?v=3.0" defer></script>

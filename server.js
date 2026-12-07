@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const supabase = require('./netlify/functions/_supabase');
+const { createPlatformRouter } = require('./netlify/functions/_platform-router');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -51,6 +52,9 @@ app.post('/api/admin/upload-image', express.json({ limit: '6mb' }), async (req, 
   }
 });
 
+// Middleware específico para subida de recursos holísticos (hasta 28MB JSON base64 -> 25MB binario)
+app.use('/api/admin/platform/upload-resource', express.json({ limit: '28mb' }));
+
 // Middleware to parse JSON and urlencoded bodies (límite estricto 1MB + rawBody para firma HMAC)
 app.use(express.json({
   limit: '1mb',
@@ -69,8 +73,8 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=*, geolocation=(), payment=*');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://checkout.bold.co https://api.web3forms.com https://unpkg.com https://cdn.jsdelivr.net https://elevenlabs.io https://*.elevenlabs.io https://apis.google.com https://accounts.google.com; worker-src 'self' blob: data: https:; child-src 'self' blob: https:; connect-src 'self' https: wss: ws: blob: data: stun: turn: turns:; media-src 'self' data: https: blob:; frame-src 'self' https://checkout.bold.co https://www.youtube.com https://youtube.com https://elevenlabs.io https://*.elevenlabs.io https://calendar.google.com https://meet.google.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://checkout.bold.co;");
+  res.setHeader('Permissions-Policy', 'camera=(self "https://meet.ffmuc.net" "https://meet.jit.si"), microphone=*, display-capture=(self "https://meet.ffmuc.net" "https://meet.jit.si"), geolocation=(), payment=*');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://accounts.google.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://checkout.bold.co https://api.web3forms.com https://unpkg.com https://cdn.jsdelivr.net https://elevenlabs.io https://*.elevenlabs.io https://apis.google.com https://accounts.google.com https://meet.ffmuc.net https://meet.jit.si; worker-src 'self' blob: data: https:; child-src 'self' blob: https:; connect-src 'self' https: wss: ws: blob: data: stun: turn: turns:; media-src 'self' data: https: blob:; frame-src 'self' https://checkout.bold.co https://www.youtube.com https://youtube.com https://elevenlabs.io https://*.elevenlabs.io https://calendar.google.com https://meet.google.com https://meet.ffmuc.net https://meet.jit.si https://accounts.google.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://checkout.bold.co https://accounts.google.com;");
   next();
 });
 
@@ -238,6 +242,7 @@ app.post('/api/auth/register', loginRateLimiter, async (req, res) => {
     const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
     const fullName = security.sanitizeHeaderText(req.body?.fullName || req.body?.name || '', 120);
     const phone = security.sanitizeHeaderText(req.body?.phone || '', 40);
+    const username = supabase.normalizeUsername(req.body?.username || '');
     const password = String(req.body?.password || '');
 
     if (!security.isValidEmail(email)) {
@@ -246,19 +251,47 @@ app.post('/api/auth/register', loginRateLimiter, async (req, res) => {
     if (password.length < 6) {
       return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres.' });
     }
+    if (username) {
+      if (username.length < 3) {
+        return res.status(400).json({ error: 'El nombre de usuario debe tener al menos 3 caracteres.' });
+      }
+      const taken = await supabase.findUserByUsername(username);
+      if (taken && taken.email !== email) {
+        return res.status(409).json({ error: 'Ese nombre de usuario ya está ocupado. Elige otro.' });
+      }
+    }
 
     const existing = await supabase.findUserByEmail(email);
     if (existing) {
-      return res.status(409).json({ error: 'Este correo ya tiene una Hoja de Vida Holística registrada. Inicia sesión con tu contraseña.' });
+      if (!existing.password_hash) {
+        const updated = await supabase.updateUserAccount(email, {
+          fullName: fullName || existing.full_name,
+          phone: phone || existing.phone,
+          username: username || existing.username,
+          newPassword: password
+        });
+        return res.status(200).json({
+          success: true,
+          token: signUserToken(email),
+          user: {
+            email: updated.email,
+            username: updated.username || '',
+            fullName: updated.full_name || '',
+            phone: updated.phone || ''
+          }
+        });
+      }
+      return res.status(409).json({ error: 'Este correo ya tiene una Hoja de Vida Holística registrada. Inicia sesión con tu contraseña o con Google.' });
     }
 
-    const created = await supabase.createHolisticUser({ email, fullName, phone, password });
+    const created = await supabase.createHolisticUser({ email, fullName, phone, password, username });
     const token = signUserToken(email);
     return res.status(201).json({
       success: true,
       token,
       user: {
         email: created.email,
+        username: created.username || '',
         fullName: created.full_name || fullName,
         phone: created.phone || phone
       }
@@ -271,16 +304,22 @@ app.post('/api/auth/register', loginRateLimiter, async (req, res) => {
 
 app.post('/api/auth/login', loginRateLimiter, async (req, res) => {
   try {
-    const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    const identifier = security.sanitizeHeaderText(req.body?.identifier || req.body?.email || '', 254).toLowerCase();
     const password = String(req.body?.password || '');
 
-    if (!security.isValidEmail(email) || !password) {
-      return res.status(400).json({ error: 'Ingresa tu correo y contraseña.' });
+    if (!identifier || !password) {
+      return res.status(400).json({ error: 'Ingresa tu usuario o correo y tu contraseña.' });
     }
 
-    const user = await supabase.findUserByEmail(email);
-    if (!user || !supabase.verifyPassword(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
+    const user = await supabase.findUserByIdentifier(identifier);
+    if (!user) {
+      return res.status(401).json({ error: 'Usuario, correo o contraseña incorrectos.' });
+    }
+    if (!user.password_hash) {
+      return res.status(401).json({ error: 'Esta cuenta fue creada con Google. Ingresa con el botón "Continuar con Google" o crea una clave desde "Crear Cuenta".' });
+    }
+    if (!supabase.verifyPassword(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Usuario, correo o contraseña incorrectos.' });
     }
 
     return res.json({
@@ -288,6 +327,7 @@ app.post('/api/auth/login', loginRateLimiter, async (req, res) => {
       token: signUserToken(user.email),
       user: {
         email: user.email,
+        username: user.username || '',
         fullName: user.full_name || '',
         phone: user.phone || ''
       }
@@ -297,6 +337,16 @@ app.post('/api/auth/login', loginRateLimiter, async (req, res) => {
     return res.status(500).json({ error: 'Error al iniciar sesión.' });
   }
 });
+
+app.use('/api', createPlatformRouter({
+  requireUserAuth,
+  requireAdminAuth,
+  signUserToken,
+  verifyUserToken,
+  verifyAdminToken,
+  adminSecret: ADMIN_SECRET,
+  loginRateLimiter
+}));
 
 app.get('/api/me/holistic-profile', requireUserAuth, async (req, res) => {
   try {
@@ -324,6 +374,9 @@ app.post('/api/quiz/archetypes', async (req, res) => {
     const scores = req.body?.scores && typeof req.body.scores === 'object' ? req.body.scores : null;
     const answers = Array.isArray(req.body?.answers) ? req.body.answers.slice(0, 15) : null;
 
+    const monthKey = security.sanitizeHeaderText(req.body?.monthKey || '', 12);
+    const guideData = req.body?.guideData && typeof req.body.guideData === 'object' ? req.body.guideData : null;
+
     if (!predominantArchetype || !scores) {
       return res.status(400).json({ error: 'Resultado del quiz incompleto.' });
     }
@@ -333,7 +386,9 @@ app.post('/api/quiz/archetypes', async (req, res) => {
       userName,
       predominantArchetype,
       scores,
-      answers
+      answers,
+      monthKey,
+      guideData
     });
 
     return res.json({ success: true, saved });
@@ -371,8 +426,6 @@ app.post('/api/scanner/save-result', async (req, res) => {
 // ============================================================================
 const SLUG_MAP_FROM_HTML = {
   '/index.html': '/',
-  '/admin.html': '/panel',
-  '/autogestion.html': '/panel',
   '/sobre-mi.html': '/sobre-mi',
   '/mentorias-y-cursos.html': '/mentorias',
   '/mentorias.html': '/mentorias',
@@ -401,9 +454,6 @@ const SLUG_MAP_FROM_HTML = {
 };
 
 const LEGACY_SLUG_REDIRECTS = {
-  '/admin': '/panel',
-  '/autogestion': '/panel',
-  '/acceso': '/panel',
   '/mentorias-y-cursos': '/mentorias',
   '/cursos': '/mentorias',
   '/contacto-y-faq': '/contacto',

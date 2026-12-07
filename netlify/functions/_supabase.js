@@ -9,6 +9,69 @@ const { loadLocalEnv } = require('./_security');
 
 loadLocalEnv();
 
+const COMMUNITY_CHANNELS = [
+  {
+    slug: 'anuncios',
+    name: 'Anuncios & Rituales Oficiales',
+    description: 'Novedades, lanzamientos, horarios en vivo y rituales mensuales publicados por Catalina Arango.',
+    requiredService: 'free',
+    adminOnlyPost: true,
+    icon: 'campaign'
+  },
+  {
+    slug: 'despertar-gratuito',
+    name: 'El Despertar · Comunidad Abierta',
+    description: 'Nivel 0 Gratuito: presenta tu arquetipo del mes, comparte reflexiones y acompaña a otras almas.',
+    requiredService: 'free',
+    adminOnlyPost: false,
+    icon: 'wb_sunny'
+  },
+  {
+    slug: 'escritura-arquetipos',
+    name: 'Escritura Terapéutica & Arquetipos',
+    description: 'Círculo de quienes trabajan la guía mensual de escritura terapéutica según arquetipo.',
+    requiredService: 'escritura-terapeutica',
+    adminOnlyPost: false,
+    icon: 'edit_note'
+  },
+  {
+    slug: 'memoria-sagrada',
+    name: 'Nivel I · Memoria Sagrada',
+    description: 'Espacio de integración para audios semanales y trabajo de diálogo interno.',
+    requiredService: 'membresia-memoria',
+    adminOnlyPost: false,
+    icon: 'auto_awesome'
+  },
+  {
+    slug: 'el-refugio',
+    name: 'Nivel II · El Refugio',
+    description: 'Círculos quincenales, integración de sombra y acompañamiento continuo en tribu.',
+    requiredService: 'membresia-refugio',
+    adminOnlyPost: false,
+    icon: 'diversity_3'
+  },
+  {
+    slug: 'santuario-vip',
+    name: 'Nivel III · El Santuario VIP',
+    description: 'Contenedor VIP con acceso total al ecosistema, sesiones en vivo y seguimiento cercano.',
+    requiredService: 'membresia-santuario',
+    adminOnlyPost: false,
+    icon: 'workspace_premium'
+  }
+];
+
+const SERVICE_LABELS = {
+  free: 'Nivel 0 · El Despertar (Gratuito)',
+  'escritura-terapeutica': 'Escritura Terapéutica & Sanación Consciente',
+  'escritura-terapeutica-scanner': 'Escritura Terapéutica (Oferta Escáner)',
+  'membresia-memoria': 'Nivel I · Memoria Sagrada',
+  'membresia-refugio': 'Nivel II · El Refugio',
+  'membresia-santuario': 'Nivel III · El Santuario VIP',
+  'regreso-a-ti': 'Mentoría · Regreso a Ti (1 a 1)',
+  'proceso-despertar': 'Mentoría · Proceso Despertar (3 Semanas)',
+  'renacer-interno': 'VIP · Renacer Interno (3 Meses)'
+};
+
 function getSupabaseConfig() {
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -30,8 +93,7 @@ async function sbFetch(apiPath, options = {}) {
     },
     options.headers || {}
   );
-  const res = await fetch(`${url}${apiPath}`, Object.assign({}, options, { headers }));
-  return res;
+  return fetch(`${url}${apiPath}`, Object.assign({}, options, { headers }));
 }
 
 // ============================================================================
@@ -40,15 +102,10 @@ async function sbFetch(apiPath, options = {}) {
 async function getCmsFromSupabase() {
   if (!isSupabaseConfigured()) return null;
   try {
-    const res = await sbFetch('/rest/v1/cms_state?id=eq.main&select=data,updated_at', {
-      method: 'GET'
-    });
+    const res = await sbFetch('/rest/v1/cms_state?id=eq.main&select=data,updated_at', { method: 'GET' });
     if (!res.ok) return null;
     const rows = await res.json();
-    if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
-      return rows[0].data;
-    }
-    return null;
+    return Array.isArray(rows) && rows.length > 0 && rows[0].data ? rows[0].data : null;
   } catch (err) {
     console.warn('Error leyendo cms_state en Supabase:', err.message);
     return null;
@@ -60,14 +117,8 @@ async function saveCmsToSupabase(data) {
   try {
     const res = await sbFetch('/rest/v1/cms_state?on_conflict=id', {
       method: 'POST',
-      headers: {
-        Prefer: 'resolution=merge-duplicates,return=minimal'
-      },
-      body: JSON.stringify({
-        id: 'main',
-        data,
-        updated_at: new Date().toISOString()
-      })
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main', data, updated_at: new Date().toISOString() })
     });
     return res.ok;
   } catch (err) {
@@ -77,7 +128,7 @@ async function saveCmsToSupabase(data) {
 }
 
 // ============================================================================
-// SUPABASE STORAGE (IMÁGENES DEL PANEL DE AUTOGESTIÓN)
+// SUPABASE STORAGE (IMÁGENES CMS Y RECURSOS HOLÍSTICOS)
 // ============================================================================
 async function uploadImageToSupabase({ filename, contentType, base64 }) {
   const { url, serviceKey, enabled } = getSupabaseConfig();
@@ -128,8 +179,64 @@ async function uploadImageToSupabase({ filename, contentType, base64 }) {
   return `${url}/storage/v1/object/public/cms-images/${objectName}`;
 }
 
+async function uploadResourceToSupabase({ filename, contentType, base64 }) {
+  const { url, serviceKey, enabled } = getSupabaseConfig();
+  if (!enabled) throw new Error('Supabase Storage no configurado');
+
+  const allowedTypes = {
+    'application/pdf': '.pdf',
+    'audio/mpeg': '.mp3',
+    'audio/mp3': '.mp3',
+    'audio/mp4': '.m4a',
+    'audio/x-m4a': '.m4a',
+    'audio/wav': '.wav',
+    'audio/ogg': '.ogg',
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'video/mp4': '.mp4'
+  };
+  const normType = String(contentType || '').toLowerCase().trim().split(';')[0];
+  const ext = allowedTypes[normType];
+  if (!ext) {
+    throw new Error('Formato no permitido. Sube PDF, Audio (MP3/M4A/WAV/OGG), Video MP4 o Imagen.');
+  }
+
+  const cleanBase64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '').trim();
+  const buffer = Buffer.from(cleanBase64, 'base64');
+  if (!buffer.length || buffer.length > 25 * 1024 * 1024) {
+    throw new Error('El archivo supera el límite de 25 MB o está vacío.');
+  }
+
+  const baseName = path.basename(String(filename || 'recurso'), path.extname(String(filename || 'recurso')))
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 56) || 'recurso';
+
+  const objectName = `library/${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${baseName}${ext}`;
+  const res = await fetch(`${url}/storage/v1/object/holistic-resources/${objectName}`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': normType,
+      'x-upsert': 'true'
+    },
+    body: buffer
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Error subiendo recurso (${res.status}): ${errText.slice(0, 150)}`);
+  }
+
+  return `${url}/storage/v1/object/public/holistic-resources/${objectName}`;
+}
+
 // ============================================================================
-// USUARIOS HOLÍSTICOS (CORREO + CONTRASEÑA PARA HOJA DE VIDA Y PAGOS)
+// USUARIOS HOLÍSTICOS (CORREO, USUARIO Y GOOGLE OAUTH)
 // ============================================================================
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -146,11 +253,19 @@ function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(derived, expected);
 }
 
+function normalizeUsername(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, '')
+    .slice(0, 36);
+}
+
 async function findUserByEmail(email) {
   if (!isSupabaseConfigured() || !email) return null;
   const cleanEmail = String(email).trim().toLowerCase();
   const res = await sbFetch(
-    `/rest/v1/holistic_users?email=eq.${encodeURIComponent(cleanEmail)}&select=id,email,full_name,phone,password_hash,created_at&limit=1`,
+    `/rest/v1/holistic_users?email=eq.${encodeURIComponent(cleanEmail)}&select=id,email,username,full_name,phone,password_hash,google_sub,avatar_url,bio,created_at&limit=1`,
     { method: 'GET' }
   );
   if (!res.ok) return null;
@@ -158,18 +273,52 @@ async function findUserByEmail(email) {
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
 
-async function createHolisticUser({ email, fullName = '', phone = '', password }) {
+async function findUserByUsername(username) {
+  const clean = normalizeUsername(username);
+  if (!isSupabaseConfigured() || !clean) return null;
+  const res = await sbFetch(
+    `/rest/v1/holistic_users?username=ilike.${encodeURIComponent(clean)}&select=id,email,username,full_name,phone,password_hash,google_sub,avatar_url,bio,created_at&limit=1`,
+    { method: 'GET' }
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+}
+
+async function findUserByIdentifier(identifier) {
+  const clean = String(identifier || '').trim().toLowerCase();
+  if (!clean) return null;
+  if (clean.includes('@')) return findUserByEmail(clean);
+  return findUserByUsername(clean);
+}
+
+async function generateUniqueUsername(seedText, email) {
+  const seedBase = normalizeUsername(seedText || String(email || '').split('@')[0] || 'alma') || 'alma';
+  let candidate = seedBase.slice(0, 24);
+  const existing = await findUserByUsername(candidate);
+  if (!existing) return candidate;
+  candidate = `${seedBase.slice(0, 18)}_${crypto.randomBytes(2).toString('hex')}`;
+  return candidate;
+}
+
+async function createHolisticUser({ email, fullName = '', phone = '', password = '', username = '', googleSub = '', avatarUrl = '' }) {
   const cleanEmail = String(email).trim().toLowerCase();
-  const passwordHash = hashPassword(password);
+  const finalUsername = username ? normalizeUsername(username) : await generateUniqueUsername(fullName, cleanEmail);
+  const passwordHash = password ? hashPassword(password) : null;
+  const payload = {
+    email: cleanEmail,
+    username: finalUsername || null,
+    full_name: String(fullName || '').trim(),
+    phone: String(phone || '').trim(),
+    password_hash: passwordHash,
+    google_sub: googleSub ? String(googleSub).trim() : null,
+    avatar_url: avatarUrl ? String(avatarUrl).trim() : null
+  };
+
   const res = await sbFetch('/rest/v1/holistic_users', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
-      email: cleanEmail,
-      full_name: String(fullName || '').trim(),
-      phone: String(phone || '').trim(),
-      password_hash: passwordHash
-    })
+    body: JSON.stringify(payload)
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
@@ -179,8 +328,129 @@ async function createHolisticUser({ email, fullName = '', phone = '', password }
   return Array.isArray(rows) ? rows[0] : rows;
 }
 
+async function upsertGoogleUser({ email, fullName = '', googleSub = '', avatarUrl = '' }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const existing = await findUserByEmail(cleanEmail);
+  if (existing) {
+    const patch = {
+      google_sub: googleSub || existing.google_sub || null,
+      avatar_url: avatarUrl || existing.avatar_url || null
+    };
+    if (!existing.full_name && fullName) patch.full_name = String(fullName).trim();
+    if (!existing.username) patch.username = await generateUniqueUsername(fullName, cleanEmail);
+    const res = await sbFetch(
+      `/rest/v1/holistic_users?email=eq.${encodeURIComponent(cleanEmail)}`,
+      {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify(patch)
+      }
+    );
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows[0]) return rows[0];
+    }
+    return Object.assign({}, existing, patch);
+  }
+  return createHolisticUser({ email: cleanEmail, fullName, googleSub, avatarUrl });
+}
+
+async function updateUserAccount(email, { fullName, phone, username, bio, newPassword }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const patch = {};
+  if (fullName !== undefined) patch.full_name = String(fullName).trim().slice(0, 120);
+  if (phone !== undefined) patch.phone = String(phone).trim().slice(0, 40);
+  if (bio !== undefined) patch.bio = String(bio).trim().slice(0, 400);
+  if (username !== undefined && String(username).trim()) {
+    const cleanUser = normalizeUsername(username);
+    if (cleanUser.length < 3) throw new Error('El nombre de usuario debe tener al menos 3 caracteres.');
+    const owner = await findUserByUsername(cleanUser);
+    if (owner && owner.email !== cleanEmail) {
+      throw new Error('Ese nombre de usuario ya está en uso por otra cuenta.');
+    }
+    patch.username = cleanUser;
+  }
+  if (newPassword !== undefined && String(newPassword).length > 0) {
+    if (String(newPassword).length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.');
+    patch.password_hash = hashPassword(newPassword);
+  }
+  if (Object.keys(patch).length === 0) return findUserByEmail(cleanEmail);
+
+  const res = await sbFetch(
+    `/rest/v1/holistic_users?email=eq.${encodeURIComponent(cleanEmail)}`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(patch)
+    }
+  );
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`No se pudo actualizar la cuenta (${res.status}): ${t.slice(0, 120)}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : findUserByEmail(cleanEmail);
+}
+
 // ============================================================================
-// PAGOS Y REGLA ÚNICA DE $33 USD (OFERTA POST-ESCÁNER)
+// PERMISOS POR SERVICIO (ENTITLEMENTS) Y MEMBRESÍAS
+// ============================================================================
+function computeUserEntitlements(payments = [], enrollments = []) {
+  const activeSet = new Set(['free']);
+
+  const grantWithHierarchy = (svc) => {
+    if (!svc) return;
+    activeSet.add(svc);
+    if (svc === 'escritura-terapeutica-scanner') {
+      activeSet.add('escritura-terapeutica');
+    }
+    if (svc === 'membresia-refugio') {
+      activeSet.add('membresia-memoria');
+    }
+    if (svc === 'membresia-santuario') {
+      activeSet.add('membresia-refugio');
+      activeSet.add('membresia-memoria');
+      activeSet.add('escritura-terapeutica');
+    }
+  };
+
+  for (const p of payments) {
+    if (p && p.status === 'APPROVED' && p.service_id) {
+      grantWithHierarchy(p.service_id);
+    }
+  }
+  for (const en of enrollments) {
+    if (en && en.status === 'active' && en.service_id) {
+      if (!en.expires_at || new Date(en.expires_at).getTime() > Date.now()) {
+        grantWithHierarchy(en.service_id);
+      }
+    }
+  }
+
+  let communityRole = 'member';
+  if (activeSet.has('membresia-santuario') || activeSet.has('renacer-interno')) {
+    communityRole = 'vip';
+  } else if (
+    activeSet.has('membresia-refugio') ||
+    activeSet.has('membresia-memoria') ||
+    activeSet.has('escritura-terapeutica')
+  ) {
+    communityRole = 'paid';
+  }
+
+  const allowedChannels = COMMUNITY_CHANNELS
+    .filter(ch => activeSet.has(ch.requiredService))
+    .map(ch => ch.slug);
+
+  return {
+    activeServices: Array.from(activeSet),
+    communityRole,
+    allowedChannels
+  };
+}
+
+// ============================================================================
+// PAGOS, INSCRIPCIONES Y REGLA ÚNICA DE $33 USD
 // ============================================================================
 async function hasUsedScannerOffer(email) {
   if (!isSupabaseConfigured() || !email) return false;
@@ -218,6 +488,17 @@ async function recordPaymentOrder({ userEmail, orderId, serviceId, serviceName, 
   return Array.isArray(rows) ? rows[0] : rows;
 }
 
+async function getPaymentByOrderId(orderId) {
+  if (!isSupabaseConfigured() || !orderId) return null;
+  const res = await sbFetch(
+    `/rest/v1/holistic_payments?order_id=eq.${encodeURIComponent(String(orderId))}&limit=1`,
+    { method: 'GET' }
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
 async function updatePaymentOrderStatus(orderId, status) {
   if (!isSupabaseConfigured() || !orderId) return false;
   const res = await sbFetch(
@@ -231,11 +512,47 @@ async function updatePaymentOrderStatus(orderId, status) {
   return res.ok;
 }
 
-// ============================================================================
-// QUIZ DE ARQUETIPOS Y HOJA DE VIDA HOLÍSTICA
-// ============================================================================
-async function saveArchetypeQuizResult({ userEmail = '', userName = '', predominantArchetype, scores, answers = null }) {
+async function upsertEnrollment({ userEmail, serviceId, serviceName = '', status = 'active', source = 'manual', notes = '' }) {
   if (!isSupabaseConfigured()) return null;
+  const cleanEmail = String(userEmail || '').trim().toLowerCase();
+  const cleanService = String(serviceId || '').trim();
+  if (!cleanEmail || !cleanService) throw new Error('Correo y servicio requeridos.');
+
+  const res = await sbFetch('/rest/v1/holistic_enrollments?on_conflict=user_email,service_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({
+      user_email: cleanEmail,
+      service_id: cleanService,
+      service_name: serviceName || SERVICE_LABELS[cleanService] || cleanService,
+      status: status || 'active',
+      source: source || 'manual',
+      notes: notes || null
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`No se pudo asignar el servicio (${res.status}): ${t.slice(0, 120)}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteEnrollment(id) {
+  if (!isSupabaseConfigured() || !id) return false;
+  const res = await sbFetch(`/rest/v1/holistic_enrollments?id=eq.${encodeURIComponent(String(id))}`, {
+    method: 'DELETE'
+  });
+  return res.ok;
+}
+
+// ============================================================================
+// QUIZ, ESCÁNER, BITÁCORA MENSUAL, RECURSOS, NOTAS CLÍNICAS Y VIDEOLLAMADAS
+// ============================================================================
+async function saveArchetypeQuizResult({ userEmail = '', userName = '', predominantArchetype, scores, answers = null, monthKey = '', guideData = null }) {
+  if (!isSupabaseConfigured()) return null;
+  const now = new Date();
+  const mKey = monthKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const res = await sbFetch('/rest/v1/archetype_quiz_results', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
@@ -244,7 +561,9 @@ async function saveArchetypeQuizResult({ userEmail = '', userName = '', predomin
       user_name: userName ? String(userName).trim() : null,
       predominant_archetype: String(predominantArchetype),
       scores: scores || {},
-      answers: answers || null
+      answers: answers || null,
+      month_key: mKey,
+      guide_data: guideData || null
     })
   });
   if (!res.ok) return null;
@@ -268,20 +587,427 @@ async function saveScannerResult({ userEmail = '', userName = '', detectedPatter
   return Array.isArray(rows) ? rows[0] : rows;
 }
 
+async function saveJournalEntry({ id = '', userEmail, monthKey, archetype = '', entryType = 'guia_mensual', promptTitle = '', content }) {
+  if (!isSupabaseConfigured()) return null;
+  const cleanEmail = String(userEmail || '').trim().toLowerCase();
+  if (id) {
+    const res = await sbFetch(
+      `/rest/v1/holistic_journal_entries?id=eq.${encodeURIComponent(id)}&user_email=eq.${encodeURIComponent(cleanEmail)}`,
+      {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          content: String(content || ''),
+          prompt_title: String(promptTitle || ''),
+          archetype: archetype ? String(archetype) : null,
+          updated_at: new Date().toISOString()
+        })
+      }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows[0] : rows;
+  }
+
+  const res = await sbFetch('/rest/v1/holistic_journal_entries', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      user_email: cleanEmail,
+      month_key: String(monthKey),
+      archetype: archetype ? String(archetype) : null,
+      entry_type: String(entryType || 'guia_mensual'),
+      prompt_title: String(promptTitle || ''),
+      content: String(content || '')
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteJournalEntry(id, userEmail) {
+  if (!isSupabaseConfigured()) return false;
+  const cleanEmail = String(userEmail || '').trim().toLowerCase();
+  const res = await sbFetch(
+    `/rest/v1/holistic_journal_entries?id=eq.${encodeURIComponent(id)}&user_email=eq.${encodeURIComponent(cleanEmail)}`,
+    { method: 'DELETE' }
+  );
+  return res.ok;
+}
+
+async function createResource(payload) {
+  if (!isSupabaseConfigured()) return null;
+  const res = await sbFetch('/rest/v1/holistic_resources', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      title: String(payload.title || '').trim(),
+      description: String(payload.description || '').trim(),
+      resource_type: String(payload.resourceType || 'pdf'),
+      file_url: payload.fileUrl ? String(payload.fileUrl).trim() : null,
+      content_markdown: payload.contentMarkdown ? String(payload.contentMarkdown).trim() : null,
+      service_scope: String(payload.serviceScope || 'free').trim(),
+      target_user_email: payload.targetUserEmail ? String(payload.targetUserEmail).trim().toLowerCase() : null,
+      archetype_tag: payload.archetypeTag ? String(payload.archetypeTag).trim() : null,
+      month_key: payload.monthKey ? String(payload.monthKey).trim() : null,
+      is_published: payload.isPublished !== false
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`No se pudo crear el recurso (${res.status}): ${t.slice(0, 120)}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function listAllResources() {
+  if (!isSupabaseConfigured()) return [];
+  const res = await sbFetch('/rest/v1/holistic_resources?order=created_at.desc', { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function deleteResource(id) {
+  if (!isSupabaseConfigured()) return false;
+  const res = await sbFetch(`/rest/v1/holistic_resources?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+async function createClinicalNote({ userEmail, title, noteText, serviceId = '' }) {
+  if (!isSupabaseConfigured()) return null;
+  const res = await sbFetch('/rest/v1/holistic_clinical_notes', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      user_email: String(userEmail || '').trim().toLowerCase(),
+      title: String(title || '').trim(),
+      note_text: String(noteText || '').trim(),
+      service_id: serviceId ? String(serviceId).trim() : null
+    })
+  });
+  if (!res.ok) throw new Error('No se pudo guardar la nota terapéutica.');
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteClinicalNote(id) {
+  if (!isSupabaseConfigured()) return false;
+  const res = await sbFetch(`/rest/v1/holistic_clinical_notes?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+async function listLiveSessions() {
+  if (!isSupabaseConfigured()) return [];
+  const res = await sbFetch('/rest/v1/holistic_live_sessions?order=is_live.desc,created_at.desc', { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function createLiveSession(payload) {
+  if (!isSupabaseConfigured()) return null;
+  const baseSlug = String(payload.roomSlug || payload.title || 'sala-sagrada')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48) || 'sala-sagrada';
+  const roomSlug = payload.roomSlug ? baseSlug : `${baseSlug}-${crypto.randomBytes(2).toString('hex')}`;
+
+  const res = await sbFetch('/rest/v1/holistic_live_sessions', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      title: String(payload.title || '').trim(),
+      description: String(payload.description || '').trim(),
+      service_scope: String(payload.serviceScope || 'free').trim(),
+      target_user_email: payload.targetUserEmail ? String(payload.targetUserEmail).trim().toLowerCase() : null,
+      provider: payload.provider === 'google_meet' ? 'google_meet' : 'embedded',
+      room_slug: roomSlug,
+      meet_url: payload.meetUrl ? String(payload.meetUrl).trim() : null,
+      scheduled_at: payload.scheduledAt || null,
+      duration_minutes: Number(payload.durationMinutes) || 45,
+      is_live: Boolean(payload.isLive),
+      recording_url: payload.recordingUrl ? String(payload.recordingUrl).trim() : null
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`No se pudo crear la sala (${res.status}): ${t.slice(0, 120)}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function updateLiveSession(id, patch) {
+  if (!isSupabaseConfigured()) return null;
+  const body = {};
+  if (patch.isLive !== undefined) body.is_live = Boolean(patch.isLive);
+  if (patch.recordingUrl !== undefined) body.recording_url = patch.recordingUrl ? String(patch.recordingUrl).trim() : null;
+  if (patch.meetUrl !== undefined) body.meet_url = patch.meetUrl ? String(patch.meetUrl).trim() : null;
+  if (patch.title !== undefined) body.title = String(patch.title).trim();
+
+  const res = await sbFetch(`/rest/v1/holistic_live_sessions?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteLiveSession(id) {
+  if (!isSupabaseConfigured()) return false;
+  const res = await sbFetch(`/rest/v1/holistic_live_sessions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+// ============================================================================
+// COMUNIDAD ESTILO GITHUB DISCUSSIONS + PUBLICIDAD
+// ============================================================================
+async function listCommunityChannelsSummary(allowedChannelsSet = new Set(['anuncios', 'despertar-gratuito'])) {
+  if (!isSupabaseConfigured()) {
+    return COMMUNITY_CHANNELS.map(ch => Object.assign({}, ch, {
+      unlocked: allowedChannelsSet.has(ch.slug),
+      postsCount: 0
+    }));
+  }
+  const res = await sbFetch('/rest/v1/holistic_community_posts?select=channel_slug', { method: 'GET' });
+  const rows = res.ok ? await res.json() : [];
+  const counts = {};
+  if (Array.isArray(rows)) {
+    for (const r of rows) {
+      counts[r.channel_slug] = (counts[r.channel_slug] || 0) + 1;
+    }
+  }
+  return COMMUNITY_CHANNELS.map(ch => Object.assign({}, ch, {
+    unlocked: allowedChannelsSet.has(ch.slug),
+    postsCount: counts[ch.slug] || 0
+  }));
+}
+
+async function listCommunityPosts({ channelSlug = '', tag = '', search = '', limit = 50 } = {}) {
+  if (!isSupabaseConfigured()) return [];
+  let url = `/rest/v1/holistic_community_posts?order=is_pinned.desc,created_at.desc&limit=${Number(limit) || 50}`;
+  if (channelSlug) url += `&channel_slug=eq.${encodeURIComponent(channelSlug)}`;
+  if (tag && tag !== 'all') url += `&tag=eq.${encodeURIComponent(tag)}`;
+  const res = await sbFetch(url, { method: 'GET' });
+  const rows = res.ok ? await res.json() : [];
+  if (!Array.isArray(rows)) return [];
+  if (!search) return rows;
+  const q = String(search).toLowerCase();
+  return rows.filter(r =>
+    String(r.title || '').toLowerCase().includes(q) ||
+    String(r.body || '').toLowerCase().includes(q) ||
+    String(r.author_name || '').toLowerCase().includes(q)
+  );
+}
+
+async function getCommunityPostById(postId) {
+  if (!isSupabaseConfigured() || !postId) return null;
+  const [postRes, commRes] = await Promise.all([
+    sbFetch(`/rest/v1/holistic_community_posts?id=eq.${encodeURIComponent(postId)}&limit=1`, { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_community_comments?post_id=eq.${encodeURIComponent(postId)}&order=created_at.asc`, { method: 'GET' })
+  ]);
+  const posts = postRes.ok ? await postRes.json() : [];
+  if (!Array.isArray(posts) || !posts[0]) return null;
+  const comments = commRes.ok ? await commRes.json() : [];
+  return { post: posts[0], comments: Array.isArray(comments) ? comments : [] };
+}
+
+async function createCommunityPost({ channelSlug, tag, authorEmail, authorName, authorRole, title, body, isPinned = false }) {
+  const res = await sbFetch('/rest/v1/holistic_community_posts', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      channel_slug: String(channelSlug),
+      tag: String(tag || 'Reflexión'),
+      author_email: String(authorEmail || '').trim().toLowerCase(),
+      author_name: String(authorName || 'Alma en Camino').trim(),
+      author_role: String(authorRole || 'member'),
+      title: String(title || '').trim(),
+      body: String(body || '').trim(),
+      is_pinned: Boolean(isPinned)
+    })
+  });
+  if (!res.ok) throw new Error('No se pudo publicar el tema.');
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function updateCommunityPost(id, patch) {
+  const body = {};
+  if (patch.isPinned !== undefined) body.is_pinned = Boolean(patch.isPinned);
+  if (patch.isLocked !== undefined) body.is_locked = Boolean(patch.isLocked);
+  const res = await sbFetch(`/rest/v1/holistic_community_posts?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteCommunityPost(id) {
+  const res = await sbFetch(`/rest/v1/holistic_community_posts?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+async function createCommunityComment({ postId, authorEmail, authorName, authorRole, body }) {
+  const res = await sbFetch('/rest/v1/holistic_community_comments', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      post_id: String(postId),
+      author_email: String(authorEmail || '').trim().toLowerCase(),
+      author_name: String(authorName || 'Alma en Camino').trim(),
+      author_role: String(authorRole || 'member'),
+      body: String(body || '').trim()
+    })
+  });
+  if (!res.ok) throw new Error('No se pudo publicar la respuesta.');
+  const rows = await res.json();
+  // Sync comments_count
+  const cRes = await sbFetch(`/rest/v1/holistic_community_comments?post_id=eq.${encodeURIComponent(postId)}&select=id`, { method: 'GET' });
+  if (cRes.ok) {
+    const allComments = await cRes.json();
+    await sbFetch(`/rest/v1/holistic_community_posts?id=eq.${encodeURIComponent(postId)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ comments_count: Array.isArray(allComments) ? allComments.length : 0 })
+    });
+  }
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function toggleCommunityReaction(postId, userEmail) {
+  const cleanEmail = String(userEmail || '').trim().toLowerCase();
+  const checkRes = await sbFetch(
+    `/rest/v1/holistic_community_reactions?post_id=eq.${encodeURIComponent(postId)}&user_email=eq.${encodeURIComponent(cleanEmail)}&select=id`,
+    { method: 'GET' }
+  );
+  const existing = checkRes.ok ? await checkRes.json() : [];
+  let liked = false;
+  if (Array.isArray(existing) && existing.length > 0) {
+    await sbFetch(
+      `/rest/v1/holistic_community_reactions?id=eq.${encodeURIComponent(existing[0].id)}`,
+      { method: 'DELETE' }
+    );
+    liked = false;
+  } else {
+    await sbFetch('/rest/v1/holistic_community_reactions', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ post_id: String(postId), user_email: cleanEmail })
+    });
+    liked = true;
+  }
+  const allRes = await sbFetch(
+    `/rest/v1/holistic_community_reactions?post_id=eq.${encodeURIComponent(postId)}&select=id`,
+    { method: 'GET' }
+  );
+  const all = allRes.ok ? await allRes.json() : [];
+  const count = Array.isArray(all) ? all.length : 0;
+  await sbFetch(`/rest/v1/holistic_community_posts?id=eq.${encodeURIComponent(postId)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ upvotes_count: count })
+  });
+  return { liked, upvotesCount: count };
+}
+
+async function listCommunityAds(onlyActive = false) {
+  if (!isSupabaseConfigured()) return [];
+  let url = '/rest/v1/holistic_community_ads?order=created_at.desc';
+  if (onlyActive) url += '&is_active=eq.true';
+  const res = await sbFetch(url, { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function createCommunityAd(payload) {
+  const res = await sbFetch('/rest/v1/holistic_community_ads', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      sponsor_name: String(payload.sponsorName || '').trim(),
+      headline: String(payload.headline || '').trim(),
+      body: String(payload.body || '').trim(),
+      image_url: payload.imageUrl ? String(payload.imageUrl).trim() : null,
+      cta_text: String(payload.ctaText || 'Conocer más').trim(),
+      cta_url: String(payload.ctaUrl || '#').trim(),
+      target_audience: String(payload.targetAudience || 'free'),
+      is_active: payload.isActive !== false
+    })
+  });
+  if (!res.ok) throw new Error('No se pudo guardar el anuncio.');
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function updateCommunityAd(id, patch) {
+  const body = {};
+  if (patch.isActive !== undefined) body.is_active = Boolean(patch.isActive);
+  const res = await sbFetch(`/rest/v1/holistic_community_ads?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteCommunityAd(id) {
+  const res = await sbFetch(`/rest/v1/holistic_community_ads?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+// ============================================================================
+// PERFIL 360° (USUARIO Y ADMINISTRACIÓN)
+// ============================================================================
 async function getHolisticProfile(email) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   const user = await findUserByEmail(cleanEmail);
   if (!user) return null;
 
-  const [payRes, quizRes, scanRes] = await Promise.all([
+  const [payRes, enrollRes, quizRes, scanRes, resRes, journalRes, notesRes, sessRes] = await Promise.all([
     sbFetch(`/rest/v1/holistic_payments?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=order_id,service_id,service_name,amount,currency,status,created_at`, { method: 'GET' }),
-    sbFetch(`/rest/v1/archetype_quiz_results?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=id,predominant_archetype,scores,created_at`, { method: 'GET' }),
-    sbFetch(`/rest/v1/scanner_results?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=id,detected_pattern,created_at`, { method: 'GET' })
+    sbFetch(`/rest/v1/holistic_enrollments?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
+    sbFetch(`/rest/v1/archetype_quiz_results?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=id,predominant_archetype,scores,month_key,guide_data,created_at`, { method: 'GET' }),
+    sbFetch(`/rest/v1/scanner_results?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=id,detected_pattern,created_at`, { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_resources?is_published=eq.true&order=created_at.desc', { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_journal_entries?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_clinical_notes?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_live_sessions?order=is_live.desc,created_at.desc', { method: 'GET' })
   ]);
 
   const payments = payRes.ok ? await payRes.json() : [];
+  const enrollments = enrollRes.ok ? await enrollRes.json() : [];
   const archetypes = quizRes.ok ? await quizRes.json() : [];
   const scanners = scanRes.ok ? await scanRes.json() : [];
+  const allResources = resRes.ok ? await resRes.json() : [];
+  const journalEntries = journalRes.ok ? await journalRes.json() : [];
+  const clinicalNotes = notesRes.ok ? await notesRes.json() : [];
+  const allSessions = sessRes.ok ? await sessRes.json() : [];
+
+  const entitlements = computeUserEntitlements(payments, enrollments);
+  const activeSet = new Set(entitlements.activeServices);
+
+  const resources = (Array.isArray(allResources) ? allResources : []).filter(r => {
+    if (r.service_scope === 'personal') {
+      return String(r.target_user_email || '').trim().toLowerCase() === cleanEmail;
+    }
+    return activeSet.has(r.service_scope);
+  });
+
+  const liveSessions = (Array.isArray(allSessions) ? allSessions : []).filter(s => {
+    if (s.service_scope === 'personal') {
+      return String(s.target_user_email || '').trim().toLowerCase() === cleanEmail;
+    }
+    return activeSet.has(s.service_scope);
+  });
+
   const usedScannerOffer = Array.isArray(payments) && payments.some(
     p => p.service_id === 'escritura-terapeutica-scanner' && p.status === 'APPROVED'
   );
@@ -290,30 +1016,106 @@ async function getHolisticProfile(email) {
     user: {
       id: user.id,
       email: user.email,
+      username: user.username || '',
       fullName: user.full_name || '',
       phone: user.phone || '',
+      avatarUrl: user.avatar_url || '',
+      bio: user.bio || '',
+      hasPassword: Boolean(user.password_hash),
+      hasGoogle: Boolean(user.google_sub),
       createdAt: user.created_at
     },
+    entitlements,
     usedScannerOffer,
     payments: Array.isArray(payments) ? payments : [],
+    enrollments: Array.isArray(enrollments) ? enrollments : [],
     archetypes: Array.isArray(archetypes) ? archetypes : [],
-    scanners: Array.isArray(scanners) ? scanners : []
+    scanners: Array.isArray(scanners) ? scanners : [],
+    resources,
+    journalEntries: Array.isArray(journalEntries) ? journalEntries : [],
+    clinicalNotes: Array.isArray(clinicalNotes) ? clinicalNotes : [],
+    liveSessions
   };
 }
 
+async function listUsersAdmin(search = '') {
+  if (!isSupabaseConfigured()) return [];
+  const [usersRes, enrollRes, payRes] = await Promise.all([
+    sbFetch('/rest/v1/holistic_users?order=created_at.desc&select=id,email,username,full_name,phone,avatar_url,google_sub,created_at&limit=200', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_enrollments?status=eq.active&select=user_email,service_id,service_name', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_payments?status=eq.APPROVED&select=user_email,service_id,service_name', { method: 'GET' })
+  ]);
+  const users = usersRes.ok ? await usersRes.json() : [];
+  const enrollments = enrollRes.ok ? await enrollRes.json() : [];
+  const payments = payRes.ok ? await payRes.json() : [];
+
+  const q = String(search || '').trim().toLowerCase();
+  const filtered = (Array.isArray(users) ? users : []).filter(u => {
+    if (!q) return true;
+    return (
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.full_name || '').toLowerCase().includes(q) ||
+      String(u.username || '').toLowerCase().includes(q)
+    );
+  });
+
+  return filtered.map(u => {
+    const uPay = (Array.isArray(payments) ? payments : []).filter(p => p.user_email === u.email);
+    const uEnr = (Array.isArray(enrollments) ? enrollments : []).filter(e => e.user_email === u.email);
+    const ent = computeUserEntitlements(uPay, uEnr);
+    return Object.assign({}, u, { activeServices: ent.activeServices });
+  });
+}
+
 module.exports = {
+  COMMUNITY_CHANNELS,
+  SERVICE_LABELS,
   isSupabaseConfigured,
   getCmsFromSupabase,
   saveCmsToSupabase,
   uploadImageToSupabase,
+  uploadResourceToSupabase,
   hashPassword,
   verifyPassword,
+  normalizeUsername,
   findUserByEmail,
+  findUserByUsername,
+  findUserByIdentifier,
   createHolisticUser,
+  upsertGoogleUser,
+  updateUserAccount,
+  computeUserEntitlements,
   hasUsedScannerOffer,
   recordPaymentOrder,
+  getPaymentByOrderId,
   updatePaymentOrderStatus,
+  upsertEnrollment,
+  deleteEnrollment,
   saveArchetypeQuizResult,
   saveScannerResult,
-  getHolisticProfile
+  saveJournalEntry,
+  deleteJournalEntry,
+  createResource,
+  listAllResources,
+  deleteResource,
+  createClinicalNote,
+  deleteClinicalNote,
+  listLiveSessions,
+  createLiveSession,
+  updateLiveSession,
+  deleteLiveSession,
+  listCommunityChannelsSummary,
+  listCommunityPosts,
+  getCommunityPostById,
+  createCommunityPost,
+  updateCommunityPost,
+  deleteCommunityPost,
+  createCommunityComment,
+  toggleCommunityReaction,
+  listCommunityAds,
+  createCommunityAd,
+  updateCommunityAd,
+  deleteCommunityAd,
+  getHolisticProfile,
+  listUsersAdmin
 };

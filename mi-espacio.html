@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Espacio · Hoja de Vida Holística | Cata Arango</title>
-  <meta name="description" content="Accede con tu correo y contraseña para consultar tu Hoja de Vida Holística: historial mensual de arquetipos, pagos y procesos de sanación.">
+  <title>Mi Espacio · Plataforma Holística &amp; Comunidad | Cata Arango</title>
+  <meta name="description" content="Ingresa con Google o con tu usuario para ver tu Hoja de Vida Holística, guía mensual de escritura según arquetipo, recursos por servicio, comunidad web y salas de videollamada en vivo.">
   <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
   <link rel="apple-touch-icon" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,17 +14,17 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <style>
     .portal-shell {
-      max-width: 980px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 5rem;
+      padding: 1.75rem 1.25rem 5rem;
     }
     .portal-card {
       background: #ffffff;
-      border-radius: 22px;
-      padding: clamp(1.5rem, 3.5vw, 2.5rem);
+      border-radius: 20px;
+      padding: clamp(1.25rem, 3vw, 2rem);
       border: 1px solid rgba(116, 136, 115, 0.22);
-      box-shadow: 0 18px 45px -15px rgba(30, 28, 16, 0.1);
-      margin-bottom: 1.75rem;
+      box-shadow: 0 14px 36px -14px rgba(30, 28, 16, 0.09);
+      margin-bottom: 1.5rem;
     }
     .tab-pill-row {
       display: flex;
@@ -32,16 +32,16 @@
       background: #f3eee4;
       padding: 0.35rem;
       border-radius: 12px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
     .tab-pill-btn {
       flex: 1;
-      padding: 0.7rem 1rem;
+      padding: 0.65rem 1rem;
       border: none;
       border-radius: 9px;
       background: transparent;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #614d38;
       cursor: pointer;
     }
@@ -50,20 +50,176 @@
       color: #2f342e;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
+    .btn-google-oauth {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      background: #ffffff;
+      border: 1.5px solid #d5c4b1;
+      color: #2f342e;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+    .btn-google-oauth:hover {
+      background: #faf7f2;
+      border-color: #8c7355;
+    }
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #8c7355;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 1.15rem 0;
+    }
+    .divider-or::before, .divider-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(167, 127, 96, 0.25);
+    }
+    /* APP SHELL NAV */
+    .saas-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #f3eee4;
+      padding: 0.45rem;
+      border-radius: 16px;
+      margin-bottom: 1.5rem;
+    }
+    .saas-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.05rem;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #614d38;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .saas-nav-btn:hover { background: rgba(255,255,255,0.65); }
+    .saas-nav-btn.active {
+      background: #2f342e;
+      color: #f7d598;
+      box-shadow: 0 4px 12px rgba(47, 52, 46, 0.2);
+    }
+    .saas-panel { display: none; }
+    .saas-panel.active { display: block; }
+
+    .service-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: #eef4ec;
+      color: #2f422b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid rgba(116, 136, 115, 0.35);
+    }
     .history-item {
       background: #faf7f2;
       border: 1px solid rgba(167, 127, 96, 0.25);
       border-radius: 14px;
-      padding: 1.1rem 1.25rem;
+      padding: 1rem 1.15rem;
       margin-bottom: 0.85rem;
     }
     .status-badge {
       display: inline-block;
-      padding: 0.25rem 0.65rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
+    }
+    /* GITHUB-STYLE COMMUNITY */
+    .gh-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .gh-layout { grid-template-columns: 1fr; }
+    }
+    .gh-channel-btn {
+      width: 100%;
+      text-align: left;
+      background: #faf7f2;
+      border: 1px solid rgba(167,127,96,0.22);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .gh-channel-btn.active {
+      background: #2f342e;
+      color: #fff;
+      border-color: #2f342e;
+    }
+    .gh-post-card {
+      background: #ffffff;
+      border: 1px solid rgba(167,127,96,0.25);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.18s, transform 0.15s;
+    }
+    .gh-post-card:hover {
+      border-color: #8c7355;
+      transform: translateY(-1px);
+    }
+    .gh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .gh-role-admin { background: #2f342e; color: #f7d598; }
+    .gh-role-vip { background: #faf4ea; color: #8c6326; border: 1px solid #d5b47a; }
+    .gh-role-paid { background: #eef4ec; color: #2f422b; }
+    .gh-role-member { background: #f3eee4; color: #614d38; }
+
+    /* EMBEDDED LIVE ROOM */
+    .live-stage {
+      width: 100%;
+      min-height: 540px;
+      height: 62vh;
+      background: #141714;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(201, 168, 122, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e9dfd0;
     }
   </style>
 </head>
@@ -98,18 +254,28 @@
     <a href="/mi-espacio" class="nav-link active" onclick="toggleMobileMenu()">Mi Espacio Holístico</a>
   </div>
 
-  <main style="padding-top: 96px;">
+  <main style="padding-top: 92px;">
     <section class="portal-shell">
 
       <!-- AUTH VIEW -->
-      <div id="portalAuthCard" class="portal-card" style="max-width: 500px; margin: 1.5rem auto;">
-        <div style="text-align: center; margin-bottom: 1.5rem;">
-          <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" style="width: 44px; height: 44px; margin-bottom: 0.65rem;">
+      <div id="portalAuthCard" class="portal-card" style="max-width: 510px; margin: 1.5rem auto;">
+        <div style="text-align: center; margin-bottom: 1.35rem;">
+          <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" style="width: 46px; height: 46px; margin-bottom: 0.6rem;">
           <h1 class="headline-md" style="margin-bottom: 0.35rem;">Mi Hoja de Vida Holística</h1>
           <p class="body-sm" style="color: #5a4f44;">
-            Ingresa con tu correo y contraseña para consultar tu evolución mensual de arquetipos, pagos y procesos activos.
+            Accede con Google o con tu usuario/correo para ver tu guía mensual según tu arquetipo, tus recursos, comunidad web y videollamadas en vivo.
           </p>
         </div>
+
+        <div id="googleButtonArea" style="margin-bottom: 0.75rem;">
+          <a id="googleRedirectBtn" href="/api/auth/google/start?returnTo=%2Fmi-espacio" class="btn-google-oauth">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 19px; height: 19px;">
+            <span>Continuar con Google</span>
+          </a>
+          <div id="gisButtonSlot" style="margin-top: 0.55rem; display: flex; justify-content: center;"></div>
+        </div>
+
+        <div class="divider-or">o con tu usuario / correo</div>
 
         <div class="tab-pill-row">
           <button type="button" id="tabLoginBtn" class="tab-pill-btn active" onclick="switchAuthMode('login')">Iniciar Sesión</button>
@@ -117,21 +283,30 @@
         </div>
 
         <form id="portalAuthForm" onsubmit="submitPortalAuth(event)">
+          <div id="loginIdentifierGroup" class="form-group">
+            <label class="form-label" for="authIdentifier">Usuario o Correo Electrónico *</label>
+            <input type="text" id="authIdentifier" class="form-control" placeholder="tu_usuario o tucorreo@ejemplo.com" required>
+          </div>
+
           <div id="registerFields" style="display: none;">
             <div class="form-group">
               <label class="form-label" for="authName">Nombre Completo</label>
               <input type="text" id="authName" class="form-control" placeholder="Tu nombre y apellido">
             </div>
             <div class="form-group">
+              <label class="form-label" for="authUsername">Nombre de Usuario (para entrar más rápido)</label>
+              <input type="text" id="authUsername" class="form-control" placeholder="ej: marcela_luz">
+            </div>
+            <div class="form-group">
               <label class="form-label" for="authPhone">WhatsApp / Teléfono</label>
               <input type="tel" id="authPhone" class="form-control" placeholder="+57 300 000 0000">
             </div>
+            <div class="form-group">
+              <label class="form-label" for="authRegEmail">Correo Electrónico *</label>
+              <input type="email" id="authRegEmail" class="form-control" placeholder="tucorreo@ejemplo.com">
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="authEmail">Correo Electrónico *</label>
-            <input type="email" id="authEmail" class="form-control" placeholder="tucorreo@ejemplo.com" required>
-          </div>
           <div class="form-group">
             <label class="form-label" for="authPassword">Contraseña *</label>
             <input type="password" id="authPassword" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres" required>
@@ -145,48 +320,264 @@
         </form>
       </div>
 
-      <!-- PROFILE DASHBOARD -->
+      <!-- DASHBOARD SOFTWARE VIEW -->
       <div id="portalDashboard" style="display: none;">
+        <!-- TOP HEADER -->
         <div class="portal-card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
-          <div>
-            <span class="eyebrow" style="color: #8c7355;">Hoja de Vida Holística</span>
-            <h1 id="profileWelcome" class="headline-md" style="margin: 0.25rem 0;">Bienvenida/o</h1>
-            <p id="profileEmailLabel" class="body-sm" style="color: #5a4f44;"></p>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <img id="profileAvatar" src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Avatar" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #cbb493;">
+            <div>
+              <span class="eyebrow" style="color: #8c7355;">Hoja de Vida Holística</span>
+              <h1 id="profileWelcome" class="headline-md" style="margin: 0.15rem 0;">Bienvenida/o</h1>
+              <p id="profileEmailLabel" class="body-sm" style="color: #5a4f44;"></p>
+              <div id="activeServicesBadges" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem;"></div>
+            </div>
           </div>
           <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-            <a href="/quiz-arquetipos" class="btn btn-primary" style="font-size: 0.85rem;">Hacer Quiz Mensual de Arquetipo</a>
-            <button type="button" class="btn btn-outline" style="font-size: 0.85rem; cursor: pointer;" onclick="logoutHolisticUser()">Cerrar Sesión</button>
+            <a href="/quiz-arquetipos" class="btn btn-primary" style="font-size: 0.84rem;">Hacer Quiz del Mes</a>
+            <button type="button" class="btn btn-outline" style="font-size: 0.84rem; cursor: pointer;" onclick="logoutHolisticUser()">Cerrar Sesión</button>
           </div>
         </div>
 
-        <div id="offerStatusBanner" class="portal-card" style="background: #faf4ea; border-color: rgba(201, 168, 122, 0.55);"></div>
+        <!-- SOFTWARE MODULE NAVIGATION -->
+        <div class="saas-nav" id="saasNav">
+          <button type="button" class="saas-nav-btn active" data-tab="resumen" onclick="switchSaasTab('resumen')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">folder_shared</span> Resumen &amp; Expediente
+          </button>
+          <button type="button" class="saas-nav-btn" data-tab="guia" onclick="switchSaasTab('guia')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">edit_note</span> Guía Mensual &amp; Bitácora
+          </button>
+          <button type="button" class="saas-nav-btn" data-tab="recursos" onclick="switchSaasTab('recursos')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">library_books</span> Mis Recursos
+          </button>
+          <button type="button" class="saas-nav-btn" data-tab="envivo" onclick="switchSaasTab('envivo')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">video_camera_front</span> Sala en Vivo
+          </button>
+          <button type="button" class="saas-nav-btn" data-tab="comunidad" onclick="switchSaasTab('comunidad')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">forum</span> Comunidad Web
+          </button>
+        </div>
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <!-- TAB 1: RESUMEN & EXPEDIENTE -->
+        <div id="panel-resumen" class="saas-panel active">
+          <div id="offerStatusBanner" class="portal-card" style="background: #faf4ea; border-color: rgba(201, 168, 122, 0.55);"></div>
+
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div class="portal-card">
+              <h2 class="headline-sm" style="margin-bottom: 0.5rem;">Historial Mensual de Arquetipos</h2>
+              <p class="body-sm" style="color: #6b6055; margin-bottom: 1rem;">
+                NOTA: Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
+              </p>
+              <div id="archetypeHistoryList"></div>
+            </div>
+
+            <div class="portal-card">
+              <h2 class="headline-sm" style="margin-bottom: 1rem;">Acompañamiento &amp; Notas de Catalina</h2>
+              <div id="clinicalNotesList"></div>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div class="portal-card">
+              <h2 class="headline-sm" style="margin-bottom: 1rem;">Procesos &amp; Historial de Pagos</h2>
+              <div id="paymentsHistoryList"></div>
+            </div>
+            <div class="portal-card">
+              <h2 class="headline-sm" style="margin-bottom: 1rem;">Escáner de Patrones Inconscientes</h2>
+              <div id="scannerHistoryList"></div>
+            </div>
+          </div>
+
+          <!-- EDITAR USUARIO / CLAVE -->
           <div class="portal-card">
-            <h2 class="headline-sm" style="margin-bottom: 1rem;">Historial Mensual de Arquetipos</h2>
-            <p class="body-sm" style="color: #6b6055; margin-bottom: 1rem;">
-              NOTA: Cada mes debes realizar el quiz para verificar desde qué arquetipo te estás moviendo.
+            <h2 class="headline-sm" style="margin-bottom: 0.75rem;">Configuración de Tu Cuenta y Usuario</h2>
+            <form onsubmit="saveAccountSettings(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+              <div>
+                <label class="form-label" for="accUsername">Nombre de Usuario</label>
+                <input type="text" id="accUsername" class="form-control" placeholder="tu_usuario">
+              </div>
+              <div>
+                <label class="form-label" for="accFullName">Nombre Completo</label>
+                <input type="text" id="accFullName" class="form-control">
+              </div>
+              <div>
+                <label class="form-label" for="accPhone">WhatsApp</label>
+                <input type="text" id="accPhone" class="form-control">
+              </div>
+              <div>
+                <label class="form-label" for="accNewPassword">Nueva Contraseña (opcional)</label>
+                <input type="password" id="accNewPassword" class="form-control" minlength="6" placeholder="Deja vacío para no cambiar">
+              </div>
+              <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="border: none; cursor: pointer;">Guardar Datos de Cuenta</button>
+                <span id="accSaveMsg" style="font-size: 0.84rem; font-weight: 600; color: #2e7d32;"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 2: GUÍA MENSUAL SEGÚN ARQUETIPO & BITÁCORA -->
+        <div id="panel-guia" class="saas-panel">
+          <div class="portal-card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+              <div>
+                <span class="eyebrow" style="color: #8c7355;">Escritura Terapéutica Mes a Mes</span>
+                <h2 class="headline-md" style="margin-top: 0.25rem;">Tu Guía Mensual según Arquetipo</h2>
+              </div>
+              <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+                <select id="guideMonthSelect" class="form-control" style="width: auto; min-width: 170px;" onchange="renderMonthlyGuidePanel()"></select>
+                <select id="guideArchSelect" class="form-control" style="width: auto; min-width: 210px;" onchange="renderMonthlyGuidePanel()">
+                  <option value="nino">Niño / Niña Interior</option>
+                  <option value="victima">La Víctima</option>
+                  <option value="saboteador">El Saboteador</option>
+                  <option value="complaciente">El Complaciente</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="monthlyGuideContent"></div>
+          </div>
+
+          <div class="portal-card">
+            <h3 class="headline-sm" style="margin-bottom: 0.85rem;">Bitácora Personal · Todo lo Trabajado Queda Guardado Aquí</h3>
+            <form onsubmit="saveFreeJournal(event)" style="margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label class="form-label" for="freeJournalTitle">Título o Intención de Hoy</label>
+                <input type="text" id="freeJournalTitle" class="form-control" placeholder="Ej: Lo que descubrí tras mi sesión semanal" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="freeJournalBody">Tu Reflexión Terapéutica</label>
+                <textarea id="freeJournalBody" class="form-control" rows="4" placeholder="Escribe libremente lo que tu cuerpo y mente están soltando..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="border: none; cursor: pointer;">Guardar en Mi Hoja de Vida</button>
+            </form>
+            <div id="journalHistoryList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: MIS RECURSOS POR SERVICIO -->
+        <div id="panel-recursos" class="saas-panel">
+          <div class="portal-card">
+            <span class="eyebrow" style="color: #8c7355;">Biblioteca Privada por Servicio</span>
+            <h2 class="headline-md" style="margin: 0.25rem 0 0.5rem;">Tus Recursos, Audios y PDFs</h2>
+            <p class="body-sm" style="color: #5a4f44; margin-bottom: 1.5rem;">
+              Aquí ves automáticamente todos los recursos de tus programas activos, además de los materiales exclusivos que Catalina suba para ti.
             </p>
-            <div id="archetypeHistoryList"></div>
+            <div id="resourcesListContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.15rem;"></div>
           </div>
+        </div>
 
+        <!-- TAB 4: SALA DE VIDEOLLAMADA EMBEBIDA EN LA WEB -->
+        <div id="panel-envivo" class="saas-panel">
           <div class="portal-card">
-            <h2 class="headline-sm" style="margin-bottom: 1rem;">Procesos &amp; Historial de Pagos</h2>
-            <div id="paymentsHistoryList"></div>
+            <span class="eyebrow" style="color: #8c7355;">Salas Sagradas 100% Dentro de la Plataforma</span>
+            <h2 class="headline-md" style="margin: 0.25rem 0 0.5rem;">Videollamadas &amp; Círculos en Vivo</h2>
+            <p class="body-sm" style="color: #5a4f44; margin-bottom: 1.5rem;">
+              Conéctate a tus sesiones semanales grupales o encuentros 1 a 1 sin salir de tu portal web, con tu bitácora abierta en vivo.
+            </p>
+            <div id="liveSessionsContainer" style="display: grid; gap: 1rem;"></div>
+
+            <div id="embeddedCallWrapper" style="display: none; margin-top: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                <strong id="activeRoomTitle" style="font-size: 1.05rem; color: #2f342e;">Sala Conectada</strong>
+                <button type="button" class="btn btn-outline" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; cursor: pointer;" onclick="closeEmbeddedRoom()">Cerrar Sala</button>
+              </div>
+              <div id="jitsiStage" class="live-stage"></div>
+
+              <!-- CUADERNO EN VIVO DURANTE LA LLAMADA -->
+              <div style="margin-top: 1.25rem; background: #faf7f2; border: 1px solid rgba(167,127,96,0.28); border-radius: 14px; padding: 1.15rem;">
+                <label class="form-label" for="liveCallNotes">Notas de Tu Sesión en Vivo (se guardan en tu Hoja de Vida)</label>
+                <textarea id="liveCallNotes" class="form-control" rows="3" placeholder="Anota aquí lo que te resonó durante la videollamada..."></textarea>
+                <button type="button" class="btn btn-primary" style="margin-top: 0.75rem; border: none; cursor: pointer; font-size: 0.84rem;" onclick="saveLiveSessionNote()">Guardar Apuntes en Mi Bitácora</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="portal-card">
-          <h2 class="headline-sm" style="margin-bottom: 1rem;">Escáner de Patrones Inconscientes</h2>
-          <div id="scannerHistoryList"></div>
+        <!-- TAB 5: COMUNIDAD WEB ESTILO GITHUB DISCUSSIONS -->
+        <div id="panel-comunidad" class="saas-panel">
+          <div class="gh-layout">
+            <aside class="portal-card" style="padding: 1.15rem;">
+              <h3 style="font-size: 0.95rem; margin-bottom: 0.85rem; color: #2f342e;">Canales de la Comunidad</h3>
+              <div id="ghChannelsList"></div>
+              <div id="communityAdsSidebar" style="margin-top: 1.25rem;"></div>
+            </aside>
+
+            <div>
+              <div class="portal-card" style="padding: 1.25rem;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                  <div>
+                    <h2 id="ghChannelTitle" class="headline-sm" style="margin: 0;">Canal</h2>
+                    <p id="ghChannelDesc" class="body-sm" style="color: #5a4f44; margin-top: 0.2rem;"></p>
+                  </div>
+                  <button type="button" id="ghNewPostToggleBtn" class="btn btn-primary" style="border: none; cursor: pointer; font-size: 0.84rem;" onclick="toggleNewPostBox()">
+                    + Nuevo Tema
+                  </button>
+                </div>
+
+                <!-- FILTROS ESTILO GITHUB -->
+                <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1rem;">
+                  <input type="text" id="ghSearchInput" class="form-control" placeholder="Buscar discusiones..." style="flex: 1; min-width: 180px;" oninput="loadChannelPosts()">
+                  <select id="ghTagFilter" class="form-control" style="width: auto;" onchange="loadChannelPosts()">
+                    <option value="all">Todas las etiquetas</option>
+                    <option value="Reflexión">Reflexión</option>
+                    <option value="Pregunta">Pregunta</option>
+                    <option value="Avance">Avance</option>
+                    <option value="Ejercicio Mensual">Ejercicio Mensual</option>
+                    <option value="Anuncio Oficial">Anuncio Oficial</option>
+                  </select>
+                </div>
+
+                <!-- FORMULARIO NUEVO TEMA -->
+                <form id="ghNewPostBox" onsubmit="submitCommunityPost(event)" style="display: none; background: #faf7f2; border: 1px solid rgba(167,127,96,0.3); border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem;">
+                  <div class="form-group">
+                    <label class="form-label" for="ghPostTitle">Título de tu publicación *</label>
+                    <input type="text" id="ghPostTitle" class="form-control" placeholder="Ej: Mi experiencia con la Semana 2 de Saboteador" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ghPostTag">Etiqueta</label>
+                    <select id="ghPostTag" class="form-control">
+                      <option value="Reflexión">Reflexión</option>
+                      <option value="Pregunta">Pregunta</option>
+                      <option value="Avance">Avance</option>
+                      <option value="Ejercicio Mensual">Ejercicio Mensual</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ghPostBody">Mensaje *</label>
+                    <textarea id="ghPostBody" class="form-control" rows="4" placeholder="Comparte tu proceso con la comunidad..." required></textarea>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="border: none; cursor: pointer; font-size: 0.84rem;">Publicar Tema</button>
+                    <button type="button" class="btn btn-outline" style="cursor: pointer; font-size: 0.84rem;" onclick="toggleNewPostBox(false)">Cancelar</button>
+                  </div>
+                </form>
+
+                <!-- LISTA DE HILOS O DETALLE DE HILO -->
+                <div id="ghLockedNotice" style="display: none;"></div>
+                <div id="ghPostsList"></div>
+                <div id="ghPostDetailView" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
         </div>
+
       </div>
 
     </section>
   </main>
 
+  <script src="assets/js/archetype-guides.js"></script>
+  <script src="assets/js/bold-config.js"></script>
+  <script src="assets/js/bold-checkout.js"></script>
+  <script src="assets/js/cms-runtime.js?v=3.0" defer></script>
   <script>
     let authMode = 'login';
+    let currentProfile = null;
+    let currentChannelSlug = 'despertar-gratuito';
+    let currentChannelsData = [];
+    let jitsiApiInstance = null;
+    let currentRoomTitle = '';
 
     function toggleMobileMenu() {
       document.getElementById('mobileNavDrawer').classList.toggle('open');
@@ -197,23 +588,104 @@
       document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
       document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
       document.getElementById('registerFields').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('loginIdentifierGroup').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('authIdentifier').required = (mode === 'login');
+      document.getElementById('authRegEmail').required = (mode === 'register');
       document.getElementById('authSubmitBtn').textContent = mode === 'register'
         ? 'Crear Cuenta y Entrar'
         : 'Ingresar a Mi Espacio';
       document.getElementById('authAlert').style.display = 'none';
     }
 
+    function consumeUrlAuthToken() {
+      const hash = window.location.hash || '';
+      const m = /auth_token=([^&]+)/.exec(hash);
+      if (m && m[1]) {
+        try {
+          localStorage.setItem('cata_user_token', decodeURIComponent(m[1]));
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+      const q = new URLSearchParams(window.location.search);
+      const err = q.get('google_error');
+      if (err) {
+        const alertEl = document.getElementById('authAlert');
+        if (alertEl) {
+          alertEl.textContent = 'No se pudo completar el inicio con Google (' + err + '). Puedes intentarlo de nuevo o usar correo y clave.';
+          alertEl.style.display = 'block';
+        }
+      }
+    }
+
+    async function initGoogleSignIn() {
+      try {
+        const res = await fetch('/api/auth/config');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg.googleEnabled || !cfg.googleClientId) {
+          const area = document.getElementById('googleButtonArea');
+          if (area) area.style.display = 'none';
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        s.onload = function() {
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.initialize({
+              client_id: cfg.googleClientId,
+              callback: async function(response) {
+                if (!response || !response.credential) return;
+                try {
+                  const r = await fetch('/api/auth/google', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ credential: response.credential })
+                  });
+                  const d = await r.json();
+                  if (r.ok && d.token) {
+                    localStorage.setItem('cata_user_token', d.token);
+                    localStorage.setItem('cata_user_email', d.user?.email || '');
+                    if (d.user?.fullName) localStorage.setItem('cata_user_name', d.user.fullName);
+                    loadProfile();
+                  }
+                } catch (e) {}
+              }
+            });
+            const slot = document.getElementById('gisButtonSlot');
+            if (slot) {
+              window.google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
+            }
+          }
+        };
+        document.head.appendChild(s);
+      } catch (e) {}
+    }
+
     async function submitPortalAuth(e) {
       e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
-      const fullName = document.getElementById('authName').value.trim();
-      const phone = document.getElementById('authPhone').value.trim();
       const alertEl = document.getElementById('authAlert');
       alertEl.style.display = 'none';
 
-      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const body = authMode === 'register' ? { email, password, fullName, phone } : { email, password };
+      let endpoint = '/api/auth/login';
+      let body = {};
+      if (authMode === 'register') {
+        endpoint = '/api/auth/register';
+        body = {
+          email: document.getElementById('authRegEmail').value.trim().toLowerCase(),
+          username: document.getElementById('authUsername').value.trim(),
+          fullName: document.getElementById('authName').value.trim(),
+          phone: document.getElementById('authPhone').value.trim(),
+          password
+        };
+      } else {
+        body = {
+          identifier: document.getElementById('authIdentifier').value.trim().toLowerCase(),
+          password
+        };
+      }
 
       try {
         const res = await fetch(endpoint, {
@@ -228,12 +700,24 @@
           return;
         }
         localStorage.setItem('cata_user_token', data.token);
-        localStorage.setItem('cata_user_email', data.user?.email || email);
+        localStorage.setItem('cata_user_email', data.user?.email || '');
         if (data.user?.fullName) localStorage.setItem('cata_user_name', data.user.fullName);
         loadProfile();
       } catch (err) {
         alertEl.textContent = 'Error de conexión con el servidor.';
         alertEl.style.display = 'block';
+      }
+    }
+
+    function switchSaasTab(tabName) {
+      document.querySelectorAll('.saas-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.saas-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+      if (tabName === 'comunidad') {
+        loadCommunityChannels();
       }
     }
 
@@ -255,15 +739,51 @@
           return;
         }
         const { profile } = await res.json();
+        currentProfile = profile;
+        localStorage.setItem('cata_user_email', profile.user.email || '');
+        if (profile.user.fullName) localStorage.setItem('cata_user_name', profile.user.fullName);
         renderProfile(profile);
+
+        const urlTab = new URLSearchParams(window.location.search).get('tab');
+        if (urlTab && document.getElementById('panel-' + urlTab)) {
+          switchSaasTab(urlTab);
+        }
       } catch (err) {}
     }
 
     function renderProfile(profile) {
       document.getElementById('portalAuthCard').style.display = 'none';
       document.getElementById('portalDashboard').style.display = 'block';
-      document.getElementById('profileWelcome').textContent = `Hola, ${profile.user.fullName || profile.user.email}`;
-      document.getElementById('profileEmailLabel').textContent = `${profile.user.email}${profile.user.phone ? ' · ' + profile.user.phone : ''}`;
+
+      const u = profile.user;
+      document.getElementById('profileWelcome').textContent = `Hola, ${u.fullName || u.username || u.email}`;
+      document.getElementById('profileEmailLabel').textContent =
+        `${u.email}${u.username ? ' · @' + u.username : ''}${u.phone ? ' · ' + u.phone : ''}`;
+      if (u.avatarUrl) document.getElementById('profileAvatar').src = u.avatarUrl;
+
+      document.getElementById('accUsername').value = u.username || '';
+      document.getElementById('accFullName').value = u.fullName || '';
+      document.getElementById('accPhone').value = u.phone || '';
+
+      const badgesWrap = document.getElementById('activeServicesBadges');
+      badgesWrap.innerHTML = '';
+      const svcNames = {
+        free: 'Nivel 0 · El Despertar',
+        'escritura-terapeutica': 'Escritura Terapéutica',
+        'escritura-terapeutica-scanner': 'Escritura (Oferta Escáner)',
+        'membresia-memoria': 'Nivel I · Memoria Sagrada',
+        'membresia-refugio': 'Nivel II · El Refugio',
+        'membresia-santuario': 'Nivel III · Santuario VIP',
+        'regreso-a-ti': 'Regreso a Ti (1 a 1)',
+        'proceso-despertar': 'Proceso Despertar',
+        'renacer-interno': 'Renacer Interno VIP'
+      };
+      (profile.entitlements?.activeServices || ['free']).forEach(svc => {
+        const span = document.createElement('span');
+        span.className = 'service-pill';
+        span.textContent = svcNames[svc] || svc;
+        badgesWrap.appendChild(span);
+      });
 
       const banner = document.getElementById('offerStatusBanner');
       banner.innerHTML = '';
@@ -271,9 +791,9 @@
       const bText = document.createElement('p');
       bText.className = 'body-sm';
       bText.style.marginTop = '0.35rem';
-      if (profile.usedScannerOffer) {
+      if (profile.usedScannerOffer && !profile.entitlements.activeServices.includes('escritura-terapeutica')) {
         bTitle.textContent = 'Estado de Escritura Terapéutica: Oferta única ($33 USD) ya utilizada';
-        bText.textContent = 'Para continuar tu proceso sin empezar de cero, renueva en el plan mensual regular de $55 USD/mes con guía según arquetipo y videollamada grupal semanal.';
+        bText.textContent = 'Para continuar tu proceso sin empezar de cero, renueva en el plan mensual regular de $55 USD/mes.';
         const payBtn = document.createElement('button');
         payBtn.type = 'button';
         payBtn.className = 'btn btn-primary';
@@ -282,18 +802,16 @@
         payBtn.onclick = () => openBoldCheckout('escritura-terapeutica', 'USD');
         banner.append(bTitle, bText, payBtn);
       } else {
-        bTitle.textContent = 'Estado de tu Cuenta Holística';
-        bText.textContent = 'Aquí se guardan tus resultados mensuales del Quiz de Arquetipos, tus escáneres de patrones y todos tus procesos activos.';
+        bTitle.textContent = 'Tu Ecosistema Integral está Activo';
+        bText.textContent = 'Aquí tienes reunidos tu Quiz Mensual de Arquetipos, tu Guía de Escritura mes a mes, tus recursos por servicio, notas terapéuticas, salas en vivo y comunidad web.';
         banner.append(bTitle, bText);
       }
 
+      // Historial de arquetipos
       const archWrap = document.getElementById('archetypeHistoryList');
       archWrap.innerHTML = '';
       if (!profile.archetypes || profile.archetypes.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'body-sm';
-        empty.textContent = 'Aún no has realizado tu quiz mensual de arquetipos.';
-        archWrap.appendChild(empty);
+        archWrap.innerHTML = '<p class="body-sm">Aún no has realizado tu quiz mensual de arquetipos. <a href="/quiz-arquetipos" style="color:#614d38; font-weight:700;">Realizarlo ahora →</a></p>';
       } else {
         profile.archetypes.forEach(item => {
           const card = document.createElement('div');
@@ -302,8 +820,9 @@
           title.style.fontWeight = '700';
           title.textContent = item.predominant_archetype;
           const date = document.createElement('div');
-          date.style.cssText = 'font-size:0.78rem; color:#8c7355; margin:0.2rem 0 0.45rem;';
-          date.textContent = new Date(item.created_at).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+          date.style.cssText = 'font-size:0.78rem; color:#8c7355; margin:0.2rem 0 0.4rem;';
+          const mLabel = item.month_key && window.CATA_ARCHETYPE_GUIDES ? window.CATA_ARCHETYPE_GUIDES.formatMonthLabel(item.month_key) + ' · ' : '';
+          date.textContent = mLabel + new Date(item.created_at).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
           const scoresLine = document.createElement('div');
           scoresLine.style.fontSize = '0.82rem';
           scoresLine.textContent = Object.entries(item.scores || {}).map(([k, v]) => `${k}: ${v}%`).join(' · ');
@@ -312,13 +831,34 @@
         });
       }
 
+      // Notas clínicas de Catalina
+      const notesWrap = document.getElementById('clinicalNotesList');
+      notesWrap.innerHTML = '';
+      if (!profile.clinicalNotes || profile.clinicalNotes.length === 0) {
+        notesWrap.innerHTML = '<p class="body-sm" style="color:#6b6055;">Cuando Catalina deje recomendaciones o notas personalizadas de tu proceso, aparecerán aquí.</p>';
+      } else {
+        profile.clinicalNotes.forEach(n => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+          const h = document.createElement('strong');
+          h.textContent = n.title;
+          const d = document.createElement('div');
+          d.style.cssText = 'font-size:0.75rem; color:#8c7355; margin:0.2rem 0 0.45rem;';
+          d.textContent = new Date(n.created_at).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+          const p = document.createElement('p');
+          p.className = 'body-sm';
+          p.style.whiteSpace = 'pre-wrap';
+          p.textContent = n.note_text;
+          card.append(h, d, p);
+          notesWrap.appendChild(card);
+        });
+      }
+
+      // Pagos
       const payWrap = document.getElementById('paymentsHistoryList');
       payWrap.innerHTML = '';
       if (!profile.payments || profile.payments.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'body-sm';
-        empty.textContent = 'Aún no registras pagos o inscripciones.';
-        payWrap.appendChild(empty);
+        payWrap.innerHTML = '<p class="body-sm">Aún no registras pagos en línea.</p>';
       } else {
         profile.payments.forEach(p => {
           const card = document.createElement('div');
@@ -341,13 +881,11 @@
         });
       }
 
+      // Escáner
       const scanWrap = document.getElementById('scannerHistoryList');
       scanWrap.innerHTML = '';
       if (!profile.scanners || profile.scanners.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'body-sm';
-        empty.textContent = 'Aún no has guardado resultados del Escáner de Patrones Inconscientes.';
-        scanWrap.appendChild(empty);
+        scanWrap.innerHTML = '<p class="body-sm">Aún no has guardado resultados del Escáner de Patrones.</p>';
       } else {
         profile.scanners.forEach(s => {
           const card = document.createElement('div');
@@ -361,18 +899,664 @@
           scanWrap.appendChild(card);
         });
       }
+
+      initGuideSelectors(profile);
+      renderMonthlyGuidePanel();
+      renderJournalHistory(profile.journalEntries || []);
+      renderResourcesPanel(profile.resources || []);
+      renderLiveSessionsPanel(profile.liveSessions || []);
+    }
+
+    function initGuideSelectors(profile) {
+      const mSel = document.getElementById('guideMonthSelect');
+      const aSel = document.getElementById('guideArchSelect');
+      mSel.innerHTML = '';
+      const now = new Date();
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const opt = document.createElement('option');
+        opt.value = mk;
+        opt.textContent = window.CATA_ARCHETYPE_GUIDES ? window.CATA_ARCHETYPE_GUIDES.formatMonthLabel(mk) : mk;
+        mSel.appendChild(opt);
+      }
+      if (profile.archetypes && profile.archetypes[0] && window.CATA_ARCHETYPE_GUIDES) {
+        aSel.value = window.CATA_ARCHETYPE_GUIDES.resolveArchetypeKey(profile.archetypes[0].predominant_archetype);
+      }
+    }
+
+    function renderMonthlyGuidePanel() {
+      const wrap = document.getElementById('monthlyGuideContent');
+      if (!window.CATA_ARCHETYPE_GUIDES || !wrap) return;
+      const monthKey = document.getElementById('guideMonthSelect').value;
+      const archKey = document.getElementById('guideArchSelect').value;
+      const g = window.CATA_ARCHETYPE_GUIDES.getMonthlyGuide(archKey, monthKey);
+      const entries = (currentProfile && currentProfile.journalEntries) || [];
+
+      wrap.innerHTML = '';
+      const header = document.createElement('div');
+      header.style.cssText = 'background:#faf7f2; border:1px solid rgba(201,168,122,0.45); border-radius:14px; padding:1.25rem; margin-bottom:1.25rem;';
+      header.innerHTML = '';
+      const hTitle = document.createElement('h3');
+      hTitle.style.cssText = 'font-family:"Playfair Display",serif; font-size:1.35rem; color:#2f342e; margin:0 0 0.4rem 0;';
+      hTitle.textContent = `${g.title} (${g.monthLabel})`;
+      const hMeta = document.createElement('p');
+      hMeta.className = 'body-sm';
+      hMeta.style.color = '#5a4f44';
+      hMeta.textContent = `Arquetipo: ${g.archetypeName} · Enfoque: ${g.focus}`;
+      const ritual = document.createElement('p');
+      ritual.className = 'body-sm';
+      ritual.style.cssText = 'margin-top:0.65rem; padding:0.75rem; background:#eef4ec; border-radius:8px; color:#2f422b;';
+      ritual.textContent = `Ritual Somático (3 min): ${g.somaticRitual}`;
+      const mantra = document.createElement('p');
+      mantra.style.cssText = 'margin-top:0.65rem; font-weight:700; font-size:0.88rem; color:#614d38;';
+      mantra.textContent = `Mantra del mes: "${g.mantra}"`;
+      header.append(hTitle, hMeta, ritual, mantra);
+      wrap.appendChild(header);
+
+      g.weeks.forEach((wk, idx) => {
+        const promptTitle = `${g.monthKey} · ${wk.title}`;
+        const existing = entries.find(e => e.month_key === g.monthKey && e.prompt_title === promptTitle);
+
+        const box = document.createElement('div');
+        box.className = 'history-item';
+        const wH = document.createElement('h4');
+        wH.style.cssText = 'font-size:0.96rem; color:#2f342e; margin-bottom:0.35rem;';
+        wH.textContent = wk.title;
+        const wP = document.createElement('p');
+        wP.className = 'body-sm';
+        wP.style.marginBottom = '0.35rem';
+        wP.textContent = wk.prompt;
+        const wQ = document.createElement('p');
+        wQ.style.cssText = 'font-size:0.82rem; font-style:italic; color:#8c7355; margin-bottom:0.65rem;';
+        wQ.textContent = `Pregunta de profundización: ${wk.reflectionQuestion}`;
+
+        const ta = document.createElement('textarea');
+        ta.className = 'form-control';
+        ta.rows = 3;
+        ta.placeholder = 'Escribe aquí tu trabajo terapéutico de esta semana...';
+        ta.value = existing ? existing.content : '';
+
+        const btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex; align-items:center; gap:0.75rem; margin-top:0.6rem;';
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-primary';
+        saveBtn.style.cssText = 'padding:0.5rem 1rem; font-size:0.82rem; border:none; cursor:pointer;';
+        saveBtn.textContent = existing ? 'Actualizar Respuesta' : 'Guardar Respuesta';
+        const msg = document.createElement('span');
+        msg.style.cssText = 'font-size:0.8rem; color:#2e7d32; font-weight:600;';
+        if (existing) msg.textContent = '✓ Guardado en tu Hoja de Vida';
+
+        saveBtn.onclick = async () => {
+          const token = localStorage.getItem('cata_user_token') || '';
+          const res = await fetch('/api/me/journal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({
+              id: existing ? existing.id : '',
+              monthKey: g.monthKey,
+              archetype: g.archetypeName,
+              entryType: 'guia_mensual',
+              promptTitle,
+              content: ta.value
+            })
+          });
+          if (res.ok) {
+            msg.textContent = '✓ Guardado correctamente';
+            loadProfile();
+          }
+        };
+        btnRow.append(saveBtn, msg);
+        box.append(wH, wP, wQ, ta, btnRow);
+        wrap.appendChild(box);
+      });
+    }
+
+    function renderJournalHistory(entries) {
+      const wrap = document.getElementById('journalHistoryList');
+      wrap.innerHTML = '';
+      if (!entries.length) {
+        wrap.innerHTML = '<p class="body-sm" style="color:#6b6055;">Aún no tienes reflexiones guardadas en tu bitácora.</p>';
+        return;
+      }
+      entries.forEach(en => {
+        const card = document.createElement('div');
+        card.className = 'history-item';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex; justify-content:space-between; gap:0.5rem; align-items:center; margin-bottom:0.35rem;';
+        const title = document.createElement('strong');
+        title.textContent = en.prompt_title || 'Entrada de Bitácora';
+        const meta = document.createElement('span');
+        meta.style.cssText = 'font-size:0.75rem; color:#8c7355;';
+        meta.textContent = `${en.month_key}${en.archetype ? ' · ' + en.archetype : ''}`;
+        top.append(title, meta);
+        const body = document.createElement('p');
+        body.className = 'body-sm';
+        body.style.whiteSpace = 'pre-wrap';
+        body.textContent = en.content;
+        card.append(top, body);
+        wrap.appendChild(card);
+      });
+    }
+
+    async function saveFreeJournal(e) {
+      e.preventDefault();
+      const token = localStorage.getItem('cata_user_token') || '';
+      const title = document.getElementById('freeJournalTitle').value.trim();
+      const body = document.getElementById('freeJournalBody').value.trim();
+      const g = window.CATA_ARCHETYPE_GUIDES;
+      const monthKey = g ? g.getCurrentMonthKey() : new Date().toISOString().slice(0, 7);
+      const arch = currentProfile?.archetypes?.[0]?.predominant_archetype || '';
+
+      const res = await fetch('/api/me/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ monthKey, archetype: arch, entryType: 'libre', promptTitle: title, content: body })
+      });
+      if (res.ok) {
+        document.getElementById('freeJournalTitle').value = '';
+        document.getElementById('freeJournalBody').value = '';
+        loadProfile();
+      }
+    }
+
+    function renderResourcesPanel(resources) {
+      const wrap = document.getElementById('resourcesListContainer');
+      wrap.innerHTML = '';
+      if (!resources.length) {
+        wrap.innerHTML = '<p class="body-sm" style="color:#6b6055;">Aún no hay recursos adicionales asignados a tu cuenta. Cuando Catalina suba PDFs, audios o guías a tus servicios, aparecerán aquí.</p>';
+        return;
+      }
+      resources.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'history-item';
+        card.style.marginBottom = '0';
+
+        const badge = document.createElement('span');
+        badge.className = 'service-pill';
+        badge.style.marginBottom = '0.5rem';
+        badge.textContent = `${String(r.resource_type || 'pdf').toUpperCase()} · ${r.service_scope === 'personal' ? 'Exclusivo para Ti' : r.service_scope}`;
+
+        const title = document.createElement('h3');
+        title.style.cssText = 'font-size:1rem; margin:0.35rem 0; color:#2f342e;';
+        title.textContent = r.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'body-sm';
+        desc.style.cssText = 'color:#5a4f44; margin-bottom:0.85rem;';
+        desc.textContent = r.description || '';
+
+        card.append(badge, title, desc);
+
+        if (r.content_markdown) {
+          const textDiv = document.createElement('div');
+          textDiv.style.cssText = 'background:#fff; border:1px solid rgba(167,127,96,0.2); border-radius:10px; padding:0.75rem; font-size:0.84rem; white-space:pre-wrap; margin-bottom:0.75rem;';
+          textDiv.textContent = r.content_markdown;
+          card.appendChild(textDiv);
+        }
+
+        if (r.file_url) {
+          if (r.resource_type === 'audio') {
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.src = r.file_url;
+            audio.style.cssText = 'width:100%; margin-top:0.25rem;';
+            card.appendChild(audio);
+          } else {
+            const link = document.createElement('a');
+            link.href = r.file_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'btn btn-primary';
+            link.style.cssText = 'font-size:0.82rem; padding:0.5rem 1rem;';
+            link.textContent = 'Abrir / Descargar Recurso';
+            card.appendChild(link);
+          }
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderLiveSessionsPanel(sessions) {
+      const wrap = document.getElementById('liveSessionsContainer');
+      wrap.innerHTML = '';
+      if (!sessions.length) {
+        wrap.innerHTML = '<p class="body-sm" style="color:#6b6055;">No hay salas de videollamada programadas aún.</p>';
+        return;
+      }
+      sessions.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'history-item';
+        card.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;';
+
+        const left = document.createElement('div');
+        left.style.flex = '1';
+        const pill = document.createElement('span');
+        pill.className = 'status-badge';
+        pill.style.background = s.is_live ? '#fdecea' : '#eef4ec';
+        pill.style.color = s.is_live ? '#b71c1c' : '#2f422b';
+        pill.textContent = s.is_live ? '🔴 EN VIVO AHORA' : `${s.duration_minutes || 45} MIN · ${s.provider === 'google_meet' ? 'GOOGLE MEET' : 'SALA EN LA WEB'}`;
+
+        const title = document.createElement('h3');
+        title.style.cssText = 'font-size:1.05rem; margin:0.4rem 0 0.25rem; color:#2f342e;';
+        title.textContent = s.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'body-sm';
+        desc.style.color = '#5a4f44';
+        desc.textContent = s.description || '';
+        left.append(pill, title, desc);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.5rem;';
+        const joinBtn = document.createElement('button');
+        joinBtn.type = 'button';
+        joinBtn.className = 'btn btn-primary';
+        joinBtn.style.cssText = 'border:none; cursor:pointer; font-size:0.84rem;';
+        joinBtn.textContent = s.provider === 'google_meet' && s.meet_url ? 'Abrir Meet y Bitácora en Vivo' : 'Entrar a Videollamada Aquí Mismo';
+        joinBtn.onclick = () => launchSessionRoom(s);
+        actions.appendChild(joinBtn);
+
+        if (s.recording_url) {
+          const rec = document.createElement('a');
+          rec.href = s.recording_url;
+          rec.target = '_blank';
+          rec.rel = 'noopener noreferrer';
+          rec.className = 'btn btn-outline';
+          rec.style.fontSize = '0.82rem';
+          rec.textContent = 'Ver Grabación';
+          actions.appendChild(rec);
+        }
+        card.append(left, actions);
+        wrap.appendChild(card);
+      });
+    }
+
+    function launchSessionRoom(session) {
+      currentRoomTitle = session.title;
+      const wrapper = document.getElementById('embeddedCallWrapper');
+      const stage = document.getElementById('jitsiStage');
+      document.getElementById('activeRoomTitle').textContent = session.title;
+      wrapper.style.display = 'block';
+
+      if (session.provider === 'google_meet' && session.meet_url) {
+        window.open(session.meet_url, 'CataGoogleMeetWindow', 'width=980,height=680,noopener,noreferrer');
+        stage.innerHTML = '<div style="text-align:center; padding:2rem;"><p style="margin-bottom:0.75rem;">Ventana de Google Meet abierta junto a tu plataforma web.</p><p style="font-size:0.85rem; color:#cbb493;">Usa el bloc de apuntes de abajo para registrar tus aprendizajes directamente en tu Hoja de Vida Holística.</p></div>';
+        wrapper.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      if (jitsiApiInstance) {
+        try { jitsiApiInstance.dispose(); } catch (e) {}
+        jitsiApiInstance = null;
+      }
+      stage.innerHTML = 'Cargando sala segura de videollamada...';
+
+      const mountJitsi = () => {
+        stage.innerHTML = '';
+        const domain = 'meet.ffmuc.net';
+        const displayName = currentProfile?.user?.fullName || currentProfile?.user?.username || currentProfile?.user?.email || 'Alma en Camino';
+        jitsiApiInstance = new window.JitsiMeetExternalAPI(domain, {
+          roomName: session.room_slug || 'cata-arango-santuario',
+          width: '100%',
+          height: '100%',
+          parentNode: stage,
+          lang: 'es',
+          userInfo: { displayName, email: currentProfile?.user?.email || '' },
+          configOverwrite: { startWithAudioMuted: false, prejoinPageEnabled: false },
+          interfaceConfigOverwrite: { SHOW_JITSI_WATERMARK: false, SHOW_BRAND_WATERMARK: false }
+        });
+      };
+
+      if (window.JitsiMeetExternalAPI) {
+        mountJitsi();
+      } else {
+        const s = document.createElement('script');
+        s.src = 'https://meet.ffmuc.net/external_api.js';
+        s.async = true;
+        s.onload = mountJitsi;
+        s.onerror = () => {
+          stage.innerHTML = '<p style="padding:1.5rem;">No se pudo cargar el módulo de video. Verifica tu conexión o permite meet.ffmuc.net.</p>';
+        };
+        document.head.appendChild(s);
+      }
+      wrapper.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeEmbeddedRoom() {
+      if (jitsiApiInstance) {
+        try { jitsiApiInstance.dispose(); } catch (e) {}
+        jitsiApiInstance = null;
+      }
+      document.getElementById('jitsiStage').innerHTML = '';
+      document.getElementById('embeddedCallWrapper').style.display = 'none';
+    }
+
+    async function saveLiveSessionNote() {
+      const text = document.getElementById('liveCallNotes').value.trim();
+      if (!text) return;
+      const token = localStorage.getItem('cata_user_token') || '';
+      const g = window.CATA_ARCHETYPE_GUIDES;
+      const monthKey = g ? g.getCurrentMonthKey() : new Date().toISOString().slice(0, 7);
+      const res = await fetch('/api/me/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({
+          monthKey,
+          entryType: 'sesion_en_vivo',
+          promptTitle: `Apuntes de Sala: ${currentRoomTitle || 'Sesión en Vivo'}`,
+          content: text
+        })
+      });
+      if (res.ok) {
+        document.getElementById('liveCallNotes').value = '';
+        alert('Tus apuntes de la sesión quedaron guardados en tu Hoja de Vida.');
+        loadProfile();
+      }
+    }
+
+    async function saveAccountSettings(e) {
+      e.preventDefault();
+      const token = localStorage.getItem('cata_user_token') || '';
+      const msg = document.getElementById('accSaveMsg');
+      msg.textContent = '';
+      const res = await fetch('/api/me/account', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({
+          username: document.getElementById('accUsername').value.trim(),
+          fullName: document.getElementById('accFullName').value.trim(),
+          phone: document.getElementById('accPhone').value.trim(),
+          newPassword: document.getElementById('accNewPassword').value
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        document.getElementById('accNewPassword').value = '';
+        msg.style.color = '#2e7d32';
+        msg.textContent = '✓ Datos actualizados.';
+        loadProfile();
+      } else {
+        msg.style.color = '#b71c1c';
+        msg.textContent = d.error || 'No se pudo actualizar.';
+      }
+    }
+
+    // COMUNIDAD ESTILO GITHUB DISCUSSIONS
+    async function loadCommunityChannels() {
+      const token = localStorage.getItem('cata_user_token') || '';
+      const res = await fetch('/api/community/channels', {
+        headers: token ? { Authorization: 'Bearer ' + token } : {}
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      currentChannelsData = data.channels || [];
+
+      const list = document.getElementById('ghChannelsList');
+      list.innerHTML = '';
+      currentChannelsData.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gh-channel-btn' + (ch.slug === currentChannelSlug ? ' active' : '');
+        const left = document.createElement('span');
+        left.style.cssText = 'display:flex; align-items:center; gap:0.45rem; font-weight:700; font-size:0.84rem;';
+        left.textContent = (ch.unlocked ? '' : '🔒 ') + ch.name;
+        const count = document.createElement('span');
+        count.style.cssText = 'font-size:0.75rem; opacity:0.8;';
+        count.textContent = ch.postsCount || 0;
+        btn.append(left, count);
+        btn.onclick = () => {
+          currentChannelSlug = ch.slug;
+          loadCommunityChannels();
+        };
+        list.appendChild(btn);
+      });
+
+      const adsWrap = document.getElementById('communityAdsSidebar');
+      adsWrap.innerHTML = '';
+      (data.ads || []).forEach(ad => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:#faf4ea; border:1px solid rgba(201,168,122,0.5); border-radius:12px; padding:0.9rem; margin-bottom:0.75rem;';
+        const tag = document.createElement('span');
+        tag.style.cssText = 'font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:#8c7355; font-weight:700;';
+        tag.textContent = `Patrocinado · ${ad.sponsor_name}`;
+        const h = document.createElement('div');
+        h.style.cssText = 'font-weight:700; font-size:0.88rem; color:#2f342e; margin:0.25rem 0;';
+        h.textContent = ad.headline;
+        const p = document.createElement('p');
+        p.className = 'body-sm';
+        p.style.cssText = 'font-size:0.78rem; color:#5a4f44; margin-bottom:0.55rem;';
+        p.textContent = ad.body || '';
+        const a = document.createElement('a');
+        a.href = ad.cta_url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'btn btn-primary';
+        a.style.cssText = 'font-size:0.76rem; padding:0.4rem 0.75rem; width:100%; justify-content:center;';
+        a.textContent = ad.cta_text || 'Ver más';
+        box.append(tag, h, p, a);
+        adsWrap.appendChild(box);
+      });
+
+      loadChannelPosts();
+    }
+
+    async function loadChannelPosts() {
+      const ch = currentChannelsData.find(c => c.slug === currentChannelSlug) || currentChannelsData[0];
+      if (!ch) return;
+      document.getElementById('ghChannelTitle').textContent = ch.name;
+      document.getElementById('ghChannelDesc').textContent = ch.description;
+      document.getElementById('ghNewPostToggleBtn').style.display = (ch.unlocked && !ch.adminOnlyPost) ? 'inline-flex' : 'none';
+      document.getElementById('ghPostDetailView').style.display = 'none';
+
+      const token = localStorage.getItem('cata_user_token') || '';
+      const q = document.getElementById('ghSearchInput').value.trim();
+      const tag = document.getElementById('ghTagFilter').value;
+      const res = await fetch(`/api/community/posts?channel=${encodeURIComponent(ch.slug)}&tag=${encodeURIComponent(tag)}&q=${encodeURIComponent(q)}`, {
+        headers: token ? { Authorization: 'Bearer ' + token } : {}
+      });
+      const data = await res.json();
+      const lockedBox = document.getElementById('ghLockedNotice');
+      const postsBox = document.getElementById('ghPostsList');
+
+      if (data.locked) {
+        postsBox.innerHTML = '';
+        lockedBox.style.display = 'block';
+        lockedBox.innerHTML = '';
+        const p = document.createElement('p');
+        p.className = 'body-md';
+        p.style.marginBottom = '0.85rem';
+        p.textContent = 'Este canal privado pertenece a un nivel pago de la comunidad. Activa tu membresía para leer y participar en las discusiones.';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary';
+        btn.style.cssText = 'border:none; cursor:pointer;';
+        btn.textContent = 'Desbloquear Acceso Ahora';
+        btn.onclick = () => openBoldCheckout(ch.requiredService, 'USD');
+        lockedBox.append(p, btn);
+        return;
+      }
+
+      lockedBox.style.display = 'none';
+      postsBox.innerHTML = '';
+      const posts = data.posts || [];
+      if (!posts.length) {
+        postsBox.innerHTML = '<p class="body-sm" style="color:#6b6055;">Aún no hay publicaciones en este canal. ¡Sé la primera en compartir!</p>';
+        return;
+      }
+
+      posts.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'gh-post-card';
+        card.onclick = () => openPostDetail(p.id);
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; margin-bottom:0.4rem;';
+        if (p.is_pinned) {
+          const pin = document.createElement('span');
+          pin.className = 'gh-badge';
+          pin.style.cssText = 'background:#fff4d6; color:#7a5300;';
+          pin.textContent = '📌 Fijado';
+          top.appendChild(pin);
+        }
+        const tagBadge = document.createElement('span');
+        tagBadge.className = 'gh-badge gh-role-member';
+        tagBadge.textContent = p.tag || 'Reflexión';
+        const roleBadge = document.createElement('span');
+        roleBadge.className = 'gh-badge gh-role-' + (p.author_role || 'member');
+        roleBadge.textContent = p.author_role === 'admin' ? 'Cata Arango · Guía' : (p.author_role === 'vip' ? 'VIP Santuario' : p.author_name);
+        top.append(tagBadge, roleBadge);
+
+        const h = document.createElement('h3');
+        h.style.cssText = 'font-size:1.02rem; color:#2f342e; margin:0 0 0.25rem 0;';
+        h.textContent = p.title;
+
+        const preview = document.createElement('p');
+        preview.className = 'body-sm';
+        preview.style.cssText = 'color:#5a4f44; margin-bottom:0.5rem;';
+        preview.textContent = (p.body || '').slice(0, 160) + ((p.body || '').length > 160 ? '...' : '');
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:0.78rem; color:#8c7355; display:flex; gap:1rem;';
+        meta.textContent = `❤ ${p.upvotes_count || 0} · 💬 ${p.comments_count || 0} respuestas · ${new Date(p.created_at).toLocaleDateString('es-CO')}`;
+
+        card.append(top, h, preview, meta);
+        postsBox.appendChild(card);
+      });
+    }
+
+    function toggleNewPostBox(force) {
+      const box = document.getElementById('ghNewPostBox');
+      box.style.display = force === false ? 'none' : (box.style.display === 'none' ? 'block' : 'none');
+    }
+
+    async function submitCommunityPost(e) {
+      e.preventDefault();
+      const token = localStorage.getItem('cata_user_token') || '';
+      const res = await fetch('/api/community/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({
+          channelSlug: currentChannelSlug,
+          title: document.getElementById('ghPostTitle').value.trim(),
+          tag: document.getElementById('ghPostTag').value,
+          body: document.getElementById('ghPostBody').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('ghPostTitle').value = '';
+        document.getElementById('ghPostBody').value = '';
+        toggleNewPostBox(false);
+        loadCommunityChannels();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'No se pudo publicar.');
+      }
+    }
+
+    async function openPostDetail(postId) {
+      const token = localStorage.getItem('cata_user_token') || '';
+      const res = await fetch(`/api/community/posts/${encodeURIComponent(postId)}`, {
+        headers: token ? { Authorization: 'Bearer ' + token } : {}
+      });
+      if (!res.ok) return;
+      const { post, comments } = await res.json();
+      document.getElementById('ghPostsList').style.display = 'none';
+      const detail = document.getElementById('ghPostDetailView');
+      detail.style.display = 'block';
+      detail.innerHTML = '';
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'btn btn-outline';
+      backBtn.style.cssText = 'font-size:0.8rem; padding:0.4rem 0.85rem; margin-bottom:1rem; cursor:pointer;';
+      backBtn.textContent = '← Volver al canal';
+      backBtn.onclick = () => {
+        detail.style.display = 'none';
+        document.getElementById('ghPostsList').style.display = 'block';
+        loadChannelPosts();
+      };
+
+      const title = document.createElement('h3');
+      title.className = 'headline-sm';
+      title.textContent = post.title;
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:0.8rem; color:#8c7355; margin:0.25rem 0 0.85rem;';
+      meta.textContent = `Publicado por ${post.author_name} · ${new Date(post.created_at).toLocaleDateString('es-CO')}`;
+      const body = document.createElement('div');
+      body.style.cssText = 'background:#faf7f2; padding:1rem; border-radius:12px; white-space:pre-wrap; font-size:0.94rem; margin-bottom:1rem;';
+      body.textContent = post.body;
+
+      const reactBtn = document.createElement('button');
+      reactBtn.type = 'button';
+      reactBtn.className = 'btn btn-outline';
+      reactBtn.style.cssText = 'font-size:0.82rem; padding:0.4rem 0.9rem; cursor:pointer; margin-bottom:1.25rem;';
+      reactBtn.textContent = `❤ Apoyar (${post.upvotes_count || 0})`;
+      reactBtn.onclick = async () => {
+        const r = await fetch(`/api/community/posts/${encodeURIComponent(post.id)}/react`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (r.ok) openPostDetail(post.id);
+      };
+
+      const commTitle = document.createElement('h4');
+      commTitle.style.cssText = 'font-size:0.95rem; margin-bottom:0.75rem;';
+      commTitle.textContent = `Respuestas (${comments.length})`;
+
+      const commList = document.createElement('div');
+      comments.forEach(c => {
+        const cCard = document.createElement('div');
+        cCard.className = 'history-item';
+        const cMeta = document.createElement('div');
+        cMeta.style.cssText = 'font-size:0.8rem; font-weight:700; color:#614d38; margin-bottom:0.25rem;';
+        cMeta.textContent = `${c.author_role === 'admin' ? '✨ Cata Arango · Guía' : c.author_name} · ${new Date(c.created_at).toLocaleDateString('es-CO')}`;
+        const cBody = document.createElement('div');
+        cBody.className = 'body-sm';
+        cBody.style.whiteSpace = 'pre-wrap';
+        cBody.textContent = c.body;
+        cCard.append(cMeta, cBody);
+        commList.appendChild(cCard);
+      });
+
+      const form = document.createElement('form');
+      form.style.marginTop = '1rem';
+      const ta = document.createElement('textarea');
+      ta.className = 'form-control';
+      ta.rows = 3;
+      ta.required = true;
+      ta.placeholder = 'Escribe tu respuesta con respeto y consciencia...';
+      const sub = document.createElement('button');
+      sub.type = 'submit';
+      sub.className = 'btn btn-primary';
+      sub.style.cssText = 'margin-top:0.65rem; border:none; cursor:pointer; font-size:0.84rem;';
+      sub.textContent = 'Responder';
+      form.append(ta, sub);
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const r = await fetch(`/api/community/posts/${encodeURIComponent(post.id)}/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ body: ta.value.trim() })
+        });
+        if (r.ok) openPostDetail(post.id);
+      };
+
+      detail.append(backBtn, title, meta, body, reactBtn, commTitle, commList, form);
     }
 
     function logoutHolisticUser() {
+      closeEmbeddedRoom();
       localStorage.removeItem('cata_user_token');
       window.location.reload();
     }
 
-    document.addEventListener('DOMContentLoaded', loadProfile);
+    document.addEventListener('DOMContentLoaded', function() {
+      consumeUrlAuthToken();
+      initGoogleSignIn();
+      loadProfile();
+    });
   </script>
-
-  <script src="assets/js/bold-config.js"></script>
-  <script src="assets/js/bold-checkout.js"></script>
-  <script src="assets/js/cms-runtime.js?v=3.0" defer></script>
 </body>
 </html>

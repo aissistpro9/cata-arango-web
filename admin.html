@@ -838,6 +838,22 @@
         </a></li>
       </ul>
 
+      <div class="sidebar-section-title">Plataforma &amp; Comunidad (Software)</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" onclick="switchTab('alumnas')">
+          <span class="material-symbols-outlined">badge</span> Alumnas &amp; Hojas de Vida
+        </a></li>
+        <li><a href="#" onclick="switchTab('recursos')">
+          <span class="material-symbols-outlined">cloud_upload</span> Subir Recursos por Servicio
+        </a></li>
+        <li><a href="#" onclick="switchTab('videollamadas')">
+          <span class="material-symbols-outlined">video_camera_front</span> Salas de Videollamada
+        </a></li>
+        <li><a href="#" onclick="switchTab('forocomunidad')">
+          <span class="material-symbols-outlined">forum</span> Comunidad &amp; Publicidad
+        </a></li>
+      </ul>
+
       <div class="sidebar-section-title">Sistema & Respaldos</div>
       <ul class="sidebar-nav">
         <li><a href="#" onclick="switchTab('global')">
@@ -873,6 +889,12 @@
             <option value="landing1">🌐 Landing 1 (Regreso a Ti)</option>
             <option value="landing2">🌐 Landing 2 (Escritura)</option>
             <option value="landing3">🌐 Landing 3 (Despertar)</option>
+          </optgroup>
+          <optgroup label="Plataforma & Comunidad (Software)">
+            <option value="alumnas">👩‍🎓 Alumnas & Hojas de Vida</option>
+            <option value="recursos">☁️ Subir Recursos</option>
+            <option value="videollamadas">🎥 Salas de Videollamada</option>
+            <option value="forocomunidad">💬 Comunidad & Publicidad</option>
           </optgroup>
           <optgroup label="Sistema & Respaldos">
             <option value="global">⚙️ Configuración Global</option>
@@ -2024,6 +2046,284 @@
       </section>
 
       <!-- ===================================================================
+           PLATAFORMA SOFTWARE: ALUMNAS, RECURSOS, VIDEOLLAMADAS, COMUNIDAD
+           =================================================================== -->
+      <section id="tab-alumnas" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">badge</span> Alumnas &amp; Hojas de Vida Holísticas</h1>
+            <p class="panel-subtitle">Consulta expedientes, activa membresías/servicios y deja notas terapéuticas visibles en su portal.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="loadPlatformOverview()">Actualizar Lista</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <input type="text" id="platUserSearch" class="form-control" placeholder="Buscar por nombre, usuario o correo..." style="flex:1; min-width:220px;" oninput="loadPlatformOverview()">
+          </div>
+          <div id="platUsersList">Cargando alumnas...</div>
+        </div>
+
+        <div class="card" id="platUserDetailCard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h2 class="card-title" id="platDetailTitle" style="margin:0;">Expediente de Alumna</h2>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('platUserDetailCard').style.display='none'">Cerrar</button>
+          </div>
+          <div id="platDetailBody"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;">
+          <h3 style="font-size:0.95rem; margin-bottom:0.75rem;">Activar Servicio / Membresía en su Cuenta</h3>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <select id="platGrantService" class="form-control" style="flex:1; min-width:220px;">
+              <option value="escritura-terapeutica">Escritura Terapéutica ($55/mes)</option>
+              <option value="membresia-memoria">Nivel I · Memoria Sagrada</option>
+              <option value="membresia-refugio">Nivel II · El Refugio</option>
+              <option value="membresia-santuario">Nivel III · El Santuario VIP</option>
+              <option value="regreso-a-ti">Mentoría · Regreso a Ti</option>
+              <option value="proceso-despertar">Mentoría · Proceso Despertar</option>
+              <option value="renacer-interno">VIP · Renacer Interno</option>
+            </select>
+            <input type="text" id="platGrantNotes" class="form-control" placeholder="Nota opcional (ej: beca o pago directo)" style="flex:1; min-width:180px;">
+            <button type="button" class="btn btn-primary" onclick="grantServiceToSelectedUser()">Activar Servicio</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;">
+          <h3 style="font-size:0.95rem; margin-bottom:0.75rem;">Enviar Nota Terapéutica a su Hoja de Vida</h3>
+          <div class="form-group">
+            <input type="text" id="platNoteTitle" class="form-control" placeholder="Título de la nota o recomendación">
+          </div>
+          <div class="form-group">
+            <textarea id="platNoteText" class="form-control" rows="3" placeholder="Recomendación, ejercicio o seguimiento después de la sesión..."></textarea>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="sendClinicalNoteToSelectedUser()">Guardar Nota en su Portal</button>
+        </div>
+      </section>
+
+      <section id="tab-recursos" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">cloud_upload</span> Subir Recursos por Servicio</h1>
+            <p class="panel-subtitle">Sube PDFs, audios MP3, guías escritas o enlaces directamente a Supabase Storage para tus alumnas.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">add_circle</span> Nuevo Recurso</h2>
+          <form onsubmit="createPlatformResource(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Título del Recurso *</span></label>
+                <input type="text" id="resTitle" class="form-control" placeholder="Ej: La Voz Que Habita En Mí (PDF)" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>Tipo</span></label>
+                <select id="resType" class="form-control">
+                  <option value="pdf">PDF / Documento</option>
+                  <option value="audio">Audio MP3 / Meditación</option>
+                  <option value="video">Video</option>
+                  <option value="guia">Guía en Texto</option>
+                  <option value="link">Enlace Externo</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>¿Quién puede verlo? *</span></label>
+                <select id="resScope" class="form-control" onchange="document.getElementById('resTargetEmailWrap').style.display = this.value === 'personal' ? 'block' : 'none'">
+                  <option value="free">Gratuito (Todas las cuentas registradas)</option>
+                  <option value="escritura-terapeutica">Escritura Terapéutica &amp; Sanación Consciente</option>
+                  <option value="membresia-memoria">Nivel I · Memoria Sagrada</option>
+                  <option value="membresia-refugio">Nivel II · El Refugio</option>
+                  <option value="membresia-santuario">Nivel III · El Santuario VIP</option>
+                  <option value="regreso-a-ti">Mentoría Regreso a Ti</option>
+                  <option value="proceso-despertar">Mentoría Proceso Despertar</option>
+                  <option value="renacer-interno">VIP Renacer Interno</option>
+                  <option value="personal">Exclusivo para una Alumna (por Correo)</option>
+                </select>
+              </div>
+              <div class="form-group" id="resTargetEmailWrap" style="display:none;">
+                <label class="form-label"><span>Correo de la Alumna</span></label>
+                <input type="email" id="resTargetEmail" class="form-control" placeholder="alumna@correo.com">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Descripción</span></label>
+              <input type="text" id="resDesc" class="form-control" placeholder="Cómo usar este recurso esta semana...">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Subir Archivo a la Nube (PDF, MP3, MP4, Imagen máx. 25 MB)</span></label>
+                <input type="file" id="resFileInput" class="form-control" onchange="uploadPlatformResourceFile(this)">
+                <small id="resUploadStatus" style="color:var(--gold-light); display:block; margin-top:0.35rem;"></small>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>URL del Archivo o Enlace</span></label>
+                <input type="text" id="resFileUrl" class="form-control" placeholder="Se llena automático al subir archivo">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Contenido Escrito / Guía Opcional (se lee directo en el portal)</span></label>
+              <textarea id="resMarkdown" class="form-control" rows="3" placeholder="Opcional: escribe aquí consignas o instrucciones..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Publicar Recurso</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">inventory_2</span> Recursos Publicados</h2>
+          <div id="platResourcesList">Cargando...</div>
+        </div>
+      </section>
+
+      <section id="tab-videollamadas" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">video_camera_front</span> Salas de Videollamada en la Web</h1>
+            <p class="panel-subtitle">Crea y dirige sesiones grupales o 1 a 1 directamente dentro de la plataforma sin sacar a tus alumnas.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">add_call</span> Crear Nueva Sala</h2>
+          <form onsubmit="createPlatformLiveSession(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Título de la Sesión *</span></label>
+                <input type="text" id="sessTitle" class="form-control" placeholder="Ej: Círculo Semanal de Sanación Interior" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>Modalidad</span></label>
+                <select id="sessProvider" class="form-control" onchange="document.getElementById('sessMeetUrlWrap').style.display = this.value === 'google_meet' ? 'block' : 'none'">
+                  <option value="embedded">Sala Embebida Nativa en la Web (Recomendado)</option>
+                  <option value="google_meet">Google Meet (Ventana Acoplada + Bitácora Web)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>¿Quién tiene acceso?</span></label>
+                <select id="sessScope" class="form-control" onchange="document.getElementById('sessTargetEmailWrap').style.display = this.value === 'personal' ? 'block' : 'none'">
+                  <option value="free">Gratuito (Nivel 0 · El Despertar)</option>
+                  <option value="escritura-terapeutica">Escritura Terapéutica (30 min semanal)</option>
+                  <option value="membresia-memoria">Nivel I · Memoria Sagrada</option>
+                  <option value="membresia-refugio">Nivel II · El Refugio</option>
+                  <option value="membresia-santuario">Nivel III · El Santuario VIP</option>
+                  <option value="personal">Sesión 1 a 1 (Correo específico)</option>
+                </select>
+              </div>
+              <div class="form-group" id="sessTargetEmailWrap" style="display:none;">
+                <label class="form-label"><span>Correo Alumna 1 a 1</span></label>
+                <input type="email" id="sessTargetEmail" class="form-control" placeholder="alumna@correo.com">
+              </div>
+            </div>
+            <div class="form-group" id="sessMeetUrlWrap" style="display:none;">
+              <label class="form-label"><span>Enlace de Google Meet</span></label>
+              <input type="url" id="sessMeetUrl" class="form-control" placeholder="https://meet.google.com/xxx-xxxx-xxx">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Descripción / Horario</span></label>
+              <input type="text" id="sessDesc" class="form-control" placeholder="Todos los miércoles 7:00 p.m. COT · 30 min">
+            </div>
+            <button type="submit" class="btn btn-primary">Crear Sala en la Plataforma</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">sensors</span> Salas Configuradas</h2>
+          <div id="platSessionsList">Cargando...</div>
+          <div id="adminLiveHostWrap" style="display:none; margin-top:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <strong id="adminLiveHostTitle">Sala Activa como Anfitriona</strong>
+              <button type="button" class="btn btn-outline" onclick="closeAdminLiveHost()">Cerrar Sala</button>
+            </div>
+            <div id="adminJitsiContainer" style="width:100%; height:520px; border-radius:14px; overflow:hidden; background:#111;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-forocomunidad" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">forum</span> Comunidad Web &amp; Publicidad</h1>
+            <p class="panel-subtitle">Publica anuncios como Guía, modera canales (gratis y pagos) y gestiona banners publicitarios para monetizar.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">campaign</span> Publicar Tema o Anuncio Oficial en la Comunidad</h2>
+          <form onsubmit="adminCreateCommunityPost(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Canal Destino</span></label>
+                <select id="commChannelSlug" class="form-control">
+                  <option value="anuncios">Anuncios &amp; Rituales Oficiales</option>
+                  <option value="despertar-gratuito">El Despertar · Comunidad Abierta (Gratuito)</option>
+                  <option value="escritura-arquetipos">Escritura Terapéutica &amp; Arquetipos</option>
+                  <option value="memoria-sagrada">Nivel I · Memoria Sagrada</option>
+                  <option value="el-refugio">Nivel II · El Refugio</option>
+                  <option value="santuario-vip">Nivel III · El Santuario VIP</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>Etiqueta</span></label>
+                <select id="commPostTag" class="form-control">
+                  <option value="Anuncio Oficial">Anuncio Oficial</option>
+                  <option value="Ejercicio Mensual">Ejercicio Mensual</option>
+                  <option value="Reflexión">Reflexión</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Título *</span></label>
+              <input type="text" id="commPostTitle" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Mensaje *</span></label>
+              <textarea id="commPostBody" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+              <input type="checkbox" id="commPostPinned" checked>
+              <label for="commPostPinned" style="margin:0;">Fijar arriba en el canal</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Publicar en Comunidad</button>
+          </form>
+          <div id="platCommunityPostsList" style="margin-top:1.25rem;"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">ads_click</span> Patrocinios &amp; Publicidad (Comunidad Gratuita)</h2>
+          <form onsubmit="adminCreateCommunityAd(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Marca / Patrocinador *</span></label>
+                <input type="text" id="adSponsor" class="form-control" placeholder="Ej: Esencias Botánicas" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>Titular del Anuncio *</span></label>
+                <input type="text" id="adHeadline" class="form-control" placeholder="20% OFF en aceites de calma" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Texto breve</span></label>
+              <input type="text" id="adBody" class="form-control" placeholder="Descripción corta del producto o aliado">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><span>Texto Botón</span></label>
+                <input type="text" id="adCtaText" class="form-control" value="Conocer más">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span>URL Destino *</span></label>
+                <input type="url" id="adCtaUrl" class="form-control" placeholder="https://..." required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold">Activar Anuncio en Comunidad</button>
+          </form>
+          <div id="platAdsList" style="margin-top:1.25rem;"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
            TAB 14: RESPALDO & RESTAURAR
            =================================================================== -->
       <section id="tab-backup" class="panel">
@@ -2093,6 +2393,10 @@
 
       const mob = document.getElementById('mobileSectionSelector');
       if (mob) mob.value = tabId;
+
+      if (['alumnas', 'recursos', 'videollamadas', 'forocomunidad'].includes(tabId)) {
+        loadPlatformOverview();
+      }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3107,6 +3411,380 @@
         clearAdminSession();
         window.location.reload();
       }
+    }
+
+    // =========================================================================
+    // SOFTWARE DE PLATAFORMA: ALUMNAS, RECURSOS, VIDEOLLAMADAS Y COMUNIDAD
+    // =========================================================================
+    let selectedAdminUserEmail = '';
+    let adminJitsiApi = null;
+
+    async function loadPlatformOverview() {
+      const q = (document.getElementById('platUserSearch')?.value || '').trim();
+      try {
+        const res = await fetch('/api/admin/platform/overview?q=' + encodeURIComponent(q), {
+          headers: getAdminAuthHeaders()
+        });
+        if (handleAdminUnauthorized(res)) return;
+        const data = await res.json();
+        renderAdminUsersList(data.users || []);
+        renderAdminResourcesList(data.resources || []);
+        renderAdminSessionsList(data.sessions || []);
+        renderAdminPostsList(data.posts || []);
+        renderAdminAdsList(data.ads || []);
+      } catch (err) {
+        console.warn('Error cargando plataforma:', err);
+      }
+    }
+
+    function renderAdminUsersList(users) {
+      const wrap = document.getElementById('platUsersList');
+      if (!wrap) return;
+      if (!users.length) {
+        wrap.innerHTML = '<p style="color:var(--text-muted);">No se encontraron alumnas registradas.</p>';
+        return;
+      }
+      wrap.innerHTML = users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
+          <div>
+            <strong>${u.full_name || u.username || u.email}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${u.email}${u.username ? ' · @' + u.username : ''}</div>
+            <div style="font-size:0.75rem; color:var(--gold-light); margin-top:0.2rem;">Servicios: ${(u.activeServices || []).join(', ')}</div>
+          </div>
+          <button type="button" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.8rem;" onclick="openAdminUserDetail('${String(u.email).replace(/'/g, '')}')">Abrir Hoja de Vida</button>
+        </div>
+      `).join('');
+    }
+
+    async function openAdminUserDetail(email) {
+      selectedAdminUserEmail = email;
+      const res = await fetch('/api/admin/platform/users/' + encodeURIComponent(email), {
+        headers: getAdminAuthHeaders()
+      });
+      if (!res.ok) return;
+      const { profile } = await res.json();
+      const card = document.getElementById('platUserDetailCard');
+      card.style.display = 'block';
+      document.getElementById('platDetailTitle').textContent = `Expediente: ${profile.user.fullName || profile.user.email}`;
+
+      const body = document.getElementById('platDetailBody');
+      const archHtml = (profile.archetypes || []).map(a => `<li>${a.month_key || ''} — <strong>${a.predominant_archetype}</strong></li>`).join('') || '<li>Sin quiz aún</li>';
+      const enrHtml = (profile.enrollments || []).map(e => `<li>${e.service_name || e.service_id} (${e.source}) <button type="button" onclick="revokeEnrollment('${e.id}')" style="margin-left:0.5rem; color:#ff9d94; background:none; border:none; cursor:pointer;">Revocar</button></li>`).join('') || '<li>Solo Nivel 0 Gratuito</li>';
+      const jourHtml = (profile.journalEntries || []).slice(0, 6).map(j => `<li><strong>${j.prompt_title}</strong>: ${String(j.content || '').slice(0, 140)}...</li>`).join('') || '<li>Sin entradas de bitácora</li>';
+      const notesHtml = (profile.clinicalNotes || []).map(n => `<li><strong>${n.title}</strong>: ${n.note_text} <button type="button" onclick="deleteClinicalNoteAdmin('${n.id}')" style="color:#ff9d94; background:none; border:none; cursor:pointer;">Eliminar</button></li>`).join('') || '<li>Sin notas terapéuticas aún</li>';
+
+      body.innerHTML = `
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.75rem;">Correo: ${profile.user.email} · Usuario: @${profile.user.username || '-'} · WhatsApp: ${profile.user.phone || '-'}</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:1rem; font-size:0.84rem;">
+          <div><strong>Membresías / Servicios Activos:</strong><ul>${enrHtml}</ul></div>
+          <div><strong>Arquetipos por Mes:</strong><ul>${archHtml}</ul></div>
+          <div><strong>Bitácora de Escritura:</strong><ul>${jourHtml}</ul></div>
+          <div><strong>Notas Terapéuticas Enviadas:</strong><ul>${notesHtml}</ul></div>
+        </div>
+      `;
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function grantServiceToSelectedUser() {
+      if (!selectedAdminUserEmail) return;
+      const serviceId = document.getElementById('platGrantService').value;
+      const notes = document.getElementById('platGrantNotes').value.trim();
+      const res = await fetch('/api/admin/platform/enrollments', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ userEmail: selectedAdminUserEmail, serviceId, notes })
+      });
+      if (res.ok) {
+        showToast('✦ Servicio activado en la cuenta de la alumna');
+        openAdminUserDetail(selectedAdminUserEmail);
+        loadPlatformOverview();
+      }
+    }
+
+    async function revokeEnrollment(id) {
+      const res = await fetch('/api/admin/platform/enrollments/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: getAdminAuthHeaders()
+      });
+      if (res.ok) {
+        openAdminUserDetail(selectedAdminUserEmail);
+        loadPlatformOverview();
+      }
+    }
+
+    async function sendClinicalNoteToSelectedUser() {
+      if (!selectedAdminUserEmail) return;
+      const title = document.getElementById('platNoteTitle').value.trim();
+      const noteText = document.getElementById('platNoteText').value.trim();
+      if (!title || !noteText) return alert('Completa título y nota.');
+      const res = await fetch('/api/admin/platform/notes', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ userEmail: selectedAdminUserEmail, title, noteText })
+      });
+      if (res.ok) {
+        document.getElementById('platNoteTitle').value = '';
+        document.getElementById('platNoteText').value = '';
+        showToast('✦ Nota terapéutica enviada a su Hoja de Vida');
+        openAdminUserDetail(selectedAdminUserEmail);
+      }
+    }
+
+    async function deleteClinicalNoteAdmin(id) {
+      await fetch('/api/admin/platform/notes/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
+      openAdminUserDetail(selectedAdminUserEmail);
+    }
+
+    async function uploadPlatformResourceFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const status = document.getElementById('resUploadStatus');
+      status.textContent = 'Subiendo archivo a Supabase Storage...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch('/api/admin/platform/upload-resource', {
+            method: 'POST',
+            headers: getAdminAuthHeaders(),
+            body: JSON.stringify({ filename: file.name, contentType: file.type || 'application/pdf', base64: reader.result })
+          });
+          const data = await res.json();
+          if (res.ok && data.url) {
+            document.getElementById('resFileUrl').value = data.url;
+            status.textContent = '✓ Archivo subido y listo para publicar.';
+          } else {
+            status.textContent = 'Error: ' + (data.error || 'No se pudo subir');
+          }
+        } catch (err) {
+          status.textContent = 'Error de conexión subiendo archivo.';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function createPlatformResource(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/resources', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('resTitle').value.trim(),
+          resourceType: document.getElementById('resType').value,
+          serviceScope: document.getElementById('resScope').value,
+          targetUserEmail: document.getElementById('resTargetEmail').value.trim(),
+          description: document.getElementById('resDesc').value.trim(),
+          fileUrl: document.getElementById('resFileUrl').value.trim(),
+          contentMarkdown: document.getElementById('resMarkdown').value.trim()
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('resUploadStatus').textContent = '';
+        showToast('✦ Recurso publicado en la biblioteca');
+        loadPlatformOverview();
+      }
+    }
+
+    function renderAdminResourcesList(resources) {
+      const wrap = document.getElementById('platResourcesList');
+      if (!wrap) return;
+      if (!resources.length) { wrap.innerHTML = '<p style="color:var(--text-muted);">Sin recursos creados.</p>'; return; }
+      wrap.innerHTML = resources.map(r => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
+          <div>
+            <strong>${r.title}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${r.resource_type} · Scope: ${r.service_scope}${r.target_user_email ? ' (' + r.target_user_email + ')' : ''}</div>
+          </div>
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminResource('${r.id}')">Eliminar</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteAdminResource(id) {
+      await fetch('/api/admin/platform/resources/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
+      loadPlatformOverview();
+    }
+
+    async function createPlatformLiveSession(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/live-sessions', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('sessTitle').value.trim(),
+          provider: document.getElementById('sessProvider').value,
+          serviceScope: document.getElementById('sessScope').value,
+          targetUserEmail: document.getElementById('sessTargetEmail').value.trim(),
+          meetUrl: document.getElementById('sessMeetUrl').value.trim(),
+          description: document.getElementById('sessDesc').value.trim(),
+          isLive: true
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        showToast('✦ Sala creada en la plataforma');
+        loadPlatformOverview();
+      }
+    }
+
+    function renderAdminSessionsList(sessions) {
+      const wrap = document.getElementById('platSessionsList');
+      if (!wrap) return;
+      if (!sessions.length) { wrap.innerHTML = '<p style="color:var(--text-muted);">No hay salas configuradas.</p>'; return; }
+      wrap.innerHTML = sessions.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem;">
+          <div>
+            <strong>${s.is_live ? '🔴 ' : ''}${s.title}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Scope: ${s.service_scope} · Sala: ${s.room_slug} (${s.provider})</div>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="openAdminLiveHost('${s.room_slug}', '${String(s.title).replace(/'/g, '')}', '${s.provider}', '${s.meet_url || ''}')">Abrir Aquí</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="toggleSessionLive('${s.id}', ${!s.is_live})">${s.is_live ? 'Pausar Vivo' : 'Marcar En Vivo'}</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminSession('${s.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleSessionLive(id, isLive) {
+      await fetch('/api/admin/platform/live-sessions/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ isLive })
+      });
+      loadPlatformOverview();
+    }
+
+    async function deleteAdminSession(id) {
+      await fetch('/api/admin/platform/live-sessions/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
+      loadPlatformOverview();
+    }
+
+    function openAdminLiveHost(roomSlug, title, provider, meetUrl) {
+      if (provider === 'google_meet' && meetUrl) {
+        window.open(meetUrl, 'CataHostMeet', 'width=980,height=680,noopener,noreferrer');
+        return;
+      }
+      const wrap = document.getElementById('adminLiveHostWrap');
+      const container = document.getElementById('adminJitsiContainer');
+      document.getElementById('adminLiveHostTitle').textContent = 'Anfitriona: ' + title;
+      wrap.style.display = 'block';
+      const mount = () => {
+        container.innerHTML = '';
+        if (adminJitsiApi) { try { adminJitsiApi.dispose(); } catch (e) {} }
+        adminJitsiApi = new window.JitsiMeetExternalAPI('meet.ffmuc.net', {
+          roomName: roomSlug,
+          width: '100%',
+          height: '100%',
+          parentNode: container,
+          lang: 'es',
+          userInfo: { displayName: 'Catalina Arango (Guía)' }
+        });
+      };
+      if (window.JitsiMeetExternalAPI) mount();
+      else {
+        const s = document.createElement('script');
+        s.src = 'https://meet.ffmuc.net/external_api.js';
+        s.onload = mount;
+        document.head.appendChild(s);
+      }
+    }
+
+    function closeAdminLiveHost() {
+      if (adminJitsiApi) { try { adminJitsiApi.dispose(); } catch (e) {} adminJitsiApi = null; }
+      document.getElementById('adminJitsiContainer').innerHTML = '';
+      document.getElementById('adminLiveHostWrap').style.display = 'none';
+    }
+
+    async function adminCreateCommunityPost(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/community/posts', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          channelSlug: document.getElementById('commChannelSlug').value,
+          tag: document.getElementById('commPostTag').value,
+          title: document.getElementById('commPostTitle').value.trim(),
+          body: document.getElementById('commPostBody').value.trim(),
+          isPinned: document.getElementById('commPostPinned').checked
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        showToast('✦ Publicación enviada a la comunidad');
+        loadPlatformOverview();
+      }
+    }
+
+    function renderAdminPostsList(posts) {
+      const wrap = document.getElementById('platCommunityPostsList');
+      if (!wrap) return;
+      wrap.innerHTML = (posts || []).slice(0, 20).map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem;">
+          <div>
+            <strong>${p.is_pinned ? '📌 ' : ''}${p.title}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">[${p.channel_slug}] · ${p.author_name} · ❤ ${p.upvotes_count || 0} · 💬 ${p.comments_count || 0}</div>
+          </div>
+          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminPost('${p.id}')">Borrar</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteAdminPost(id) {
+      await fetch('/api/admin/platform/community/posts/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
+      loadPlatformOverview();
+    }
+
+    async function adminCreateCommunityAd(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/ads', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          sponsorName: document.getElementById('adSponsor').value.trim(),
+          headline: document.getElementById('adHeadline').value.trim(),
+          body: document.getElementById('adBody').value.trim(),
+          ctaText: document.getElementById('adCtaText').value.trim(),
+          ctaUrl: document.getElementById('adCtaUrl').value.trim(),
+          isActive: true
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        showToast('✦ Anuncio activado en la comunidad');
+        loadPlatformOverview();
+      }
+    }
+
+    function renderAdminAdsList(ads) {
+      const wrap = document.getElementById('platAdsList');
+      if (!wrap) return;
+      wrap.innerHTML = (ads || []).map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem;">
+          <div>
+            <strong>${a.sponsor_name}: ${a.headline}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${a.is_active ? '🟢 Activo' : '⚪ Pausado'} · ${a.cta_url}</div>
+          </div>
+          <div style="display:flex; gap:0.45rem;">
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem;" onclick="toggleAdminAd('${a.id}', ${!a.is_active})">${a.is_active ? 'Pausar' : 'Activar'}</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminAd('${a.id}')">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleAdminAd(id, isActive) {
+      await fetch('/api/admin/platform/ads/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ isActive })
+      });
+      loadPlatformOverview();
+    }
+
+    async function deleteAdminAd(id) {
+      await fetch('/api/admin/platform/ads/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
+      loadPlatformOverview();
     }
   </script>
 </body>

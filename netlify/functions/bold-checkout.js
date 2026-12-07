@@ -246,7 +246,9 @@ exports.handler = async (event) => {
           };
         }
         if (existingUser) {
-          if (!supabase.verifyPassword(customerPassword, existingUser.password_hash)) {
+          if (!existingUser.password_hash) {
+            await supabase.updateUserAccount(effectiveEmail, { newPassword: customerPassword });
+          } else if (!supabase.verifyPassword(customerPassword, existingUser.password_hash)) {
             return {
               statusCode: 401,
               headers,

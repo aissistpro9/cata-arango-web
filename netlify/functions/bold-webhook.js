@@ -81,7 +81,18 @@ exports.handler = async (event) => {
     });
 
     if (eventType === 'SALE_APPROVED') {
+      const payment = await supabase.getPaymentByOrderId(reference);
       await supabase.updatePaymentOrderStatus(reference, 'APPROVED');
+      if (payment && payment.user_email && payment.service_id) {
+        await supabase.upsertEnrollment({
+          userEmail: payment.user_email,
+          serviceId: payment.service_id,
+          serviceName: payment.service_name || '',
+          status: 'active',
+          source: 'bold',
+          notes: `Activado automáticamente vía Bold (${reference})`
+        });
+      }
     } else if (eventType === 'SALE_REJECTED') {
       await supabase.updatePaymentOrderStatus(reference, 'REJECTED');
     }
