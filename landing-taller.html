@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller Gratuito · Descubre el patrón que se repite en tu vida | Catalina Arango</title>
+  <meta name="description" content="Mira el video de Catalina Arango, deja tus datos y entra a la comunidad para recibir beneficios y descuentos de miembro fundador en los nuevos servicios.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f3d2b">
+  <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/images/landing-poster.jpg">
+  <style>
+    :root {
+      --green-900: #14291d;
+      --green-800: #1f3d2b;
+      --green-700: #2c5a3e;
+      --green-500: #4d8a63;
+      --gold: #e5c392;
+      --gold-strong: #cfa35e;
+      --cream: #fbf7ef;
+      --sand: #f1e8d8;
+      --brown: #614d38;
+      --ink: #26302a;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, video { max-width: 100%; display: block; }
+    a { color: inherit; }
+    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* TOP BAR */
+    .topbar {
+      background: var(--green-900);
+      color: var(--gold);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.6rem 1rem;
+    }
+
+    /* HERO */
+    .hero {
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(229,195,146,0.20), transparent 70%),
+        linear-gradient(180deg, var(--green-800) 0%, var(--green-900) 100%);
+      color: #fff;
+      padding: 2.25rem 0 3.25rem;
+      text-align: center;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.5rem; text-decoration: none; }
+    .brand img { height: 46px; width: auto; filter: brightness(1.15); }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(229,195,146,0.14);
+      border: 1px solid rgba(229,195,146,0.45);
+      color: var(--gold);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.9rem, 5.2vw, 3.1rem);
+      line-height: 1.16;
+      font-weight: 700;
+      max-width: 860px;
+      margin: 0 auto 1rem;
+    }
+    h1 em { color: var(--gold); font-style: italic; }
+    .sub {
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      color: rgba(255,255,255,0.86);
+      max-width: 660px;
+      margin: 0 auto 1.75rem;
+    }
+    .sub strong { color: #fff; }
+
+    /* STEPS */
+    .steps {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 0.9rem;
+      list-style: none; margin: 0 auto 1.6rem; font-size: 0.82rem; font-weight: 600;
+    }
+    .steps li { display: inline-flex; align-items: center; gap: 0.45rem; color: rgba(255,255,255,0.75); }
+    .steps li span {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 0.78rem; font-weight: 800;
+    }
+    .steps li.active { color: var(--gold); }
+    .steps li.active span { background: var(--gold); color: var(--green-900); }
+
+    /* VIDEO */
+    .video-shell {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 5 / 9;
+      max-height: 78vh;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 30px 70px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(229,195,146,0.4);
+    }
+    .video-shell video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+    .play-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      gap: 0.75rem; padding: 1.5rem 1rem;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.72) 100%);
+      border: 0; cursor: pointer; width: 100%;
+      color: #fff; font-family: inherit;
+    }
+    .play-btn {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: var(--gold); color: var(--green-900);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 0 rgba(229,195,146,0.7);
+      animation: pulse 2s infinite;
+    }
+    .play-btn svg { width: 32px; height: 32px; margin-left: 4px; }
+    .play-label { font-weight: 700; font-size: 0.95rem; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+    .play-sub { font-size: 0.78rem; opacity: 0.85; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(229,195,146,0.6); }
+      70% { box-shadow: 0 0 0 22px rgba(229,195,146,0); }
+      100% { box-shadow: 0 0 0 0 rgba(229,195,146,0); }
+    }
+    .video-note { margin-top: 0.9rem; font-size: 0.82rem; color: rgba(255,255,255,0.7); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+      font-family: inherit; font-weight: 800; font-size: 1.02rem;
+      padding: 1.05rem 2rem; border-radius: 999px; border: 0; cursor: pointer;
+      text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f0d6a8, var(--gold-strong));
+      color: #2a1e0c;
+      box-shadow: 0 10px 28px -8px rgba(207,163,94,0.75);
+    }
+    .btn-gold:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .btn[disabled] { opacity: 0.7; cursor: wait; transform: none; }
+    .hero .btn-gold { margin-top: 1.6rem; }
+
+    /* SECTIONS */
+    section { padding: 3.5rem 0; }
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+      line-height: 1.2; text-align: center; margin-bottom: 0.7rem; color: var(--green-800);
+    }
+    .section-lead { text-align: center; max-width: 640px; margin: 0 auto 2.2rem; color: #4a5249; }
+
+    .pain { background: var(--sand); }
+    .pain ul { list-style: none; max-width: 680px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    .pain li {
+      background: #fff; border-radius: 14px; padding: 1rem 1.15rem 1rem 3rem; position: relative;
+      box-shadow: 0 6px 18px -10px rgba(38,48,42,0.3); font-weight: 500;
+    }
+    .pain li::before {
+      content: '\201C'; position: absolute; left: 1rem; top: 0.45rem;
+      font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold-strong); line-height: 1;
+    }
+    .pain-close { text-align: center; margin-top: 1.6rem; font-weight: 700; color: var(--green-800); }
+
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; }
+    .benefit {
+      background: #fff; border: 1px solid rgba(97,77,56,0.14); border-radius: var(--radius);
+      padding: 1.4rem 1.3rem; box-shadow: 0 10px 26px -16px rgba(38,48,42,0.4);
+    }
+    .benefit .ico {
+      width: 44px; height: 44px; border-radius: 12px; margin-bottom: 0.8rem;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500)); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+    }
+    .benefit h3 { font-size: 1.02rem; margin-bottom: 0.3rem; color: var(--green-800); }
+    .benefit p { font-size: 0.92rem; color: #4a5249; }
+
+    .about { background: var(--green-900); color: #fff; }
+    .about-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; }
+    @media (min-width: 820px) { .about-grid { grid-template-columns: 340px 1fr; } }
+    .about img {
+      width: 100%; max-width: 340px; aspect-ratio: 4/5; object-fit: cover; margin: 0 auto;
+      border-radius: 20px; box-shadow: 0 0 0 1px rgba(229,195,146,0.45), 0 24px 50px -20px rgba(0,0,0,0.6);
+    }
+    .about h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin-bottom: 0.8rem; }
+    .about h2 em { color: var(--gold); }
+    .about p { color: rgba(255,255,255,0.85); margin-bottom: 0.9rem; }
+    .about a.link { color: var(--gold); font-weight: 700; }
+
+    /* FORM */
+    .form-section { background: linear-gradient(180deg, var(--cream), var(--sand)); }
+    .form-card {
+      max-width: 520px; margin: 0 auto; background: #fff; border-radius: 24px; padding: 2rem 1.6rem;
+      border: 2px solid var(--gold); box-shadow: 0 30px 60px -28px rgba(31,61,43,0.55);
+    }
+    .form-card h2 { font-family: 'Playfair Display', serif; font-size: 1.65rem; line-height: 1.2; text-align: center; color: var(--green-800); margin-bottom: 0.4rem; }
+    .form-card .form-sub { text-align: center; font-size: 0.92rem; color: #4a5249; margin-bottom: 1.4rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--brown); margin-bottom: 0.35rem; }
+    .field input[type="text"], .field input[type="email"], .field input[type="tel"] {
+      width: 100%; padding: 0.95rem 1rem; font-size: 1rem; font-family: inherit;
+      border: 1.5px solid #d9cdb9; border-radius: 12px; background: #fffdf9; color: var(--ink);
+    }
+    .field input:focus { border-color: var(--green-700); outline: none; box-shadow: 0 0 0 4px rgba(77,138,99,0.18); }
+    .consent { display: flex; gap: 0.65rem; align-items: flex-start; font-size: 0.78rem; color: #5a5f58; margin: 1rem 0 1.2rem; }
+    .consent input { margin-top: 0.2rem; width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .form-error {
+      display: none; background: #fdecea; border: 1px solid #f1b5ad; color: #8a1f12;
+      padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.88rem; margin-bottom: 1rem;
+    }
+    .form-card .btn { width: 100%; }
+    .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 1rem; font-size: 0.76rem; color: #5a5f58; }
+
+    /* SUCCESS */
+    .success { display: none; text-align: center; }
+    .success .check {
+      width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 1rem;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500)); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    }
+    .success h2 { margin-bottom: 0.6rem; }
+    .success .step-tag { display: inline-block; background: var(--green-800); color: var(--gold); font-weight: 800; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 999px; margin-bottom: 0.8rem; }
+    .success p { color: #4a5249; margin-bottom: 0.9rem; font-size: 0.95rem; }
+    .btn-wa { background: linear-gradient(135deg, #2fc364, #1c9a4a); color: #fff; box-shadow: 0 12px 28px -10px rgba(28,154,74,0.8); margin: 0.5rem 0 0.8rem; }
+    .btn-wa:hover { transform: translateY(-2px); }
+    .success .alt { font-size: 0.85rem; }
+    .success .alt a { color: var(--green-700); font-weight: 700; }
+    .perks { text-align: left; background: var(--cream); border-radius: 14px; padding: 1rem 1.1rem; margin: 1rem 0; list-style: none; font-size: 0.9rem; }
+    .perks li { padding-left: 1.5rem; position: relative; margin: 0.35rem 0; }
+    .perks li::before { content: '\2713'; position: absolute; left: 0; color: var(--green-700); font-weight: 800; }
+
+    footer { background: var(--green-900); color: rgba(255,255,255,0.6); text-align: center; padding: 2rem 1rem; font-size: 0.8rem; }
+    footer a { color: var(--gold); }
+
+    /* STICKY CTA MÓVIL */
+    .sticky-cta {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+      background: rgba(20,41,29,0.96); backdrop-filter: blur(8px);
+      transform: translateY(110%); transition: transform .3s ease;
+      border-top: 1px solid rgba(229,195,146,0.4);
+    }
+    .sticky-cta.show { transform: translateY(0); }
+    .sticky-cta .btn { width: 100%; padding: 0.9rem 1rem; font-size: 0.98rem; }
+    @media (min-width: 900px) { .sticky-cta { display: none; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .play-btn { animation: none; }
+      .sticky-cta { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">Taller gratuito · Acceso de miembro fundador</div>
+
+  <header class="hero">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Catalina Arango">
+        <img src="assets/images/LOGO_COMPLETO_LIGHT-removebg.png" alt="Cata Arango · Trascendamos Juntos" width="180" height="46">
+      </a>
+
+      <div class="eyebrow">Video de 7 minutos · Catalina Arango</div>
+      <h1>¿Y si eso que repites una y otra vez <em>no es mala suerte</em>, sino un patrón que tu mente aprendió para protegerte?</h1>
+      <p class="sub">Dale play y descubre <strong>por qué te sabotea lo que más deseas</strong> y cómo empezar a soltarlo. Al final del video, desbloquea tu acceso a la comunidad.</p>
+
+      <ol class="steps" aria-label="Pasos">
+        <li class="active" id="step1"><span>1</span> Mira el video</li>
+        <li id="step2"><span>2</span> Deja tus datos</li>
+        <li id="step3"><span>3</span> Entra a la comunidad</li>
+      </ol>
+
+      <div class="video-shell" id="videoShell">
+        <video id="mainVideo" preload="none" playsinline poster="assets/images/landing-poster.jpg" controlsList="nodownload" disablePictureInPicture>
+          <source src="assets/videos/landing-workshop.mp4" type="video/mp4">
+          Tu navegador no puede reproducir este video.
+        </video>
+        <button type="button" class="play-overlay" id="playOverlay" aria-label="Reproducir video con sonido">
+          <span class="play-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+          <span class="play-label">Toca para ver con sonido</span>
+          <span class="play-sub">7 min · Cambia tu forma de mirarte</span>
+        </button>
+      </div>
+      <p class="video-note">🎧 Mejor con audífonos y en un lugar tranquilo.</p>
+
+      <a href="#registro" class="btn btn-gold" data-cta="hero">Quiero mi acceso gratuito →</a>
+    </div>
+  </header>
+
+  <section class="pain" aria-labelledby="painTitle">
+    <div class="wrap">
+      <h2 class="section-title" id="painTitle">¿Te suena familiar?</h2>
+      <p class="section-lead">No estás rota/o. Estás repitiendo una historia que alguna vez te sirvió para sobrevivir.</p>
+      <ul>
+        <li>Empiezo con muchas ganas, pero a mitad de camino lo dejo.</li>
+        <li>Digo que sí cuando por dentro quería decir que no.</li>
+        <li>Siento que siempre me toca el camino más difícil.</li>
+        <li>Espero que alguien más me rescate o me diga qué hacer.</li>
+      </ul>
+      <p class="pain-close">Si te identificaste con una sola, este video es para ti.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="benTitle">
+    <div class="wrap">
+      <h2 class="section-title" id="benTitle">Lo que recibes al entrar a la comunidad</h2>
+      <p class="section-lead">Un espacio seguro para sanar a tu ritmo, con herramientas reales y acceso prioritario a todo lo que viene.</p>
+      <div class="benefits-grid">
+        <article class="benefit">
+          <div class="ico" aria-hidden="true">🎁</div>
+          <h3>Descuentos de miembro fundador</h3>
+          <p>Beneficios exclusivos en los nuevos servicios y programas antes de que se abran al público.</p>
+        </article>
+        <article class="benefit">
+          <div class="ico" aria-hidden="true">🧭</div>
+          <h3>Quiz de arquetipos</h3>
+          <p>Descubre desde qué patrón te estás moviendo este mes y recibe tu guía de escritura terapéutica.</p>
+        </article>
+        <article class="benefit">
+          <div class="ico" aria-hidden="true">🎧</div>
+          <h3>Contenido guiado</h3>
+          <p>Audios, ejercicios y reflexiones de Catalina para regular tu sistema nervioso y volver a ti.</p>
+        </article>
+        <article class="benefit">
+          <div class="ico" aria-hidden="true">🌿</div>
+          <h3>Acceso anticipado</h3>
+          <p>Serás de las primeras personas en entrar a la nueva plataforma cuando se lance.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="aboutTitle">
+    <div class="wrap about-grid">
+      <img src="assets/images/cata_portrait.webp" alt="Catalina Arango" width="340" height="425" loading="lazy" decoding="async">
+      <div>
+        <h2 id="aboutTitle">Soy Catalina Arango y te acompaño a <em>regresar a ti</em></h2>
+        <p>Trabajo con escritura terapéutica y sanación consciente para ayudarte a identificar, con compasión, los patrones inconscientes que frenan tu paz, tus relaciones y tus decisiones.</p>
+        <p>Mi propósito es que recuerdes que eres más grande que lo que te pasó. Y que lo hagas en un espacio seguro, sin juicio y a tu propio ritmo.</p>
+        <a class="link" href="/testimonios" target="_blank" rel="noopener">Ver historias de quienes ya iniciaron su proceso →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" id="registro" aria-labelledby="formTitle">
+    <div class="wrap">
+      <div class="form-card">
+        <div id="formView">
+          <h2 id="formTitle">Reclama tu acceso a la comunidad</h2>
+          <p class="form-sub">Déjanos tus datos y te damos el siguiente paso al instante. Toma menos de 30 segundos.</p>
+
+          <form id="leadForm" novalidate autocomplete="on">
+            <div class="form-error" id="formError" role="alert"></div>
+
+            <div class="field">
+              <label for="fullName">Tu nombre</label>
+              <input type="text" id="fullName" name="name" autocomplete="name" placeholder="Ej: Marcela Gómez" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="email">Tu correo electrónico</label>
+              <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" maxlength="254" required>
+            </div>
+            <div class="field">
+              <label for="phone">Tu WhatsApp (con código de país)</label>
+              <input type="tel" id="phone" name="tel" autocomplete="tel" inputmode="tel" placeholder="+57 300 000 0000" maxlength="20" required>
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label>No llenes este campo <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <label class="consent">
+              <input type="checkbox" id="consent" required>
+              <span>Autorizo a Catalina Arango a tratar mis datos para enviarme información, beneficios y novedades, conforme a la Ley 1581 de 2012. Puedo retirar mi autorización cuando quiera.</span>
+            </label>
+
+            <button type="submit" class="btn btn-gold" id="submitBtn">
+              <span id="submitText">Entrar a la comunidad →</span>
+            </button>
+
+            <div class="trust">
+              <span>🔒 Tus datos están protegidos</span>
+              <span>✓ 100% gratis</span>
+              <span>✓ Sin spam</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="success" id="successView" aria-live="polite">
+          <div class="check" aria-hidden="true">✓</div>
+          <span class="step-tag">Último paso</span>
+          <h2 id="successTitle">¡Listo! Ingresa a nuestra comunidad</h2>
+          <p>Tu lugar quedó reservado. Entra ahora para recibir tus beneficios de miembro fundador y las próximas indicaciones de Catalina.</p>
+          <ul class="perks">
+            <li>Descuentos en los nuevos servicios</li>
+            <li>Contenido y ejercicios guiados</li>
+            <li>Acceso anticipado a la nueva plataforma</li>
+          </ul>
+          <a class="btn btn-wa" id="communityBtn" href="#" target="_blank" rel="noopener noreferrer">Ingresar a la comunidad ahora →</a>
+          <p class="alt">¿Quieres empezar ya? <a href="/quiz-arquetipos">Haz el quiz de arquetipos gratis</a> o <a href="/mi-espacio">crea tu espacio personal</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Catalina Arango · Trascendamos Juntos</p>
+    <p style="margin-top:0.4rem;">Este contenido es de carácter educativo y de acompañamiento personal; no reemplaza atención médica o psicológica profesional. · <a href="/contacto">Contacto</a></p>
+  </footer>
+
+  <div class="sticky-cta" id="stickyCta">
+    <a href="#registro" class="btn btn-gold" data-cta="sticky">Quiero mi acceso gratuito →</a>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var pageLoadedAt = Date.now();
+      window.dataLayer = window.dataLayer || [];
+      function track(name, data) {
+        try {
+          window.dataLayer.push(Object.assign({ event: name }, data || {}));
+          if (typeof window.fbq === 'function') window.fbq('trackCustom', name, data || {});
+        } catch (e) {}
+      }
+
+      // UTM / origen
+      var params = new URLSearchParams(window.location.search);
+      var utm = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref'].forEach(function (k) {
+        if (params.get(k)) utm[k] = params.get(k).slice(0, 80);
+      });
+      track('landing_view', utm);
+
+      // VIDEO
+      var video = document.getElementById('mainVideo');
+      var overlay = document.getElementById('playOverlay');
+      var milestones = { 25: false, 50: false, 75: false, 95: false };
+
+      function startVideo() {
+        overlay.style.display = 'none';
+        video.controls = true;
+        video.muted = false;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () { overlay.style.display = 'flex'; video.controls = false; });
+        track('video_play');
+      }
+      overlay.addEventListener('click', startVideo);
+      video.addEventListener('timeupdate', function () {
+        if (!video.duration) return;
+        var pct = (video.currentTime / video.duration) * 100;
+        Object.keys(milestones).forEach(function (m) {
+          if (!milestones[m] && pct >= Number(m)) { milestones[m] = true; track('video_progress_' + m); }
+        });
+      });
+      video.addEventListener('ended', function () {
+        track('video_complete');
+        document.getElementById('registro').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // CTA pegajoso en móvil: visible tras pasar el hero y hasta llegar al formulario
+      var sticky = document.getElementById('stickyCta');
+      var formSection = document.getElementById('registro');
+      var heroBtn = document.querySelector('.hero .btn-gold');
+      var heroVisible = true, formVisible = false;
+      function updateSticky() { sticky.classList.toggle('show', !heroVisible && !formVisible); }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; updateSticky(); }).observe(heroBtn);
+        new IntersectionObserver(function (e) { formVisible = e[0].isIntersecting; updateSticky(); }, { threshold: 0.15 }).observe(formSection);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cta]'), function (el) {
+        el.addEventListener('click', function () { track('cta_click', { position: el.getAttribute('data-cta') }); });
+      });
+
+      // FORMULARIO
+      var form = document.getElementById('leadForm');
+      var errBox = document.getElementById('formError');
+      var btn = document.getElementById('submitBtn');
+      var btnText = document.getElementById('submitText');
+
+      function showError(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+      function hideError() { errBox.style.display = 'none'; }
+
+      function setSteps(n) {
+        ['step1', 'step2', 'step3'].forEach(function (id, i) {
+          document.getElementById(id).classList.toggle('active', i + 1 === n);
+        });
+      }
+
+      var started = false;
+      form.addEventListener('input', function () {
+        if (!started) { started = true; setSteps(2); track('form_start'); }
+      });
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        hideError();
+
+        var fullName = document.getElementById('fullName').value.trim();
+        var email = document.getElementById('email').value.trim();
+        var phone = document.getElementById('phone').value.trim();
+        var consent = document.getElementById('consent').checked;
+        var digits = phone.replace(/\D/g, '');
+
+        if (fullName.length < 2) return showError('Por favor escribe tu nombre.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('Revisa tu correo electrónico.');
+        if (digits.length < 7 || digits.length > 15) return showError('Escribe tu WhatsApp con el código de país (ej: +57 300 000 0000).');
+        if (!consent) return showError('Debes aceptar el tratamiento de datos para continuar.');
+
+        btn.disabled = true;
+        btnText.textContent = 'Reservando tu lugar...';
+
+        fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: fullName,
+            email: email,
+            phone: phone,
+            consent: true,
+            website: document.getElementById('website').value,
+            elapsedMs: Date.now() - pageLoadedAt,
+            utm: utm
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data.success) {
+              throw new Error((res.data && res.data.error) || 'No pudimos registrar tus datos.');
+            }
+            track('lead_submit', utm);
+            if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
+            var first = fullName.split(' ')[0];
+            document.getElementById('successTitle').textContent = '¡Listo, ' + first + '! Ingresa a nuestra comunidad';
+            var cbtn = document.getElementById('communityBtn');
+            cbtn.href = res.data.communityUrl || '/mi-espacio?tab=comunidad';
+            cbtn.addEventListener('click', function () { track('community_click'); });
+            document.getElementById('formView').style.display = 'none';
+            document.getElementById('successView').style.display = 'block';
+            setSteps(3);
+            document.getElementById('registro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          })
+          .catch(function (err) {
+            showError(err.message || 'Ocurrió un error. Inténtalo nuevamente.');
+            btn.disabled = false;
+            btnText.textContent = 'Entrar a la comunidad →';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -450,7 +450,8 @@ const SLUG_MAP_FROM_HTML = {
   '/presentacion_profesional_cata_arango.html': '/presentacion',
   '/presentacion.html': '/presentacion',
   '/quiz-arquetipos.html': '/quiz-arquetipos',
-  '/mi-espacio.html': '/mi-espacio'
+  '/mi-espacio.html': '/mi-espacio',
+  '/landing-taller.html': '/taller'
 };
 
 const LEGACY_SLUG_REDIRECTS = {
@@ -715,6 +716,96 @@ app.get('/quiz-arquetipos', (req, res) => {
 app.get('/mi-espacio', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'mi-espacio.html'));
+});
+
+// 14. Landing de captación (embudo orgánico → comunidad)
+app.get(['/taller', '/workshop'], (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(__dirname, 'landing-taller.html'));
+});
+
+const leadRateLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 8,
+  message: 'Demasiados intentos. Inténtalo de nuevo en unos minutos.'
+});
+
+const LANDING_COMMUNITY_URL = (process.env.LANDING_COMMUNITY_URL || 'https://chat.whatsapp.com/GJceVBybSww4jmpqSjcwbi?s=cl&p=i&iam=2').trim();
+
+app.post('/api/leads', leadRateLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    // Honeypot: los bots rellenan este campo oculto; respondemos éxito sin guardar
+    if (String(body.website || '').trim() !== '') {
+      return res.json({ success: true, communityUrl: LANDING_COMMUNITY_URL });
+    }
+    // Trampa de tiempo: un humano tarda más de 2.5 s en completar el formulario
+    const elapsed = Number(body.elapsedMs);
+    if (Number.isFinite(elapsed) && elapsed < 2500) {
+      return res.json({ success: true, communityUrl: LANDING_COMMUNITY_URL });
+    }
+
+    const fullName = security.sanitizeHeaderText(body.fullName || '', 80);
+    const email = security.sanitizeHeaderText(body.email || '', 254).toLowerCase();
+    const phoneDigits = String(body.phone || '').replace(/[^\d+]/g, '').slice(0, 20);
+    const onlyDigits = phoneDigits.replace(/\D/g, '');
+
+    if (fullName.length < 2) {
+      return res.status(400).json({ error: 'Escribe tu nombre.' });
+    }
+    if (!security.isValidEmail(email)) {
+      return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+    }
+    if (onlyDigits.length < 7 || onlyDigits.length > 15) {
+      return res.status(400).json({ error: 'Ingresa un número de WhatsApp válido (con código de país).' });
+    }
+    if (body.consent !== true) {
+      return res.status(400).json({ error: 'Debes aceptar el tratamiento de datos para continuar.' });
+    }
+
+    const rawUtm = body.utm && typeof body.utm === 'object' ? body.utm : {};
+    const utm = {};
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref']) {
+      if (rawUtm[k]) utm[k] = security.sanitizeHeaderText(rawUtm[k], 80);
+    }
+
+    await supabase.saveLandingLead({
+      fullName,
+      email,
+      phone: phoneDigits,
+      source: 'taller',
+      utm,
+      userAgent: req.headers['user-agent'] || ''
+    });
+
+    return res.json({ success: true, communityUrl: LANDING_COMMUNITY_URL });
+  } catch (err) {
+    console.error('Error en /api/leads:', err.message);
+    return res.status(500).json({ error: 'No pudimos registrar tus datos. Inténtalo nuevamente en un momento.' });
+  }
+});
+
+app.get('/api/admin/leads.csv', requireAdminAuth, async (req, res) => {
+  try {
+    const leads = await supabase.listLandingLeads();
+    const safe = (v) => {
+      let s = String(v === undefined || v === null ? '' : v).replace(/"/g, '""');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s}"`;
+    };
+    const rows = [['Fecha', 'Nombre', 'Correo', 'WhatsApp', 'Fuente', 'UTM', 'Registros'].map(safe).join(',')];
+    for (const l of leads) {
+      rows.push([
+        l.created_at, l.full_name, l.email, l.phone, l.source, JSON.stringify(l.utm || {}), l.submissions
+      ].map(safe).join(','));
+    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="leads-landing.csv"');
+    res.send('\uFEFF' + rows.join('\r\n'));
+  } catch (err) {
+    res.status(500).json({ error: 'No se pudo exportar.' });
+  }
 });
 
 // Standard API Routes

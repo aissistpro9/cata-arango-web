@@ -656,6 +656,13 @@
             const slot = document.getElementById('gisButtonSlot');
             if (slot) {
               window.google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
+              // Evita el botón de Google duplicado: si el botón oficial se renderizó, ocultamos el de respaldo
+              setTimeout(function() {
+                if (slot.children.length > 0) {
+                  var fallbackBtn = document.getElementById('googleRedirectBtn');
+                  if (fallbackBtn) fallbackBtn.style.display = 'none';
+                }
+              }, 400);
             }
           }
         };

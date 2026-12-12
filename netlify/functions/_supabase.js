@@ -1067,7 +1067,60 @@ async function listUsersAdmin(search = '') {
   });
 }
 
+// ============================================================================
+// LEADS DE LANDING (EMBUDO ORGÁNICO)
+// ============================================================================
+async function saveLandingLead({ fullName, email, phone, source = 'taller', utm = null, userAgent = '' }) {
+  if (!isSupabaseConfigured()) throw new Error('Base de datos no disponible');
+  const cleanEmail = String(email).trim().toLowerCase();
+  const existingRes = await sbFetch(
+    `/rest/v1/landing_leads?email=eq.${encodeURIComponent(cleanEmail)}&select=id,submissions&limit=1`,
+    { method: 'GET' }
+  );
+  const existing = existingRes.ok ? await existingRes.json() : [];
+  if (Array.isArray(existing) && existing[0]) {
+    await sbFetch(`/rest/v1/landing_leads?id=eq.${encodeURIComponent(existing[0].id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        full_name: fullName,
+        phone,
+        submissions: (existing[0].submissions || 1) + 1,
+        updated_at: new Date().toISOString()
+      })
+    });
+    return { created: false };
+  }
+  const res = await sbFetch('/rest/v1/landing_leads', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      full_name: fullName,
+      email: cleanEmail,
+      phone,
+      source,
+      utm: utm || null,
+      consent: true,
+      consent_at: new Date().toISOString(),
+      user_agent: String(userAgent || '').slice(0, 300)
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`No se pudo guardar el registro (${res.status}): ${t.slice(0, 120)}`);
+  }
+  return { created: true };
+}
+
+async function listLandingLeads() {
+  if (!isSupabaseConfigured()) return [];
+  const res = await sbFetch('/rest/v1/landing_leads?order=created_at.desc&limit=5000', { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
 module.exports = {
+  saveLandingLead,
+  listLandingLeads,
   COMMUNITY_CHANNELS,
   SERVICE_LABELS,
   isSupabaseConfigured,

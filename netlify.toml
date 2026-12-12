@@ -48,6 +48,16 @@
   status = 200
 
 [[redirects]]
+  from = "/taller"
+  to = "/landing-taller.html"
+  status = 200
+
+[[redirects]]
+  from = "/workshop"
+  to = "/landing-taller.html"
+  status = 200
+
+[[redirects]]
   from = "/api/bold-webhook"
   to = "/.netlify/functions/bold-webhook"
   status = 200

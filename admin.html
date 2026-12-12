@@ -2054,7 +2054,10 @@
             <h1 class="panel-title"><span class="material-symbols-outlined">badge</span> Alumnas &amp; Hojas de Vida Holísticas</h1>
             <p class="panel-subtitle">Consulta expedientes, activa membresías/servicios y deja notas terapéuticas visibles en su portal.</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="loadPlatformOverview()">Actualizar Lista</button>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" onclick="downloadLeadsCsv()">Descargar Leads de la Landing (CSV)</button>
+            <button type="button" class="btn btn-outline" onclick="loadPlatformOverview()">Actualizar Lista</button>
+          </div>
         </div>
 
         <div class="card">
@@ -3418,6 +3421,24 @@
     // =========================================================================
     let selectedAdminUserEmail = '';
     let adminJitsiApi = null;
+
+    async function downloadLeadsCsv() {
+      try {
+        const res = await fetch('/api/admin/leads.csv', { headers: getAdminAuthHeaders() });
+        if (handleAdminUnauthorized(res)) return;
+        if (!res.ok) return showToast('No se pudo exportar los leads');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'leads-landing.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+      } catch (e) {
+        showToast('Error exportando leads');
+      }
+    }
 
     async function loadPlatformOverview() {
       const q = (document.getElementById('platUserSearch')?.value || '').trim();
