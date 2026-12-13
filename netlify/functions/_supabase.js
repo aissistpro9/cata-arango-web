@@ -1112,6 +1112,20 @@ async function saveLandingLead({ fullName, email, phone, source = 'taller', utm 
   return { created: true };
 }
 
+async function markLeadJoinedCommunity(email) {
+  if (!isSupabaseConfigured() || !email) return false;
+  const cleanEmail = String(email).trim().toLowerCase();
+  const res = await sbFetch(`/rest/v1/landing_leads?email=eq.${encodeURIComponent(cleanEmail)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      joined_community: true,
+      joined_community_at: new Date().toISOString()
+    })
+  });
+  return res.ok;
+}
+
 async function listLandingLeads() {
   if (!isSupabaseConfigured()) return [];
   const res = await sbFetch('/rest/v1/landing_leads?order=created_at.desc&limit=5000', { method: 'GET' });
@@ -1120,6 +1134,7 @@ async function listLandingLeads() {
 
 module.exports = {
   saveLandingLead,
+  markLeadJoinedCommunity,
   listLandingLeads,
   COMMUNITY_CHANNELS,
   SERVICE_LABELS,

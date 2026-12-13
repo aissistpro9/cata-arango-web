@@ -17,14 +17,17 @@
   <style>
     :root {
       --gold-primary: #e5c392;
-      --gold-dark: #c99f67;
-      --bg-dark: #12100d;
-      --card-bg: #1a1612;
-      --text-light: #f7ede1;
-      --text-muted: #c4b5a4;
+      --gold-dark: #cfa35e;
+      --bg-dark: #11241a;
+      --bg-top: #234733;
+      --card-bg: #173123;
+      --text-light: #fbf7ef;
+      --text-muted: #c8d6cd;
     }
     body {
-      background: var(--bg-dark);
+      background:
+        radial-gradient(960px 460px at 50% -10%, rgba(229,195,146,0.20), transparent 70%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-dark) 55%, #0c1a12 100%);
       color: var(--text-light);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
@@ -32,12 +35,12 @@
       margin: 0;
     }
     .landing-header {
-      padding: 1.5rem 2rem;
+      padding: 1.1rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(229, 195, 146, 0.15);
-      background: rgba(18, 16, 13, 0.85);
+      border-bottom: 1px solid rgba(229, 195, 146, 0.22);
+      background: rgba(17, 36, 26, 0.92);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;

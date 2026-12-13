@@ -786,6 +786,19 @@ app.post('/api/leads', leadRateLimiter, async (req, res) => {
   }
 });
 
+// Registro de píxel / clic al entrar a la comunidad (permite saber quién dio el paso final)
+app.post('/api/leads/community-click', leadRateLimiter, async (req, res) => {
+  try {
+    const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+    if (security.isValidEmail(email)) {
+      await supabase.markLeadJoinedCommunity(email);
+    }
+    return res.json({ success: true });
+  } catch (err) {
+    return res.json({ success: false });
+  }
+});
+
 app.get('/api/admin/leads.csv', requireAdminAuth, async (req, res) => {
   try {
     const leads = await supabase.listLandingLeads();
@@ -794,10 +807,10 @@ app.get('/api/admin/leads.csv', requireAdminAuth, async (req, res) => {
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
       return `"${s}"`;
     };
-    const rows = [['Fecha', 'Nombre', 'Correo', 'WhatsApp', 'Fuente', 'UTM', 'Registros'].map(safe).join(',')];
+    const rows = [['Fecha', 'Nombre', 'Correo', 'WhatsApp', 'EntroComunidad', 'FechaComunidad', 'Fuente', 'UTM', 'Registros'].map(safe).join(',')];
     for (const l of leads) {
       rows.push([
-        l.created_at, l.full_name, l.email, l.phone, l.source, JSON.stringify(l.utm || {}), l.submissions
+        l.created_at, l.full_name, l.email, l.phone, l.joined_community ? 'SI' : 'NO', l.joined_community_at || '', l.source, JSON.stringify(l.utm || {}), l.submissions
       ].map(safe).join(','));
     }
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');

@@ -836,6 +836,9 @@
         <li><a href="#" onclick="switchTab('landing3')">
           <span class="material-symbols-outlined">web</span> Landing 3 (Despertar)
         </a></li>
+        <li><a href="#" onclick="switchTab('landing4')">
+          <span class="material-symbols-outlined">rocket_launch</span> Landing 4 (Embudo Comunidad)
+        </a></li>
       </ul>
 
       <div class="sidebar-section-title">Plataforma &amp; Comunidad (Software)</div>
@@ -889,6 +892,7 @@
             <option value="landing1">🌐 Landing 1 (Regreso a Ti)</option>
             <option value="landing2">🌐 Landing 2 (Escritura)</option>
             <option value="landing3">🌐 Landing 3 (Despertar)</option>
+            <option value="landing4">🚀 Landing 4 (Embudo Comunidad)</option>
           </optgroup>
           <optgroup label="Plataforma & Comunidad (Software)">
             <option value="alumnas">👩‍🎓 Alumnas & Hojas de Vida</option>
@@ -1971,6 +1975,77 @@
         <div id="landing-editor-3" class="landing-editor-box"></div>
       </section>
 
+      <section id="tab-landing4" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">rocket_launch</span> Landing 4: Embudo Comunidad (/taller)</h1>
+            <p class="panel-subtitle">URL pública aislada: <code>/taller</code> · Video ojos verdes + Formulario de captura + Paso final a Comunidad + Meta Pixel.</p>
+          </div>
+          <a href="/taller" target="_blank" class="panel-page-link">
+            <span>Abrir /taller en vivo</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span>
+          </a>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">edit_note</span> Textos, Video, Comunidad y Píxel</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label"><span>Distintivo Superior</span></label>
+              <input type="text" class="form-control" id="l4-badge" value="Video Especial de Catalina Arango">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Meta Pixel ID (opcional para Facebook/IG Ads)</span></label>
+              <input type="text" class="form-control" id="l4-metaPixelId" placeholder="Ej: 123456789012345">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Titular Principal</span></label>
+            <input type="text" class="form-control" id="l4-headline" value="Para que ingreses a nuestra comunidad y adquieras todos los beneficios que tiene Cata para ti">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Subtítulo</span></label>
+            <textarea class="form-control" id="l4-desc" rows="2">Mira el video completo y déjanos tus datos abajo para desbloquear tu acceso a la comunidad, el Escáner de Patrones y tus regalos de miembro fundador.</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Mensaje encima del formulario (después del video)</span></label>
+            <input type="text" class="form-control" id="l4-formPrompt" value="Para que ingreses a nuestra comunidad y adquieras todos los beneficios que tiene Cata para ti, primero déjanos estos datos">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Texto del último paso (después de enviar datos)</span></label>
+            <textarea class="form-control" id="l4-successCopy" rows="2">Al ingresar a la comunidad, allí te estarán esperando varios beneficios, herramientas y regalos que tiene Cata para ti — incluido el Escáner de Patrones para que descubras qué te frena y desde dónde te estás moviendo hoy.</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label"><span>Enlace de la Comunidad (WhatsApp o grupo destino)</span></label>
+              <input type="url" class="form-control" id="l4-communityUrl" value="https://chat.whatsapp.com/GJceVBybSww4jmpqSjcwbi?s=cl&p=i&iam=2">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Ruta o URL del Video</span></label>
+              <input type="text" class="form-control" id="l4-videoUrl" value="assets/videos/cata_arango_landing_ojos_verde.mp4">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label"><span>Color Fondo Superior</span></label>
+              <input type="color" class="form-control" id="l4-bgTop" value="#1f3d2b" style="height:44px; padding:0.2rem;">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Color Fondo Inferior</span></label>
+              <input type="color" class="form-control" id="l4-bgBottom" value="#0f2116" style="height:44px; padding:0.2rem;">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Color Acento Dorado</span></label>
+              <input type="color" class="form-control" id="l4-accent" value="#e5c392" style="height:44px; padding:0.2rem;">
+            </div>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn btn-primary" onclick="saveLanding4()">Guardar Landing 4 en el Servidor</button>
+            <button type="button" class="btn btn-gold" onclick="downloadLeadsCsv()">Descargar Leads (CSV con Píxel Comunidad)</button>
+          </div>
+        </div>
+      </section>
+
       <!-- ===================================================================
            TAB 13: CONFIGURACIÓN GLOBAL
            =================================================================== -->
@@ -2399,6 +2474,9 @@
 
       if (['alumnas', 'recursos', 'videollamadas', 'forocomunidad'].includes(tabId)) {
         loadPlatformOverview();
+      }
+      if (tabId === 'landing4') {
+        loadLanding4FromServer();
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3421,6 +3499,56 @@
     // =========================================================================
     let selectedAdminUserEmail = '';
     let adminJitsiApi = null;
+
+    function getLanding4Data() {
+      const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+      return {
+        badge: g('l4-badge'),
+        metaPixelId: g('l4-metaPixelId'),
+        headline: g('l4-headline'),
+        desc: g('l4-desc'),
+        formPrompt: g('l4-formPrompt'),
+        successCopy: g('l4-successCopy'),
+        communityUrl: g('l4-communityUrl'),
+        videoUrl: g('l4-videoUrl') || 'assets/videos/cata_arango_landing_ojos_verde.mp4',
+        bgTop: g('l4-bgTop') || '#1f3d2b',
+        bgBottom: g('l4-bgBottom') || '#0f2116',
+        accent: g('l4-accent') || '#e5c392'
+      };
+    }
+
+    async function loadLanding4FromServer() {
+      try {
+        const res = await fetch('/api/cms', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const l4 = data && data.landings && data.landings.landing4;
+        if (!l4) return;
+        const set = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+        set('l4-badge', l4.badge);
+        set('l4-metaPixelId', l4.metaPixelId);
+        set('l4-headline', l4.headline);
+        set('l4-desc', l4.desc);
+        set('l4-formPrompt', l4.formPrompt);
+        set('l4-successCopy', l4.successCopy);
+        set('l4-communityUrl', l4.communityUrl);
+        set('l4-videoUrl', l4.videoUrl);
+        set('l4-bgTop', l4.bgTop);
+        set('l4-bgBottom', l4.bgBottom);
+        set('l4-accent', l4.accent);
+      } catch (e) {}
+    }
+
+    async function saveLanding4() {
+      const l4 = getLanding4Data();
+      const res = await fetch('/api/cms', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ landingKey: 'landing4', landing: l4 })
+      });
+      if (handleAdminUnauthorized(res)) return;
+      if (res.ok) showToast('✦ Landing 4 (/taller) guardada y publicada');
+    }
 
     async function downloadLeadsCsv() {
       try {
