@@ -1,0 +1,145 @@
+/* ==========================================================================
+   ESTILO OFICIAL DE LANZAMIENTO (IDÉNTICO A /taller)
+   Verde esmeralda profundo + Oro cálido + Tarjetas crema/blancas de alto contraste
+   ========================================================================== */
+:root {
+  --launch-bg-top: #1f3d2b;
+  --launch-bg-bottom: #0f2116;
+  --launch-gold: #e5c392;
+  --launch-gold-strong: #cfa35e;
+  --launch-cream: #fbf7ef;
+  --launch-sand: #f1e8d8;
+  --launch-ink: #222c26;
+}
+
+body {
+  background: var(--launch-cream) !important;
+  color: var(--launch-ink) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+}
+
+.landing-header {
+  background: var(--launch-bg-bottom) !important;
+  border-bottom: 1px solid rgba(229, 195, 146, 0.24) !important;
+  justify-content: center !important;
+  padding: 0.85rem 1.25rem !important;
+}
+
+.landing-header > a.btn,
+.landing-header > a.btn-outline {
+  display: none !important;
+}
+
+.landing-hero {
+  background:
+    radial-gradient(960px 480px at 50% -10%, rgba(229, 195, 146, 0.22), transparent 70%),
+    linear-gradient(180deg, var(--launch-bg-top) 0%, var(--launch-bg-bottom) 100%) !important;
+  color: #ffffff !important;
+  padding: clamp(2.5rem, 5vw, 4rem) 1.25rem 3.5rem !important;
+}
+
+.landing-badge {
+  background: rgba(229, 195, 146, 0.14) !important;
+  border: 1px solid rgba(229, 195, 146, 0.45) !important;
+  color: var(--launch-gold) !important;
+}
+
+.landing-h1 {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.landing-lead {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.landing-portrait-img {
+  border: 2px solid rgba(229, 195, 146, 0.5) !important;
+  box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Tarjeta principal de oferta/precio estilo /taller (blanca con borde dorado) */
+.landing-price-box {
+  background: #ffffff !important;
+  color: var(--launch-ink) !important;
+  border: 2px solid var(--launch-gold) !important;
+  box-shadow: 0 32px 70px -24px rgba(0, 0, 0, 0.62) !important;
+}
+
+.landing-price-val {
+  color: var(--launch-bg-top) !important;
+}
+
+.landing-price-secondary {
+  color: #614d38 !important;
+}
+
+.landing-price-sub {
+  color: #47524a !important;
+}
+
+.landing-offer-bonus-box {
+  background: var(--launch-cream) !important;
+  border: 1.5px dashed var(--launch-gold-strong) !important;
+  color: var(--launch-ink) !important;
+}
+
+.landing-offer-bonus-box p,
+.landing-offer-bonus-box strong,
+.landing-price-box p {
+  color: #36423a !important;
+}
+
+.landing-cta-btn {
+  background: linear-gradient(135deg, #f2d9ad 0%, var(--launch-gold-strong) 100%) !important;
+  color: #241807 !important;
+  box-shadow: 0 12px 28px -8px rgba(207, 163, 94, 0.78) !important;
+}
+
+/* Tarjetas de beneficios sobre fondo crema, idénticas a /taller */
+.landing-grid-features {
+  margin-top: 3.25rem !important;
+  margin-bottom: 3.25rem !important;
+}
+
+.landing-feature-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(94, 74, 53, 0.16) !important;
+  box-shadow: 0 12px 28px -16px rgba(34, 44, 38, 0.35) !important;
+}
+
+.landing-feature-card .material-symbols-outlined {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, var(--launch-bg-top), #3a6f4d) !important;
+  color: var(--launch-gold) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 24px !important;
+}
+
+.landing-feature-card h3 {
+  color: var(--launch-bg-top) !important;
+}
+
+.landing-feature-card p {
+  color: #47524a !important;
+}
+
+.landing-testimonial-wrap {
+  background: var(--launch-bg-bottom) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(229, 195, 146, 0.4) !important;
+  box-shadow: 0 24px 54px -22px rgba(15, 33, 22, 0.55) !important;
+}
+
+.landing-testimonial-wrap p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+footer {
+  background: #0a170f !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+}
