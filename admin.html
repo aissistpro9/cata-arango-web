@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="cata-admin-panel" content="true">
   <title>Panel de Autogestión Integral · Cata Arango</title>
   <link rel="icon" type="image/png" href="assets/images/ISOTIPO_LOGO_OFICIAL-removebg.png">
 
@@ -843,6 +844,15 @@
 
       <div class="sidebar-section-title">Plataforma &amp; Comunidad (Software)</div>
       <ul class="sidebar-nav">
+        <li><a href="#" onclick="switchTab('operaciones')">
+          <span class="material-symbols-outlined">event_note</span> Operaciones &amp; Agenda
+        </a></li>
+        <li><a href="#" onclick="switchTab('metricas')">
+          <span class="material-symbols-outlined">monitoring</span> Panel de Métricas
+        </a></li>
+        <li><a href="#" onclick="switchTab('bancoia')">
+          <span class="material-symbols-outlined">auto_awesome</span> Banco 120 Guías IA
+        </a></li>
         <li><a href="#" onclick="switchTab('alumnas')">
           <span class="material-symbols-outlined">badge</span> Alumnas &amp; Hojas de Vida
         </a></li>
@@ -895,6 +905,9 @@
             <option value="landing4">🚀 Landing 4 (Embudo Comunidad)</option>
           </optgroup>
           <optgroup label="Plataforma & Comunidad (Software)">
+            <option value="operaciones">📋 Operaciones & Agenda Cata</option>
+            <option value="metricas">📊 Panel de Métricas</option>
+            <option value="bancoia">✨ Banco 120 Guías IA</option>
             <option value="alumnas">👩‍🎓 Alumnas & Hojas de Vida</option>
             <option value="recursos">☁️ Subir Recursos</option>
             <option value="videollamadas">🎥 Salas de Videollamada</option>
@@ -2117,6 +2130,135 @@
               <span>Guardar Estado del Agente</span>
             </button>
           </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.35rem 0;">
+          <h3 style="font-size:0.96rem; margin-bottom:0.5rem;">Entrenamiento Oficial de ALMA (Base de Conocimiento Actualizada)</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Sincroniza el Prompt Oficial con todos los precios actualizados, regla del Quiz exclusivo para pagos, salas integradas y servicios 1 a 1.
+          </p>
+          <div class="form-group">
+            <label class="form-label"><span>Mensaje Inicial de ALMA</span></label>
+            <input type="text" class="form-control" id="almaFirstMessageEditor" value="">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>System Prompt / Conocimiento Oficial</span></label>
+            <textarea class="form-control" id="almaPromptEditor" rows="8" style="font-size:0.82rem;"></textarea>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-gold" onclick="retrainAlmaAdmin()">Guardar y Reentrenar ALMA</button>
+            <span id="almaRetrainStatus" style="font-size:0.84rem; font-weight:600;"></span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <h2 class="card-title" style="margin:0;"><span class="material-symbols-outlined">dns</span> Estado de Conexiones e Infraestructura</h2>
+            <button type="button" class="btn btn-outline" style="padding:0.4rem 0.85rem; font-size:0.82rem;" onclick="loadSystemStatusAdmin()">Verificar Ahora</button>
+          </div>
+          <div id="systemStatusBox">Verificando conexiones...</div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           OPERACIONES DE CATA, MÉTRICAS & BANCO DE 120 GUÍAS IA
+           =================================================================== -->
+      <section id="tab-operaciones" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">event_note</span> Operaciones, Agenda &amp; Alumnas Activas</h1>
+            <p class="panel-subtitle">Lo que falta hacer hoy/semana/mes, quiénes pagaron, miembros por comunidad y recordatorios automáticos.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="loadOperationsAndMetrics()">Actualizar Tablero</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">checklist</span> Qué Falta Hacer (Alertas Automáticas)</h2>
+          <div id="opsPendingChecklist">Cargando pendientes...</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">calendar_today</span> Agenda Diaria, Semanal y Mensual</h2>
+          <form onsubmit="createAdminTaskItem(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1.15rem;">
+            <input type="text" id="taskTitle" class="form-control" placeholder="Ej: Enviar audio semanal Memoria Sagrada *" required>
+            <select id="taskScope" class="form-control">
+              <option value="diario">Hoy (Diario)</option>
+              <option value="semanal" selected>Esta Semana (Semanal)</option>
+              <option value="mensual">Este Mes (Mensual)</option>
+            </select>
+            <input type="date" id="taskDueDate" class="form-control">
+            <input type="text" id="taskDueTime" class="form-control" placeholder="Hora ej: 19:00">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">+ Agregar Tarea</button>
+          </form>
+          <div id="opsTasksAgendaList">Cargando agenda...</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <h2 class="card-title" style="margin:0;"><span class="material-symbols-outlined">notifications_active</span> Alumnas Inactivas (+7 días sin práctica)</h2>
+            <button type="button" class="btn btn-gold" onclick="remindInactiveStudents('')">Enviar Recordatorio a Todas (SMTP)</button>
+          </div>
+          <div id="opsInactiveStudentsList">Verificando actividad...</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">payments</span> Quiénes Pagaron y Miembros por Comunidad / Mentoría</h2>
+          <div id="opsRosterAndPayments">Cargando registros...</div>
+        </div>
+      </section>
+
+      <section id="tab-metricas" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">monitoring</span> Panel de Métricas del Ecosistema</h1>
+            <p class="panel-subtitle">Ingresos USD/COP, renovaciones mensuales, comunidad web, embudo /taller y arquetipos predominantes.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="loadOperationsAndMetrics()">Actualizar Métricas</button>
+        </div>
+        <div id="metricsKpisGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.5rem;"></div>
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">pie_chart</span> Distribución de Arquetipos &amp; Participación en Comunidad</h2>
+          <div id="metricsBreakdownBox">Cargando métricas...</div>
+        </div>
+      </section>
+
+      <section id="tab-bancoia" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><span class="material-symbols-outlined">auto_awesome</span> Banco de 120+ Guías Terapéuticas IA</h1>
+            <p class="panel-subtitle">30 guías listas por cada arquetipo (Niño Interior, Víctima, Saboteador, Complaciente). Crea nuevas con IA o asígnalas con 1 clic.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="loadArchetypeTemplatesAdmin()">Actualizar Banco</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="material-symbols-outlined">psychology_alt</span> Generar Nueva Guía con IA</h2>
+          <form onsubmit="generateAiTemplateAdmin(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.75rem;">
+            <select id="aiGenArch" class="form-control">
+              <option value="nino">Niño / Niña Interior</option>
+              <option value="victima">La Víctima</option>
+              <option value="saboteador">El Saboteador</option>
+              <option value="complaciente">El Complaciente</option>
+            </select>
+            <input type="text" id="aiGenHint" class="form-control" placeholder="Tema ej: Sanando miedo al rechazo laboral">
+            <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.86rem;">
+              <input type="checkbox" id="aiGenActivate"> Activar de inmediato este mes
+            </label>
+            <button type="submit" class="btn btn-gold">✨ Generar Guía IA</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <h2 class="card-title" style="margin:0;"><span class="material-symbols-outlined">library_books</span> Guías Disponibles</h2>
+            <select id="aiBankFilter" class="form-control" style="width:auto;" onchange="loadArchetypeTemplatesAdmin()">
+              <option value="">Todos los Arquetipos (120+)</option>
+              <option value="nino">Niño Interior</option>
+              <option value="victima">La Víctima</option>
+              <option value="saboteador">El Saboteador</option>
+              <option value="complaciente">El Complaciente</option>
+            </select>
+          </div>
+          <div id="aiBankList">Cargando banco de guías...</div>
         </div>
       </section>
 
@@ -2174,6 +2316,42 @@
             <textarea id="platNoteText" class="form-control" rows="3" placeholder="Recomendación, ejercicio o seguimiento después de la sesión..."></textarea>
           </div>
           <button type="button" class="btn btn-gold" onclick="sendClinicalNoteToSelectedUser()">Guardar Nota en su Portal</button>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;">
+          <h3 style="font-size:0.95rem; margin-bottom:0.75rem;">Seguimiento 1 a 1 &amp; Árbol Genealógico</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label"><span>Sesiones Completadas</span></label>
+              <input type="number" id="admMentDone" class="form-control" min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Sesiones Totales del Proceso</span></label>
+              <input type="number" id="admMentTotal" class="form-control" min="1" value="12">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label"><span>Linaje Femenino</span></label>
+              <textarea id="admFemaleLineage" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Linaje Masculino</span></label>
+              <textarea id="admMaleLineage" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Patrón Raíz Identificado</span></label>
+            <input type="text" id="admRootPattern" class="form-control" placeholder="Ej: Lealtad invisible de sacrificio materno">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveAdminMentorshipProgress()">Actualizar Proceso 1 a 1</button>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;">
+          <h3 style="font-size:0.95rem; margin-bottom:0.75rem;">Buzón Prioritario VIP 1 a 1 (Texto / Audios)</h3>
+          <div id="admVipMessagesList" style="max-height:240px; overflow-y:auto; margin-bottom:0.75rem;"></div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <input type="text" id="admVipReplyText" class="form-control" placeholder="Responder a la alumna VIP..." style="flex:1; min-width:220px;">
+            <button type="button" class="btn btn-gold" onclick="sendAdminVipReply()">Enviar Respuesta VIP</button>
+          </div>
         </div>
       </section>
 
@@ -2230,7 +2408,7 @@
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label"><span>Subir Archivo a la Nube (PDF, MP3, MP4, Imagen máx. 25 MB)</span></label>
+                <label class="form-label"><span>Subir Archivo a la Nube (PDF, MP3, MP4/WebM, Imagen máx. 50 MB)</span></label>
                 <input type="file" id="resFileInput" class="form-control" onchange="uploadPlatformResourceFile(this)">
                 <small id="resUploadStatus" style="color:var(--gold-light); display:block; margin-top:0.35rem;"></small>
               </div>
@@ -2475,6 +2653,16 @@
       if (['alumnas', 'recursos', 'videollamadas', 'forocomunidad'].includes(tabId)) {
         loadPlatformOverview();
       }
+      if (['operaciones', 'metricas'].includes(tabId)) {
+        loadOperationsAndMetrics();
+      }
+      if (tabId === 'bancoia') {
+        loadArchetypeTemplatesAdmin();
+      }
+      if (tabId === 'global') {
+        initAlmaEditorDefaults();
+        loadSystemStatusAdmin();
+      }
       if (tabId === 'landing4') {
         loadLanding4FromServer();
       }
@@ -2552,7 +2740,7 @@
       if (box) {
         box.style.background = bgColor;
         box.style.color = textColor;
-        box.innerHTML = `${emoji} &nbsp; ${text} &nbsp; <span style="text-decoration: underline;">${ctaText}</span>`;
+        box.innerHTML = `${escAdminHtml(emoji)} &nbsp; ${escAdminHtml(text)} &nbsp; <span style="text-decoration: underline;">${escAdminHtml(ctaText)}</span>`;
         box.style.opacity = active ? '1' : '0.4';
       }
     }
@@ -2761,22 +2949,22 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label"><span>Título de la Pestaña (SEO)</span></label>
-                <input type="text" class="form-control" id="l${num}-title" value="${saved.title || def.title}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-title" value="${escAdminHtml(saved.title || def.title)}" oninput="markDirty()">
               </div>
               <div class="form-group">
                 <label class="form-label"><span>Etiqueta Superior / Categoría (Badge)</span></label>
-                <input type="text" class="form-control" id="l${num}-badgeText" value="${saved.badge || def.badge}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-badgeText" value="${escAdminHtml(saved.badge || def.badge)}" oninput="markDirty()">
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label"><span>Titular Principal (H1)</span></label>
-              <input type="text" class="form-control" id="l${num}-headline" value="${saved.headline || def.headline}" oninput="markDirty()">
+              <input type="text" class="form-control" id="l${num}-headline" value="${escAdminHtml(saved.headline || def.headline)}" oninput="markDirty()">
             </div>
 
             <div class="form-group">
               <label class="form-label"><span>Propuesta de Valor / Descripción</span></label>
-              <textarea class="form-control" id="l${num}-desc" rows="3" oninput="markDirty()">${saved.desc || def.desc}</textarea>
+              <textarea class="form-control" id="l${num}-desc" rows="3" oninput="markDirty()">${escAdminHtml(saved.desc || def.desc)}</textarea>
             </div>
 
             <!-- 3. FOTOGRAFÍA DE CATA / IMAGEN HERO -->
@@ -2806,7 +2994,7 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label"><span>O ingresa URL personalizada de Imagen</span></label>
-                  <input type="text" class="form-control" id="l${num}-heroImage" value="${heroImg}" oninput="updateLandingPhotoPreview(${num}, this.value); markDirty();">
+                  <input type="text" class="form-control" id="l${num}-heroImage" value="${escAdminHtml(heroImg)}" oninput="updateLandingPhotoPreview(${num}, this.value); markDirty();">
                 </div>
                 <div class="form-group">
                   <label class="form-label"><span>O sube una nueva imagen desde tu equipo (Supabase Storage)</span></label>
@@ -2815,7 +3003,7 @@
               </div>
               <div style="width: 130px; text-align: center;">
                 <label class="form-label"><span>Miniatura</span></label>
-                <img id="l${num}-heroPrev" src="${heroImg}" alt="Preview" style="width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1.5px solid rgba(229,195,146,0.3); background: #12100d; display: block;">
+                <img id="l${num}-heroPrev" src="${escAdminHtml(heroImg)}" alt="Preview" style="width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1.5px solid rgba(229,195,146,0.3); background: #12100d; display: block;">
               </div>
             </div>
 
@@ -2838,43 +3026,43 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label"><span>Etiqueta del Bloque de Oferta</span></label>
-                <input type="text" class="form-control" id="l${num}-offerBadge" value="${saved.offerBadge || def.offerBadge || 'OFERTA ESPECIAL'}" placeholder="ej: OFERTA ESPECIAL" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-offerBadge" value="${escAdminHtml(saved.offerBadge || def.offerBadge || 'OFERTA ESPECIAL')}" placeholder="ej: OFERTA ESPECIAL" oninput="markDirty()">
               </div>
               <div class="form-group">
                 <label class="form-label"><span>Título de la Oferta</span></label>
-                <input type="text" class="form-control" id="l${num}-offerTitle" value="${saved.offerTitle || def.offerTitle || 'Oferta de Apertura'}" placeholder="ej: Oferta de Apertura" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-offerTitle" value="${escAdminHtml(saved.offerTitle || def.offerTitle || 'Oferta de Apertura')}" placeholder="ej: Oferta de Apertura" oninput="markDirty()">
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label"><span>Bonos y Regalos Incluidos en la Oferta</span></label>
-              <textarea class="form-control" id="l${num}-offerBonus" rows="2" placeholder="ej: Incluye audio guiado + cuaderno de integración..." oninput="markDirty()">${saved.offerBonus || def.offerBonus || ''}</textarea>
+              <textarea class="form-control" id="l${num}-offerBonus" rows="2" placeholder="ej: Incluye audio guiado + cuaderno de integración..." oninput="markDirty()">${escAdminHtml(saved.offerBonus || def.offerBonus || '')}</textarea>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label"><span>Precio Principal (USD)</span></label>
-                <input type="text" class="form-control" id="l${num}-price" value="${saved.price || def.price}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-price" value="${escAdminHtml(saved.price || def.price)}" oninput="markDirty()">
               </div>
               <div class="form-group">
                 <label class="form-label"><span>Precio Secundario (COP)</span></label>
-                <input type="text" class="form-control" id="l${num}-priceSecondary" value="${saved.priceSecondary || def.priceSecondary || ''}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-priceSecondary" value="${escAdminHtml(saved.priceSecondary || def.priceSecondary || '')}" oninput="markDirty()">
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label"><span>Nota / Detalle debajo del Precio</span></label>
-              <input type="text" class="form-control" id="l${num}-priceNote" value="${saved.priceNote || def.priceNote || ''}" oninput="markDirty()">
+              <input type="text" class="form-control" id="l${num}-priceNote" value="${escAdminHtml(saved.priceNote || def.priceNote || '')}" oninput="markDirty()">
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label"><span>Texto Botón CTA</span></label>
-                <input type="text" class="form-control" id="l${num}-cta" value="${saved.cta || def.cta}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-cta" value="${escAdminHtml(saved.cta || def.cta)}" oninput="markDirty()">
               </div>
               <div class="form-group">
                 <label class="form-label"><span>URL / Destino del Botón</span></label>
-                <input type="text" class="form-control" id="l${num}-ctaUrl" value="${saved.ctaUrl || def.ctaUrl}" oninput="markDirty()">
+                <input type="text" class="form-control" id="l${num}-ctaUrl" value="${escAdminHtml(saved.ctaUrl || def.ctaUrl)}" oninput="markDirty()">
               </div>
             </div>
 
@@ -2938,15 +3126,15 @@
                     <div style="font-weight: 700; color: var(--gold); font-size: 0.85rem; margin-bottom: 0.65rem;">Módulo / Tarjeta ${fIdx + 1}</div>
                     <div class="form-group" style="margin-bottom: 0.65rem;">
                       <label class="form-label" style="font-size: 0.76rem;"><span>Ícono (Material Symbol)</span></label>
-                      <input type="text" class="form-control" id="l${num}-f${fIdx}-icon" value="${f.icon || 'star'}" oninput="markDirty()">
+                      <input type="text" class="form-control" id="l${num}-f${fIdx}-icon" value="${escAdminHtml(f.icon || 'star')}" oninput="markDirty()">
                     </div>
                     <div class="form-group" style="margin-bottom: 0.65rem;">
                       <label class="form-label" style="font-size: 0.76rem;"><span>Título</span></label>
-                      <input type="text" class="form-control" id="l${num}-f${fIdx}-title" value="${f.title || ''}" oninput="markDirty()">
+                      <input type="text" class="form-control" id="l${num}-f${fIdx}-title" value="${escAdminHtml(f.title || '')}" oninput="markDirty()">
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                       <label class="form-label" style="font-size: 0.76rem;"><span>Descripción</span></label>
-                      <textarea class="form-control" id="l${num}-f${fIdx}-desc" rows="2" oninput="markDirty()">${f.desc || ''}</textarea>
+                      <textarea class="form-control" id="l${num}-f${fIdx}-desc" rows="2" oninput="markDirty()">${escAdminHtml(f.desc || '')}</textarea>
                     </div>
                   </div>
                 `;
@@ -3640,6 +3828,25 @@
           <div><strong>Notas Terapéuticas Enviadas:</strong><ul>${notesHtml}</ul></div>
         </div>
       `;
+
+      const mp = (profile.mentorshipProgress && profile.mentorshipProgress[0]) || {};
+      if (document.getElementById('admMentDone')) document.getElementById('admMentDone').value = mp.sessions_completed || 0;
+      if (document.getElementById('admMentTotal')) document.getElementById('admMentTotal').value = mp.sessions_total || 12;
+      if (document.getElementById('admFemaleLineage')) document.getElementById('admFemaleLineage').value = mp.female_lineage_notes || '';
+      if (document.getElementById('admMaleLineage')) document.getElementById('admMaleLineage').value = mp.male_lineage_notes || '';
+      if (document.getElementById('admRootPattern')) document.getElementById('admRootPattern').value = mp.root_pattern || '';
+
+      const vipWrap = document.getElementById('admVipMessagesList');
+      if (vipWrap) {
+        const msgs = profile.vipMessages || [];
+        vipWrap.innerHTML = msgs.length ? msgs.map(m => `
+          <div style="padding:0.55rem 0.75rem; border-radius:8px; margin-bottom:0.4rem; background:${m.sender_role === 'admin' ? 'rgba(229,195,146,0.14)' : 'rgba(78,97,78,0.12)'}; font-size:0.82rem;">
+            <strong>${m.sender_role === 'admin' ? 'Cata Arango' : escAdminHtml(profile.user.fullName || profile.user.email)}:</strong>
+            ${m.message_text ? `<div>${escAdminHtml(m.message_text)}</div>` : ''}
+            ${m.audio_url ? `<audio controls src="${escAdminHtml(m.audio_url)}" style="width:100%; margin-top:0.3rem;"></audio>` : ''}
+          </div>
+        `).join('') : '<p style="font-size:0.82rem; color:var(--text-muted);">Sin mensajes VIP aún.</p>';
+      }
       card.scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -3796,7 +4003,8 @@
             <div style="font-size:0.8rem; color:var(--text-muted);">Scope: ${escAdminHtml(s.service_scope)} · Sala: ${escAdminHtml(s.room_slug)} (${escAdminHtml(s.provider)})</div>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="openAdminLiveHost(decodeURIComponent('${encodeURIComponent(String(s.room_slug || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.title || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.provider || 'embedded'))}'), decodeURIComponent('${encodeURIComponent(String(s.meet_url || ''))}'))">Abrir Aquí</button>
+            <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="openAdminLiveHost(decodeURIComponent('${encodeURIComponent(String(s.room_slug || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.title || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.provider || 'embedded'))}'), decodeURIComponent('${encodeURIComponent(String(s.meet_url || ''))}'), decodeURIComponent('${encodeURIComponent(String(s.id || ''))}'))">Abrir Sala Nativa</button>
+            ${s.recording_url ? `<a href="${escAdminHtml(s.recording_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.35rem 0.75rem; font-size:0.78rem; text-decoration:none;">Ver Grabación</a>` : ''}
             <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="toggleSessionLive(decodeURIComponent('${encodeURIComponent(String(s.id || ''))}'), ${!s.is_live})">${s.is_live ? 'Pausar Vivo' : 'Marcar En Vivo'}</button>
             <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#ff9d94;" onclick="deleteAdminSession(decodeURIComponent('${encodeURIComponent(String(s.id || ''))}'))">Eliminar</button>
           </div>
@@ -3818,7 +4026,7 @@
       loadPlatformOverview();
     }
 
-    function openAdminLiveHost(roomSlug, title, provider, meetUrl) {
+    function openAdminLiveHost(roomSlug, title, provider, meetUrl, sessionId) {
       if (provider === 'google_meet' && meetUrl) {
         window.open(meetUrl, 'CataHostMeet', 'width=980,height=680,noopener,noreferrer');
         return;
@@ -3827,29 +4035,35 @@
       const container = document.getElementById('adminJitsiContainer');
       document.getElementById('adminLiveHostTitle').textContent = 'Anfitriona: ' + title;
       wrap.style.display = 'block';
-      const mount = () => {
-        container.innerHTML = '';
-        if (adminJitsiApi) { try { adminJitsiApi.dispose(); } catch (e) {} }
-        adminJitsiApi = new window.JitsiMeetExternalAPI('meet.ffmuc.net', {
-          roomName: roomSlug,
-          width: '100%',
-          height: '100%',
-          parentNode: container,
-          lang: 'es',
-          userInfo: { displayName: 'Catalina Arango (Guía)' }
+      if (adminJitsiApi) {
+        try { adminJitsiApi.destroy(); } catch (e) {}
+        adminJitsiApi = null;
+      }
+      const token = (typeof getAdminToken === 'function' ? getAdminToken() : '') || localStorage.getItem('cata_admin_token') || sessionStorage.getItem('cata_admin_token') || '';
+      if (window.SacredLiveRoom && typeof window.SacredLiveRoom.mount === 'function') {
+        adminJitsiApi = window.SacredLiveRoom.mount(container, {
+          roomSlug: roomSlug || 'sala-sagrada',
+          title,
+          token,
+          sessionId: sessionId || '',
+          isHost: true,
+          onRecordingUploaded: () => {
+            showToast('✦ Grabación guardada y vinculada a la sala');
+            loadPlatformOverview();
+          },
+          onClose: () => {
+            adminJitsiApi = null;
+            wrap.style.display = 'none';
+          }
         });
-      };
-      if (window.JitsiMeetExternalAPI) mount();
-      else {
-        const s = document.createElement('script');
-        s.src = 'https://meet.ffmuc.net/external_api.js';
-        s.onload = mount;
-        document.head.appendChild(s);
       }
     }
 
     function closeAdminLiveHost() {
-      if (adminJitsiApi) { try { adminJitsiApi.dispose(); } catch (e) {} adminJitsiApi = null; }
+      if (adminJitsiApi) {
+        try { adminJitsiApi.destroy(); } catch (e) {}
+        adminJitsiApi = null;
+      }
       document.getElementById('adminJitsiContainer').innerHTML = '';
       document.getElementById('adminLiveHostWrap').style.display = 'none';
     }
@@ -3944,6 +4158,309 @@
       await fetch('/api/admin/platform/ads/' + encodeURIComponent(id), { method: 'DELETE', headers: getAdminAuthHeaders() });
       loadPlatformOverview();
     }
+
+    async function saveAdminMentorshipProgress() {
+      if (!selectedAdminUserEmail) return;
+      const res = await fetch('/api/admin/platform/mentorship', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          userEmail: selectedAdminUserEmail,
+          serviceId: 'renacer-interno',
+          sessionsCompleted: Number(document.getElementById('admMentDone').value || 0),
+          sessionsTotal: Number(document.getElementById('admMentTotal').value || 12),
+          femaleLineageNotes: document.getElementById('admFemaleLineage').value.trim(),
+          maleLineageNotes: document.getElementById('admMaleLineage').value.trim(),
+          rootPattern: document.getElementById('admRootPattern').value.trim()
+        })
+      });
+      if (res.ok) {
+        showToast('✦ Seguimiento 1 a 1 y Árbol Genealógico actualizados');
+        openAdminUserDetail(selectedAdminUserEmail);
+      }
+    }
+
+    async function sendAdminVipReply() {
+      if (!selectedAdminUserEmail) return;
+      const msg = document.getElementById('admVipReplyText').value.trim();
+      if (!msg) return;
+      const res = await fetch('/api/admin/platform/vip-messages', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ userEmail: selectedAdminUserEmail, messageText: msg })
+      });
+      if (res.ok) {
+        document.getElementById('admVipReplyText').value = '';
+        showToast('✦ Respuesta enviada al Buzón VIP');
+        openAdminUserDetail(selectedAdminUserEmail);
+      }
+    }
+
+    async function loadOperationsAndMetrics() {
+      try {
+        const res = await fetch('/api/admin/platform/operations', { headers: getAdminAuthHeaders() });
+        if (handleAdminUnauthorized(res)) return;
+        const json = await res.json();
+        const data = json.data || {};
+        const m = data.metrics || {};
+
+        const chk = document.getElementById('opsPendingChecklist');
+        if (chk) {
+          const items = data.pendingCheckItems || [];
+          chk.innerHTML = items.length ? items.map(i => `
+            <div style="padding:0.65rem 0.85rem; border-left:4px solid var(--gold); background:rgba(229,195,146,0.09); border-radius:8px; margin-bottom:0.5rem; font-size:0.86rem;">
+              <strong>[${escAdminHtml(i.scope).toUpperCase()}]</strong> ${escAdminHtml(i.label)}
+            </div>
+          `).join('') : '<p style="color:var(--success); font-weight:600;">✓ Todo al día esta semana. Sin alertas críticas pendientes.</p>';
+        }
+
+        const tasksEl = document.getElementById('opsTasksAgendaList');
+        if (tasksEl) {
+          const tasks = data.tasks || [];
+          tasksEl.innerHTML = tasks.length ? tasks.map(t => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem; flex-wrap:wrap;">
+              <div>
+                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--gold); margin-right:0.4rem;">[${escAdminHtml(t.scope)}]</span>
+                <strong style="text-decoration:${t.status === 'completada' ? 'line-through' : 'none'};">${escAdminHtml(t.title)}</strong>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${t.due_date ? escAdminHtml(t.due_date) : 'Sin fecha'}${t.due_time ? ' · ' + escAdminHtml(t.due_time) : ''}</div>
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem;" onclick="toggleAdminTask('${escAdminHtml(t.id)}', '${t.status === 'completada' ? 'pendiente' : 'completada'}')">${t.status === 'completada' ? 'Reabrir' : '✓ Completar'}</button>
+                <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.76rem; color:#ff9d94;" onclick="deleteAdminTaskItem('${escAdminHtml(t.id)}')">Borrar</button>
+              </div>
+            </div>
+          `).join('') : '<p style="color:var(--text-muted);">Aún no hay tareas creadas en tu agenda.</p>';
+        }
+
+        const inactEl = document.getElementById('opsInactiveStudentsList');
+        if (inactEl) {
+          const inact = data.inactiveStudents || [];
+          inactEl.innerHTML = inact.length ? inact.map(s => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; padding:0.55rem 0.75rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.4rem; flex-wrap:wrap;">
+              <div style="font-size:0.84rem;"><strong>${escAdminHtml(s.fullName)}</strong> (${escAdminHtml(s.email)}) · <span style="color:#b42318;">${Number(s.daysInactive)} días sin práctica</span></div>
+              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.75rem;" onclick="remindInactiveStudents(decodeURIComponent('${encodeURIComponent(s.email)}'))">Recordar SMTP</button>
+            </div>
+          `).join('') : '<p style="color:var(--text-muted);">Todas las alumnas pagas han tenido actividad reciente.</p>';
+        }
+
+        const rosterEl = document.getElementById('opsRosterAndPayments');
+        if (rosterEl) {
+          const labels = data.serviceLabels || {};
+          const roster = data.serviceRoster || {};
+          const rosterHtml = Object.entries(roster).filter(([, list]) => list.length > 0).map(([svc, list]) => `
+            <div style="margin-bottom:0.85rem; padding:0.75rem; border:1px solid var(--border); border-radius:10px;">
+              <strong>${escAdminHtml(labels[svc] || svc)} (${list.length} miembro(s)):</strong>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
+                ${list.map(x => `${escAdminHtml(x.fullName)} (${escAdminHtml(x.email)})${x.expiresAt ? ' · vence ' + new Date(x.expiresAt).toLocaleDateString('es-CO') : ''}`).join(' <br> ')}
+              </div>
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);">Sin inscripciones pagas registradas aún.</p>';
+
+          const pays = (data.recentPayments || []).slice(0, 12).map(p => `
+            <div style="font-size:0.8rem; padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <strong>${escAdminHtml(p.status)}</strong> · ${escAdminHtml(p.user_email)} · ${escAdminHtml(p.service_name || p.service_id)} · $${Number(p.amount)} ${escAdminHtml(p.currency)}
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);">Sin pagos recientes.</p>';
+          rosterEl.innerHTML = `<div style="margin-bottom:1rem;">${rosterHtml}</div><h3 style="font-size:0.92rem; margin-bottom:0.4rem;">Últimos Pagos Bold</h3>${pays}`;
+        }
+
+        const kpiGrid = document.getElementById('metricsKpisGrid');
+        if (kpiGrid) {
+          const kpis = [
+            { label: 'Ingresos USD', val: '$' + Number(m.revenueUSD || 0).toLocaleString('en-US') },
+            { label: 'Ingresos COP', val: '$' + Number(m.revenueCOP || 0).toLocaleString('es-CO') },
+            { label: 'Alumnas Pagas Activas', val: m.paidUsersCount || 0 },
+            { label: 'Suscripciones Activas / Por Vencer', val: `${m.activeSubscriptions || 0} / ${m.expiringSoonCount || 0}` },
+            { label: 'Leads /taller (Unidos a Com.)', val: `${m.leadsTotal || 0} (${m.leadsJoined || 0})` },
+            { label: 'Actividad Comunidad (Posts / Resp.)', val: `${m.communityPostsCount || 0} / ${m.communityCommentsCount || 0}` }
+          ];
+          kpiGrid.innerHTML = kpis.map(k => `
+            <div class="card" style="margin-bottom:0; padding:1rem;">
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted);">${escAdminHtml(k.label)}</div>
+              <div style="font-size:1.45rem; font-weight:700; color:var(--primary-dark); margin-top:0.25rem;">${escAdminHtml(k.val)}</div>
+            </div>
+          `).join('');
+        }
+
+        const brk = document.getElementById('metricsBreakdownBox');
+        if (brk) {
+          const ad = m.archetypeDistribution || {};
+          brk.innerHTML = `
+            <p style="font-size:0.86rem; margin-bottom:0.5rem;"><strong>Participantes únicos hablando en Comunidad Web:</strong> ${Number(m.communityParticipantsCount || 0)} · <strong>Salas En Vivo Creadas:</strong> ${Number(m.liveSessionsCount || 0)} · <strong>Ciclos Vencidos Auto-Pausados:</strong> ${Number(m.expiredSubscriptions || 0)}</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem; font-size:0.84rem;">
+              <div style="padding:0.65rem; border:1px solid var(--border); border-radius:8px;">Niño Interior: <strong>${Number(ad.nino || 0)}</strong></div>
+              <div style="padding:0.65rem; border:1px solid var(--border); border-radius:8px;">La Víctima: <strong>${Number(ad.victima || 0)}</strong></div>
+              <div style="padding:0.65rem; border:1px solid var(--border); border-radius:8px;">El Saboteador: <strong>${Number(ad.saboteador || 0)}</strong></div>
+              <div style="padding:0.65rem; border:1px solid var(--border); border-radius:8px;">El Complaciente: <strong>${Number(ad.complaciente || 0)}</strong></div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.warn('Error ops:', err);
+      }
+    }
+
+    async function createAdminTaskItem(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/tasks', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('taskTitle').value.trim(),
+          scope: document.getElementById('taskScope').value,
+          dueDate: document.getElementById('taskDueDate').value || null,
+          dueTime: document.getElementById('taskDueTime').value.trim()
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        showToast('✦ Tarea agregada a tu agenda');
+        loadOperationsAndMetrics();
+      }
+    }
+
+    async function toggleAdminTask(id, nextStatus) {
+      await fetch('/api/admin/platform/tasks/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ status: nextStatus })
+      });
+      loadOperationsAndMetrics();
+    }
+
+    async function deleteAdminTaskItem(id) {
+      await fetch('/api/admin/platform/tasks/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: getAdminAuthHeaders()
+      });
+      loadOperationsAndMetrics();
+    }
+
+    async function remindInactiveStudents(email) {
+      const res = await fetch('/api/admin/platform/operations/remind-inactive', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({ email })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showToast(`✦ ${d.notified || 0} notificada(s), ${d.emailsSent || 0} correo(s) SMTP enviado(s)`);
+      }
+    }
+
+    async function loadArchetypeTemplatesAdmin() {
+      const filter = document.getElementById('aiBankFilter')?.value || '';
+      const res = await fetch('/api/admin/platform/archetype-templates?archetype=' + encodeURIComponent(filter), {
+        headers: getAdminAuthHeaders()
+      });
+      if (handleAdminUnauthorized(res)) return;
+      const d = await res.json();
+      const wrap = document.getElementById('aiBankList');
+      if (!wrap) return;
+      const list = d.templates || [];
+      wrap.innerHTML = list.length ? list.map(t => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.7rem; border:1px solid var(--border); border-radius:10px; margin-bottom:0.45rem; flex-wrap:wrap;">
+          <div style="flex:1; min-width:220px;">
+            <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--secondary);">[${escAdminHtml(t.archetype_key)}] ${t.active ? '· 🟢 ACTIVA ESTE MES' : ''}</span>
+            <div style="font-weight:700; font-size:0.9rem;">${escAdminHtml(t.title)}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${escAdminHtml(t.subtitle || '')}</div>
+          </div>
+          <button type="button" class="btn ${t.active ? 'btn-gold' : 'btn-outline'}" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="activateAiTemplateAdmin('${escAdminHtml(t.id)}')">${t.active ? '✓ Activa' : 'Asignar Activa'}</button>
+        </div>
+      `).join('') : '<p style="color:var(--text-muted);">No hay guías para este filtro.</p>';
+    }
+
+    async function generateAiTemplateAdmin(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/platform/archetype-templates/generate', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          archetypeKey: document.getElementById('aiGenArch').value,
+          themeHint: document.getElementById('aiGenHint').value.trim(),
+          activateNow: document.getElementById('aiGenActivate').checked
+        })
+      });
+      if (res.ok) {
+        document.getElementById('aiGenHint').value = '';
+        showToast('✦ Nueva guía generada con IA en el banco');
+        loadArchetypeTemplatesAdmin();
+      }
+    }
+
+    async function activateAiTemplateAdmin(id) {
+      const res = await fetch('/api/admin/platform/archetype-templates/' + encodeURIComponent(id) + '/activate', {
+        method: 'POST',
+        headers: getAdminAuthHeaders()
+      });
+      if (res.ok) {
+        showToast('✦ Guía asignada como activa para este mes');
+        loadArchetypeTemplatesAdmin();
+      }
+    }
+
+    function initAlmaEditorDefaults() {
+      const pEl = document.getElementById('almaPromptEditor');
+      const fEl = document.getElementById('almaFirstMessageEditor');
+      if (pEl && !pEl.value && window.ALMA_KNOWLEDGE) {
+        pEl.value = window.ALMA_KNOWLEDGE.OFFICIAL_SYSTEM_PROMPT;
+      }
+      if (fEl && !fEl.value && window.ALMA_KNOWLEDGE) {
+        fEl.value = window.ALMA_KNOWLEDGE.CONVERSATION_RULES.firstMessage;
+      }
+    }
+
+    async function retrainAlmaAdmin() {
+      const status = document.getElementById('almaRetrainStatus');
+      status.textContent = 'Sincronizando conocimiento oficial de ALMA...';
+      const res = await fetch('/api/admin/elevenlabs/retrain', {
+        method: 'POST',
+        headers: getAdminAuthHeaders(),
+        body: JSON.stringify({
+          elevenlabsActive: document.getElementById('widget-elevenlabs-active')?.checked !== false,
+          agentId: document.getElementById('widget-elevenlabs-agent-id')?.value.trim(),
+          firstMessage: document.getElementById('almaFirstMessageEditor')?.value.trim(),
+          prompt: document.getElementById('almaPromptEditor')?.value.trim()
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        status.style.color = '#27ae60';
+        status.textContent = d.syncedToElevenLabsApi
+          ? '✓ Contexto guardado en la web y sincronizado con ElevenLabs API.'
+          : (d.missingApiKey
+            ? '✓ Contexto guardado e inyectado en la web. Nota: ELEVENLABS_API_KEY no está configurada en servidor para push automático al dashboard de ElevenLabs.'
+            : '✓ Guardado en la web (ElevenLabs API reportó: ' + (d.apiError || 'revisar clave') + ').');
+      } else {
+        status.style.color = '#c0392b';
+        status.textContent = d.error || 'Error actualizando ALMA.';
+      }
+    }
+
+    async function loadSystemStatusAdmin() {
+      const box = document.getElementById('systemStatusBox');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/system-status', { headers: getAdminAuthHeaders() });
+        const d = await res.json();
+        const c = (d && d.connections) || {};
+        const badge = (ok, label) => `<span style="padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:700; background:${ok ? '#e8f5e9' : '#fdecea'}; color:${ok ? '#27ae60' : '#c0392b'};">${escAdminHtml(label)}</span>`;
+        box.innerHTML = `
+          <div style="display:grid; gap:0.5rem; font-size:0.86rem;">
+            <div><strong>SMTP Gmail (Envío OTP / Avisos):</strong> ${badge(c.smtp?.ok, c.smtp?.ok ? 'CONECTADO (' + (c.smtp.user || '') + ')' : 'ERROR / PENDIENTE (' + (c.smtp?.error || '') + ')')}</div>
+            <div><strong>Supabase DB &amp; Storage:</strong> ${badge(c.supabase?.configured, c.supabase?.configured ? 'ACTIVO' : 'NO CONFIGURADO')}</div>
+            <div><strong>Pasarela Bold:</strong> ${badge(c.bold?.configured, c.bold?.configured ? 'ACTIVA' : 'FALTA CLAVE')}</div>
+            <div><strong>Google OAuth (Login):</strong> ${badge(c.googleOAuth?.clientIdConfigured && c.googleOAuth?.clientSecretConfigured, c.googleOAuth?.clientIdConfigured ? 'CONFIGURADO' : 'PENDIENTE')}</div>
+            <div><strong>ElevenLabs API Key (Sync remoto):</strong> ${badge(c.elevenlabs?.apiKeyConfigured, c.elevenlabs?.apiKeyConfigured ? 'CONECTADA' : 'OPCIONAL NO DEFINIDA (Usa runtime web)')}</div>
+            <div><strong>Salas WebRTC Nativas:</strong> ${badge(c.webrtcLiveRooms?.active, 'ACTIVAS SIN IFRAME')}</div>
+          </div>
+        `;
+      } catch (_) {
+        box.textContent = 'No se pudo consultar el estado.';
+      }
+    }
   </script>
+  <script src="assets/js/alma-knowledge.js"></script>
+  <script src="assets/js/sacred-live-room.js"></script>
 </body>
 </html>

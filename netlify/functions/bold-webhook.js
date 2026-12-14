@@ -9,6 +9,7 @@ const path = require('node:path');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { loadLocalEnv } = require('./_security');
 const supabase = require('./_supabase');
+const mailer = require('./_mailer');
 
 loadLocalEnv();
 
@@ -84,7 +85,7 @@ exports.handler = async (event) => {
       const payment = await supabase.getPaymentByOrderId(reference);
       await supabase.updatePaymentOrderStatus(reference, 'APPROVED');
       if (payment && payment.user_email && payment.service_id) {
-        await supabase.upsertEnrollment({
+        const enrollment = await supabase.upsertEnrollment({
           userEmail: payment.user_email,
           serviceId: payment.service_id,
           serviceName: payment.service_name || '',
@@ -92,6 +93,21 @@ exports.handler = async (event) => {
           source: 'bold',
           notes: `Activado automáticamente vía Bold (${reference})`
         });
+        await supabase.createNotification({
+          userEmail: payment.user_email,
+          type: 'subscription_activated',
+          title: `Acceso activado · ${payment.service_name || payment.service_id}`,
+          message: 'Tu pago fue confirmado y tus accesos ya están activos en Mi Espacio Holístico.',
+          linkUrl: '/mi-espacio'
+        }).catch(() => {});
+        const userObj = await supabase.findUserByEmail(payment.user_email).catch(() => null);
+        await mailer.sendSubscriptionNoticeEmail({
+          to: payment.user_email,
+          userName: userObj ? userObj.full_name : '',
+          serviceName: payment.service_name || payment.service_id,
+          type: 'activated',
+          expiresAt: enrollment ? enrollment.expires_at : null
+        }).catch(() => {});
       }
     } else if (eventType === 'SALE_REJECTED') {
       await supabase.updatePaymentOrderStatus(reference, 'REJECTED');

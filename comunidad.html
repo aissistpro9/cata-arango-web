@@ -43,6 +43,7 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
+        <a href="/mi-espacio" class="btn btn-login-pill">Iniciar Sesión</a>
         <a href="/contacto" class="btn btn-primary header-cta">Inicia tu Sanación</a>
         
         <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Abrir menú" onclick="toggleMobileMenu()">
@@ -61,7 +62,7 @@
     <a href="/mentorias" class="nav-link" onclick="toggleMobileMenu()">Mentorías y Cursos</a>
     <a href="/comunidad" class="nav-link active" onclick="toggleMobileMenu()">Comunidad</a>
     <a href="/contacto" class="nav-link" onclick="toggleMobileMenu()">Contacto & FAQ</a>
-    <a href="/mi-espacio" class="nav-link" onclick="toggleMobileMenu()" style="color: var(--primary); font-weight: 600;">Mi Espacio Holístico</a>
+    <a href="/mi-espacio" class="nav-link" onclick="toggleMobileMenu()" style="color: var(--primary); font-weight: 700;">Iniciar Sesión · Mi Espacio</a>
     <div style="margin-top: 0.5rem;">
       <a href="/contacto" class="btn btn-primary" style="width: 100%;">Inicia tu Sanación</a>
     </div>
@@ -340,7 +341,7 @@
                 </li>
                 <li style="display: flex; align-items: flex-start; gap: 0.55rem;">
                   <span class="material-symbols-outlined" style="color: var(--secondary); font-size: 18px; margin-top: 2px;">check_circle</span>
-                  <span><strong>3. Quiz identificador de arquetipo</strong> (<a href="/quiz-arquetipos" style="color: var(--secondary); font-weight: 700; text-decoration: underline;">Realizar Quiz de Arquetipos aquí →</a>)</span>
+                  <span><strong>3. Quiz identificador de arquetipo</strong> (habilitado dentro de Mi Espacio al inscribirte)</span>
                 </li>
               </ul>
               <div style="background: rgba(167, 127, 96, 0.12); border-left: 3px solid var(--secondary); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; color: var(--on-surface);">
@@ -448,7 +449,6 @@
             <li><a href="/sobre-mi" style="color: rgba(255, 249, 232, 0.88); text-decoration: none;">Sobre Mí</a></li>
             <li><a href="/mentorias" style="color: rgba(255, 249, 232, 0.88); text-decoration: none;">Mentorías y Cursos</a></li>
             <li><a href="/comunidad" style="color: #e5c392; font-weight: 600; text-decoration: none;">Comunidad</a></li>
-            <li><a href="/quiz-arquetipos" style="color: rgba(255, 249, 232, 0.88); text-decoration: none;">Quiz de Arquetipos</a></li>
             <li><a href="/mi-espacio" style="color: #f7d598; font-weight: 600; text-decoration: none;">Mi Espacio Holístico</a></li>
             <li><a href="/contacto" style="color: rgba(255, 249, 232, 0.88); text-decoration: none;">Contacto & FAQ</a></li>
           </ul>
@@ -496,6 +496,7 @@
   <script src="assets/js/nature-sound.js" defer></script>
 
   <!-- CMS Runtime · Sincronización en Tiempo Real -->
+  <script src="assets/js/alma-knowledge.js"></script>
   <script src="assets/js/cms-runtime.js?v=3.0" defer></script>
 
 </body>

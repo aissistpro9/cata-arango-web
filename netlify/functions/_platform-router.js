@@ -10,6 +10,9 @@ const express = require('express');
 const crypto = require('node:crypto');
 const supabase = require('./_supabase');
 const security = require('./_security');
+const mailer = require('./_mailer');
+const aiBank = require('../../assets/js/archetype-ai-bank');
+const almaKnowledge = require('../../assets/js/alma-knowledge');
 
 function signOAuthState(payloadObj, secret) {
   const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
@@ -75,18 +78,19 @@ function createPlatformRouter({
         email: 'catalina@cataarango.com',
         fullName: 'Cata Arango',
         communityRole: 'admin',
+        hasPaidAccess: true,
         allowedChannels: new Set(supabase.COMMUNITY_CHANNELS.map(c => c.slug))
       };
     }
 
     const decoded = verifyUserToken(bearer);
     if (!decoded || !decoded.email) {
-      return { role: 'guest', email: '', allowedChannels: new Set(['anuncios', 'despertar-gratuito']), communityRole: 'guest' };
+      return { role: 'guest', email: '', hasPaidAccess: false, allowedChannels: new Set(['anuncios', 'despertar-gratuito']), communityRole: 'guest' };
     }
 
     const profile = await supabase.getHolisticProfile(decoded.email);
     if (!profile) {
-      return { role: 'guest', email: '', allowedChannels: new Set(['anuncios', 'despertar-gratuito']), communityRole: 'guest' };
+      return { role: 'guest', email: '', hasPaidAccess: false, allowedChannels: new Set(['anuncios', 'despertar-gratuito']), communityRole: 'guest' };
     }
 
     return {
@@ -94,6 +98,7 @@ function createPlatformRouter({
       email: profile.user.email,
       fullName: profile.user.fullName || profile.user.username || profile.user.email.split('@')[0],
       communityRole: profile.entitlements.communityRole,
+      hasPaidAccess: Boolean(profile.entitlements.hasPaidAccess),
       allowedChannels: new Set(profile.entitlements.allowedChannels)
     };
   }
@@ -294,6 +299,156 @@ function createPlatformRouter({
   router.delete('/me/journal/:id', requireUserAuth, async (req, res) => {
     const ok = await supabase.deleteJournalEntry(req.params.id, req.holisticUser.email);
     res.json({ success: ok });
+  });
+
+  // Notificaciones del estudiante
+  router.get('/me/notifications', requireUserAuth, async (req, res) => {
+    const notifications = await supabase.listUserNotifications(req.holisticUser.email);
+    res.json({ success: true, notifications });
+  });
+
+  router.post('/me/notifications/read', requireUserAuth, async (req, res) => {
+    const ok = await supabase.markNotificationsRead(req.holisticUser.email, req.body?.id || '');
+    res.json({ success: ok });
+  });
+
+  // Cancelar renovación automática de suscripción mensual
+  router.post('/me/enrollments/:id/cancel', requireUserAuth, async (req, res) => {
+    try {
+      const updated = await supabase.cancelUserEnrollment(req.params.id, req.holisticUser.email);
+      if (!updated) return res.status(404).json({ error: 'Suscripción no encontrada.' });
+      await supabase.createNotification({
+        userEmail: req.holisticUser.email,
+        type: 'subscription_cancelled',
+        title: `Renovación cancelada · ${updated.service_name || updated.service_id}`,
+        message: 'Tu ciclo actual seguirá activo hasta su fecha de vencimiento.',
+        linkUrl: '/mi-espacio'
+      }).catch(() => {});
+      const u = await supabase.findUserByEmail(req.holisticUser.email).catch(() => null);
+      await mailer.sendSubscriptionNoticeEmail({
+        to: req.holisticUser.email,
+        userName: u ? u.full_name : '',
+        serviceName: updated.service_name || updated.service_id,
+        type: 'cancelled',
+        expiresAt: updated.expires_at
+      }).catch(() => {});
+      res.json({ success: true, enrollment: updated });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo cancelar la renovación.' });
+    }
+  });
+
+  // Seguimiento 1 a 1 & Árbol Genealógico del alumno (requiere servicio pago activo)
+  router.get('/me/mentorship', requireUserAuth, async (req, res) => {
+    const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+    if (!profile || !profile.entitlements?.hasPaidAccess) {
+      return res.status(403).json({ error: 'Disponible para alumnas con mentoría o membresía activa.' });
+    }
+    const progress = await supabase.getMentorshipProgress(req.holisticUser.email);
+    res.json({ success: true, progress });
+  });
+
+  router.post('/me/mentorship', requireUserAuth, async (req, res) => {
+    try {
+      const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+      if (!profile || !profile.entitlements?.hasPaidAccess) {
+        return res.status(403).json({ error: 'Disponible para alumnas con mentoría o membresía activa.' });
+      }
+      const allowedMent = ['renacer-interno', 'proceso-despertar', 'regreso-a-ti', 'membresia-santuario', 'membresia-refugio', 'membresia-memoria', 'sanacion-consciente', 'escritura-terapeutica'];
+      const rawSvc = security.sanitizeHeaderText(req.body?.serviceId || 'renacer-interno', 60);
+      const serviceId = allowedMent.includes(rawSvc) ? rawSvc : 'renacer-interno';
+      const saved = await supabase.upsertMentorshipProgress({
+        userEmail: req.holisticUser.email,
+        serviceId,
+        femaleLineageNotes: req.body?.femaleLineageNotes,
+        maleLineageNotes: req.body?.maleLineageNotes,
+        rootPattern: req.body?.rootPattern,
+        integrationHomework: req.body?.integrationHomework
+      });
+      res.json({ success: Boolean(saved), progress: saved });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo guardar tu progreso.' });
+    }
+  });
+
+  // Canal Prioritario VIP 1 a 1 (Texto y Notas de Voz)
+  router.get('/me/vip-messages', requireUserAuth, async (req, res) => {
+    const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+    const active = profile ? profile.entitlements.activeServices : [];
+    if (!active.includes('membresia-santuario') && !active.includes('renacer-interno')) {
+      return res.status(403).json({ error: 'Exclusivo para El Santuario VIP o Renacer Interno.' });
+    }
+    const messages = await supabase.listVipMessages(req.holisticUser.email);
+    res.json({ success: true, messages });
+  });
+
+  router.post('/me/upload-voice', requireUserAuth, async (req, res) => {
+    try {
+      const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+      const active = profile ? profile.entitlements.activeServices : [];
+      if (!active.includes('membresia-santuario') && !active.includes('renacer-interno')) {
+        return res.status(403).json({ error: 'Exclusivo para El Santuario VIP o Renacer Interno.' });
+      }
+      const { filename, contentType, base64 } = req.body || {};
+      const cleanBase64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '').trim();
+      const bytes = Buffer.from(cleanBase64, 'base64').length;
+      if (!bytes || bytes > 5 * 1024 * 1024) {
+        return res.status(400).json({ error: 'La nota de voz debe pesar máximo 5 MB.' });
+      }
+      const normType = String(contentType || '').toLowerCase().split(';')[0];
+      if (!['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/wav'].includes(normType)) {
+        return res.status(400).json({ error: 'Formato de audio no permitido.' });
+      }
+      const url = await supabase.uploadResourceToSupabase({
+        filename: filename || `nota-voz-${Date.now()}.webm`,
+        contentType: normType,
+        base64: cleanBase64
+      });
+      res.json({ success: true, url });
+    } catch (err) {
+      res.status(400).json({ error: err.message || 'Error subiendo nota de voz.' });
+    }
+  });
+
+  router.post('/me/vip-messages', requireUserAuth, async (req, res) => {
+    try {
+      const profile = await supabase.getHolisticProfile(req.holisticUser.email);
+      const active = profile ? profile.entitlements.activeServices : [];
+      if (!active.includes('membresia-santuario') && !active.includes('renacer-interno')) {
+        return res.status(403).json({ error: 'Exclusivo para El Santuario VIP o Renacer Interno.' });
+      }
+      const messageText = String(req.body?.messageText || '').trim();
+      const audioUrl = String(req.body?.audioUrl || '').trim();
+      if (!messageText && !audioUrl) {
+        return res.status(400).json({ error: 'Escribe un mensaje o graba una nota de voz.' });
+      }
+      const msg = await supabase.createVipMessage({
+        userEmail: req.holisticUser.email,
+        senderRole: 'student',
+        messageText,
+        audioUrl
+      });
+      res.status(201).json({ success: true, message: msg });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo enviar el mensaje VIP.' });
+    }
+  });
+
+  // Plantillas activas del Banco de Guías (requiere acceso pago o admin)
+  router.get('/archetype-templates/active', async (req, res) => {
+    try {
+      const actor = await resolveActor(req);
+      if (actor.role === 'guest' || !actor.hasPaidAccess) {
+        return res.status(403).json({
+          error: 'Exclusivo para miembros con membresía o mentoría activa.',
+          paywall: true
+        });
+      }
+      const templates = await supabase.getActiveTemplatesByArchetype();
+      res.json({ success: true, templates });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudieron cargar las guías activas.' });
+    }
   });
 
   // ============================================================================
@@ -575,11 +730,37 @@ function createPlatformRouter({
     res.json({ success: ok });
   });
 
+  async function dispatchLiveRoomAlerts(session) {
+    if (!session || !session.is_live) return;
+    const eligible = await supabase.listUsersEligibleForService(session.service_scope, session.target_user_email).catch(() => []);
+    const joinUrl = `${security.getSiteUrl()}/mi-espacio#envivo`;
+    for (const u of eligible) {
+      await supabase.createNotification({
+        userEmail: u.email,
+        type: 'live_now',
+        title: `🔴 Estamos En Vivo: ${session.title}`,
+        message: 'La sala integrada ya está abierta dentro de Mi Espacio Holístico. ¡Conéctate ahora!',
+        linkUrl: '/mi-espacio#envivo',
+        sentViaEmail: mailer.isSmtpConfigured()
+      }).catch(() => {});
+      await mailer.sendLiveAlertEmail({
+        to: u.email,
+        userName: u.fullName,
+        roomTitle: session.title,
+        startsLabel: '¡Sala Abierta En Vivo Ahora!',
+        joinUrl
+      }).catch(() => {});
+    }
+  }
+
   router.post('/admin/platform/live-sessions', requireAdminAuth, async (req, res) => {
     try {
       const payload = req.body || {};
       if (!payload.title) return res.status(400).json({ error: 'Título de sesión obligatorio.' });
       const session = await supabase.createLiveSession(payload);
+      if (session && session.is_live) {
+        dispatchLiveRoomAlerts(session).catch(() => {});
+      }
       res.status(201).json({ success: true, session });
     } catch (err) {
       res.status(400).json({ error: err.message });
@@ -588,6 +769,9 @@ function createPlatformRouter({
 
   router.patch('/admin/platform/live-sessions/:id', requireAdminAuth, async (req, res) => {
     const session = await supabase.updateLiveSession(req.params.id, req.body || {});
+    if (session && req.body && req.body.isLive === true) {
+      dispatchLiveRoomAlerts(session).catch(() => {});
+    }
     res.json({ success: Boolean(session), session });
   });
 
@@ -658,6 +842,266 @@ function createPlatformRouter({
   router.delete('/admin/platform/ads/:id', requireAdminAuth, async (req, res) => {
     const ok = await supabase.deleteCommunityAd(req.params.id);
     res.json({ success: ok });
+  });
+
+  // ============================================================================
+  // 5. OPERACIONES DE CATA, MÉTRICAS, TAREAS, BANCO IA, VIP & ALMA
+  // ============================================================================
+  router.get('/admin/platform/operations', requireAdminAuth, async (req, res) => {
+    try {
+      const data = await supabase.getOperationsAndMetrics();
+      res.json({ success: true, data });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo calcular operaciones y métricas.' });
+    }
+  });
+
+  router.post('/admin/platform/operations/remind-inactive', requireAdminAuth, async (req, res) => {
+    try {
+      const email = security.sanitizeHeaderText(req.body?.email || '', 254).toLowerCase();
+      const ops = await supabase.getOperationsAndMetrics();
+      const targets = email
+        ? (ops?.inactiveStudents || []).filter(s => s.email === email)
+        : (ops?.inactiveStudents || []);
+      let notified = 0;
+      let emailsSent = 0;
+      for (const t of targets) {
+        await supabase.createNotification({
+          userEmail: t.email,
+          type: 'inactivity_reminder',
+          title: 'Retoma tu práctica consciente esta semana',
+          message: `Llevas ${t.daysInactive} días sin actividad en tu Hoja de Vida Holística. Tu guía de escritura mensual te espera.`,
+          linkUrl: '/mi-espacio#guia',
+          sentViaEmail: mailer.isSmtpConfigured()
+        }).catch(() => {});
+        notified++;
+        const mailRes = await mailer.sendInactivityReminderEmail({
+          to: t.email,
+          userName: t.fullName,
+          daysInactive: t.daysInactive
+        });
+        if (mailRes && mailRes.sent) emailsSent++;
+      }
+      res.json({ success: true, notified, emailsSent });
+    } catch (err) {
+      res.status(500).json({ error: 'Error enviando recordatorios.' });
+    }
+  });
+
+  // Agenda Diaria / Semanal / Mensual
+  router.get('/admin/platform/tasks', requireAdminAuth, async (req, res) => {
+    const scope = String(req.query.scope || '').trim();
+    const tasks = await supabase.listAdminTasks(scope);
+    res.json({ success: true, tasks });
+  });
+
+  router.post('/admin/platform/tasks', requireAdminAuth, async (req, res) => {
+    const { title, description, scope, serviceId, dueDate, dueTime } = req.body || {};
+    if (!title) return res.status(400).json({ error: 'Título obligatorio.' });
+    const task = await supabase.createAdminTask({ title, description, scope, serviceId, dueDate, dueTime });
+    res.status(201).json({ success: Boolean(task), task });
+  });
+
+  router.patch('/admin/platform/tasks/:id', requireAdminAuth, async (req, res) => {
+    const task = await supabase.updateAdminTask(req.params.id, req.body || {});
+    res.json({ success: Boolean(task), task });
+  });
+
+  router.delete('/admin/platform/tasks/:id', requireAdminAuth, async (req, res) => {
+    const ok = await supabase.deleteAdminTask(req.params.id);
+    res.json({ success: ok });
+  });
+
+  // Banco IA de 120+ Guías por Arquetipo
+  router.get('/admin/platform/archetype-templates', requireAdminAuth, async (req, res) => {
+    const archetypeKey = String(req.query.archetype || '').trim();
+    const templates = await supabase.listArchetypeTemplates(archetypeKey);
+    res.json({ success: true, templates });
+  });
+
+  router.post('/admin/platform/archetype-templates/generate', requireAdminAuth, async (req, res) => {
+    try {
+      const archetypeKey = security.sanitizeHeaderText(req.body?.archetypeKey || 'nino', 40).toLowerCase();
+      const themeHint = security.sanitizeHeaderText(req.body?.themeHint || '', 120);
+      const activateNow = Boolean(req.body?.activateNow);
+
+      let tpl = aiBank.generateNewAiGuide(archetypeKey, themeHint);
+
+      // Opcional: enriquecer con Gemini si la clave está configurada en entorno
+      const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+      if (geminiKey) {
+        try {
+          const prompt = `Crea una guía breve de escritura terapéutica holística en español para el arquetipo "${archetypeKey}" enfocada en "${themeHint || 'sanación integral'}". Responde SOLO JSON con campos: title, subtitle, reflection_prompt, daily_practice, prompts (array de 3 preguntas), somatic_anchor, shadow_work, affirmation.`;
+          const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (gRes.ok) {
+            const gJson = await gRes.json();
+            const txt = gJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) {
+              const parsed = JSON.parse(txt);
+              tpl = Object.assign({}, tpl, parsed, { source: 'gemini_ai', ai_generated: true });
+            }
+          }
+        } catch (_) {}
+      }
+
+      const saved = await supabase.createArchetypeTemplate(tpl);
+      if (saved && activateNow) {
+        await supabase.activateArchetypeTemplate(saved.id);
+        saved.active = true;
+      }
+      res.status(201).json({ success: Boolean(saved), template: saved });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo generar la guía con IA.' });
+    }
+  });
+
+  router.post('/admin/platform/archetype-templates/:id/activate', requireAdminAuth, async (req, res) => {
+    const updated = await supabase.activateArchetypeTemplate(req.params.id);
+    if (!updated) return res.status(404).json({ error: 'Guía no encontrada.' });
+    res.json({ success: true, template: updated });
+  });
+
+  // Seguimiento 1 a 1 & Árbol Genealógico desde Cata
+  router.post('/admin/platform/mentorship', requireAdminAuth, async (req, res) => {
+    const userEmail = security.sanitizeHeaderText(req.body?.userEmail || '', 254).toLowerCase();
+    const serviceId = security.sanitizeHeaderText(req.body?.serviceId || 'renacer-interno', 60);
+    if (!security.isValidEmail(userEmail)) {
+      return res.status(400).json({ error: 'Correo de alumna inválido.' });
+    }
+    const saved = await supabase.upsertMentorshipProgress({
+      userEmail,
+      serviceId,
+      sessionsTotal: req.body?.sessionsTotal,
+      sessionsCompleted: req.body?.sessionsCompleted,
+      femaleLineageNotes: req.body?.femaleLineageNotes,
+      maleLineageNotes: req.body?.maleLineageNotes,
+      rootPattern: req.body?.rootPattern,
+      integrationHomework: req.body?.integrationHomework,
+      sessionLogs: req.body?.sessionLogs,
+      nextSessionAt: req.body?.nextSessionAt
+    });
+    res.json({ success: Boolean(saved), progress: saved });
+  });
+
+  // Buzón Prioritario VIP (Admin)
+  router.get('/admin/platform/vip-messages', requireAdminAuth, async (req, res) => {
+    const email = String(req.query.email || '').trim().toLowerCase();
+    if (email) await supabase.markVipMessagesRead(email).catch(() => {});
+    const messages = await supabase.listVipMessages(email, 120);
+    res.json({ success: true, messages });
+  });
+
+  router.post('/admin/platform/vip-messages', requireAdminAuth, async (req, res) => {
+    const userEmail = security.sanitizeHeaderText(req.body?.userEmail || '', 254).toLowerCase();
+    const messageText = String(req.body?.messageText || '').trim();
+    const audioUrl = String(req.body?.audioUrl || '').trim();
+    if (!security.isValidEmail(userEmail) || (!messageText && !audioUrl)) {
+      return res.status(400).json({ error: 'Destinataria y mensaje/audio requeridos.' });
+    }
+    const msg = await supabase.createVipMessage({
+      userEmail,
+      senderRole: 'admin',
+      messageText,
+      audioUrl
+    });
+    await supabase.markVipMessagesRead(userEmail).catch(() => {});
+    await supabase.createNotification({
+      userEmail,
+      type: 'vip_reply',
+      title: 'Cata respondió en tu Buzón Prioritario VIP',
+      message: messageText ? messageText.slice(0, 120) : 'Tienes una nueva nota de voz de Cata.',
+      linkUrl: '/mi-espacio#vip'
+    }).catch(() => {});
+    res.status(201).json({ success: Boolean(msg), message: msg });
+  });
+
+  // Reentrenamiento de ALMA (ElevenLabs) + Diagnóstico del Sistema
+  router.post('/admin/elevenlabs/retrain', requireAdminAuth, async (req, res) => {
+    try {
+      const promptText = String(req.body?.prompt || almaKnowledge.OFFICIAL_SYSTEM_PROMPT).trim();
+      const firstMessage = String(req.body?.firstMessage || almaKnowledge.CONVERSATION_RULES.firstMessage).trim();
+      const currentCms = await supabase.getCmsFromSupabase().catch(() => ({})) || {};
+      const nextWidgets = Object.assign({}, currentCms.widgets || {}, {
+        elevenlabsActive: req.body?.elevenlabsActive !== undefined ? Boolean(req.body.elevenlabsActive) : true,
+        elevenlabsAgentId: String(req.body?.agentId || currentCms?.widgets?.elevenlabsAgentId || almaKnowledge.AGENT_ID).trim(),
+        elevenlabsPrompt: promptText,
+        elevenlabsFirstMessage: firstMessage
+      });
+      await supabase.saveCmsToSupabase(Object.assign({}, currentCms, { widgets: nextWidgets }));
+
+      const apiKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+      let syncedToApi = false;
+      let apiError = '';
+      if (apiKey && nextWidgets.elevenlabsAgentId) {
+        try {
+          const elRes = await fetch(`https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(nextWidgets.elevenlabsAgentId)}`, {
+            method: 'PATCH',
+            headers: {
+              'xi-api-key': apiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              conversation_config: {
+                agent: {
+                  first_message: firstMessage,
+                  prompt: { prompt: promptText }
+                }
+              }
+            })
+          });
+          if (elRes.ok) syncedToApi = true;
+          else apiError = `HTTP ${elRes.status}: ${(await elRes.text().catch(() => '')).slice(0, 140)}`;
+        } catch (err) {
+          apiError = err.message;
+        }
+      }
+
+      res.json({
+        success: true,
+        savedToPlatform: true,
+        syncedToElevenLabsApi: syncedToApi,
+        missingApiKey: !apiKey,
+        apiError,
+        agentId: nextWidgets.elevenlabsAgentId
+      });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo actualizar ALMA.' });
+    }
+  });
+
+  router.get('/admin/system-status', requireAdminAuth, async (req, res) => {
+    const smtpStatus = await mailer.verifySmtpConnection();
+    res.json({
+      success: true,
+      connections: {
+        smtp: smtpStatus,
+        supabase: { configured: supabase.isSupabaseConfigured() },
+        bold: {
+          configured: Boolean((process.env.BOLD_API_KEY || '').trim() && (process.env.BOLD_SECRET_KEY || '').trim()),
+          publicKeyConfigured: Boolean((process.env.BOLD_API_KEY || '').trim())
+        },
+        googleOAuth: {
+          clientIdConfigured: Boolean((process.env.GOOGLE_CLIENT_ID || '').trim()),
+          clientSecretConfigured: Boolean((process.env.GOOGLE_CLIENT_SECRET || '').trim())
+        },
+        elevenlabs: {
+          agentId: almaKnowledge.AGENT_ID,
+          apiKeyConfigured: Boolean((process.env.ELEVENLABS_API_KEY || '').trim())
+        },
+        externalAi: {
+          geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+          openaiConfigured: Boolean((process.env.OPENAI_API_KEY || '').trim())
+        },
+        webrtcLiveRooms: { active: true, mode: 'native-sse-webrtc' }
+      }
+    });
   });
 
   return router;

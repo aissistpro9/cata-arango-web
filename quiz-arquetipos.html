@@ -144,8 +144,33 @@
   <main style="padding-top: 96px;">
     <section class="quiz-shell">
 
+      <!-- PAYWALL EXCLUSIVO MIEMBROS PAGOS -->
+      <div id="quizPaywallCard" class="quiz-card" style="display: none; text-align: center;">
+        <div style="display: inline-flex; align-items: center; gap: 0.6rem; background: #faf4ea; padding: 0.45rem 1.1rem; border-radius: 999px; margin-bottom: 1.15rem; border: 1px solid rgba(201,168,122,0.5);">
+          <span class="material-symbols-outlined" style="font-size: 18px; color: #8c7355;">lock</span>
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #614d38;">Exclusivo Miembros con Plan Activo</span>
+        </div>
+        <h1 class="headline-lg" style="margin-bottom: 0.85rem;">Quiz Identificador de Arquetipo</h1>
+        <p class="body-md" style="max-width: 600px; margin: 0 auto 1.35rem; color: #5a4f44;">
+          El Quiz mensual y tu Guía Personalizada de Escritura Terapéutica están disponibles exclusivamente para alumnas y alumnos con una <strong>membresía o mentoría activa</strong> dentro del ecosistema.
+        </p>
+        <div class="monthly-note-box" style="text-align: left; max-width: 580px; margin: 0 auto 1.5rem;">
+          Si ya adquiriste tu servicio (<em>Memoria Sagrada, El Refugio, El Santuario VIP, Sanación Consciente o Mentoría 1 a 1</em>), inicia sesión en <strong>Mi Espacio</strong> para habilitarlo automáticamente.
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center;">
+          <a href="/mi-espacio" class="btn btn-primary" style="text-decoration: none;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">login</span>
+            <span>Iniciar Sesión en Mi Espacio</span>
+          </a>
+          <a href="/comunidad" class="btn btn-outline" style="text-decoration: none;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">spa</span>
+            <span>Activar Membresía o Mentoría</span>
+          </a>
+        </div>
+      </div>
+
       <!-- INTRO -->
-      <div id="quizIntro" class="quiz-card" style="text-align: center;">
+      <div id="quizIntro" class="quiz-card" style="display: none; text-align: center;">
         <div style="display: inline-flex; align-items: center; gap: 0.6rem; background: #f4eee4; padding: 0.45rem 1.1rem; border-radius: 999px; margin-bottom: 1.25rem;">
           <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" style="width: 24px; height: 24px;">
           <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #614d38;">Escritura Terapéutica &amp; Sanación Consciente</span>
@@ -566,10 +591,43 @@
             answers
           })
         });
-        if (res.ok && statusEl) {
-          statusEl.textContent = (email || token)
-            ? '✓ Resultado y guía de este mes guardados en tu Hoja de Vida Holística.'
-            : '✓ Resultado registrado exitosamente.';
+        if (res.ok) {
+          const rJson = await res.json().catch(() => ({}));
+          if (rJson && rJson.activeTemplate && guideBox) {
+            const at = rJson.activeTemplate;
+            const aiBlock = document.createElement('div');
+            aiBlock.style.cssText = 'background:#eef4ec; border:1px solid rgba(116,136,115,0.42); border-radius:14px; padding:1.15rem; margin-top:1.15rem;';
+            const aiTag = document.createElement('div');
+            aiTag.style.cssText = 'font-size:0.75rem; font-weight:800; color:#2f422b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem;';
+            aiTag.textContent = '✦ Guía Terapéutica Activa Asignada por Cata Arango';
+            const aiT = document.createElement('h4');
+            aiT.style.cssText = 'font-family:"Playfair Display",serif; font-size:1.18rem; color:#2f342e; margin:0 0 0.35rem;';
+            aiT.textContent = at.title || '';
+            const aiP = document.createElement('p');
+            aiP.className = 'body-sm';
+            aiP.style.marginBottom = '0.45rem';
+            aiP.textContent = at.daily_practice || at.reflection_prompt || '';
+            aiBlock.append(aiTag, aiT, aiP);
+            if (Array.isArray(at.prompts) && at.prompts.length) {
+              const ul = document.createElement('ul');
+              ul.style.cssText = 'margin:0.35rem 0 0 1.15rem; font-size:0.84rem; color:#2f342e;';
+              at.prompts.forEach(pr => {
+                const li = document.createElement('li');
+                li.textContent = pr;
+                ul.appendChild(li);
+              });
+              aiBlock.appendChild(ul);
+            }
+            guideBox.appendChild(aiBlock);
+          }
+          if (statusEl) {
+            statusEl.textContent = (email || token)
+              ? '✓ Resultado y guía de este mes guardados en tu Hoja de Vida Holística.'
+              : '✓ Resultado registrado exitosamente.';
+          }
+        } else if (res.status === 403 && statusEl) {
+          statusEl.style.color = '#b71c1c';
+          statusEl.textContent = 'Debes tener una membresía o mentoría activa para guardar el resultado.';
         }
       } catch (err) {}
     }
@@ -579,7 +637,7 @@
       document.getElementById('quizIntro').style.display = 'block';
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', async function() {
       const hash = window.location.hash || '';
       const m = /auth_token=([^&]+)/.exec(hash);
       if (m && m[1]) {
@@ -589,36 +647,108 @@
           history.replaceState(null, '', window.location.pathname + window.location.search);
         } catch (e) {}
       }
+      const paywallEl = document.getElementById('quizPaywallCard');
+      const introEl = document.getElementById('quizIntro');
+      const adminToken = localStorage.getItem('cata_admin_token') || sessionStorage.getItem('cata_admin_token') || '';
       const savedToken = localStorage.getItem('cata_user_token') || '';
       const savedEmail = localStorage.getItem('cata_user_email') || '';
       const savedName = localStorage.getItem('cata_user_name') || '';
       if (savedName && document.getElementById('quizUserName')) document.getElementById('quizUserName').value = savedName;
       if (savedEmail && document.getElementById('quizUserEmail')) document.getElementById('quizUserEmail').value = savedEmail;
-      if (savedToken) {
-        fetch('/api/me/holistic-profile', { headers: { Authorization: 'Bearer ' + savedToken } })
-          .then(r => r.ok ? r.json() : null)
-          .then(data => {
-            if (data && data.profile && data.profile.user) {
-              const u = data.profile.user;
-              if (u.fullName) {
-                document.getElementById('quizUserName').value = u.fullName;
-                localStorage.setItem('cata_user_name', u.fullName);
-              }
-              if (u.email) {
-                document.getElementById('quizUserEmail').value = u.email;
-                localStorage.setItem('cata_user_email', u.email);
-              }
-              const hint = document.getElementById('quizAuthHint');
-              const gBtn = document.getElementById('quizGoogleBtn');
-              if (hint) hint.textContent = `✓ Sesión activa como ${u.fullName || u.email}. Tu resultado se guardará automáticamente.`;
-              if (gBtn) gBtn.style.display = 'none';
-            }
-          }).catch(() => {});
+
+      if (adminToken) {
+        try {
+          const admCheck = await fetch('/api/admin/system-status', { headers: { Authorization: 'Bearer ' + adminToken } });
+          if (admCheck.ok) {
+            if (paywallEl) paywallEl.style.display = 'none';
+            if (introEl) introEl.style.display = 'block';
+            const hint = document.getElementById('quizAuthHint');
+            const gBtn = document.getElementById('quizGoogleBtn');
+            if (hint) hint.textContent = '✓ Sesión de Administradora activa (Cata Arango).';
+            if (gBtn) gBtn.style.display = 'none';
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (!savedToken) {
+        if (introEl) introEl.style.display = 'none';
+        if (paywallEl) paywallEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const r = await fetch('/api/me/holistic-profile', { headers: { Authorization: 'Bearer ' + savedToken } });
+        const data = r.ok ? await r.json() : null;
+        const hasPaid = Boolean(data && data.profile && (data.profile.hasPaidAccess || data.profile.entitlements?.hasPaidAccess));
+        if (!hasPaid) {
+          if (introEl) introEl.style.display = 'none';
+          if (paywallEl) paywallEl.style.display = 'block';
+          return;
+        }
+        if (paywallEl) paywallEl.style.display = 'none';
+        if (introEl) introEl.style.display = 'block';
+        const u = data.profile.user || {};
+        if (u.fullName) {
+          document.getElementById('quizUserName').value = u.fullName;
+          localStorage.setItem('cata_user_name', u.fullName);
+        }
+        if (u.email) {
+          document.getElementById('quizUserEmail').value = u.email;
+          localStorage.setItem('cata_user_email', u.email);
+        }
+        const hint = document.getElementById('quizAuthHint');
+        const gBtn = document.getElementById('quizGoogleBtn');
+        if (hint) hint.textContent = `✓ Membresía activa (${u.fullName || u.email}). Tu resultado se guardará automáticamente.`;
+        if (gBtn) gBtn.style.display = 'none';
+      } catch (_) {
+        if (introEl) introEl.style.display = 'none';
+        if (paywallEl) paywallEl.style.display = 'block';
       }
     });
   </script>
 
+  <footer class="site-footer site-footer-fractal">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="footer-brand-link" title="Cata Arango · Trascendamos Juntos" style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.85rem;">
+            <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Sol y Luna" class="sol-luna-icon sol-luna-md" style="filter: drop-shadow(0 2px 8px rgba(229, 195, 146, 0.4));">
+            <img src="assets/images/LOGO_COMPLETO_LIGHT-removebg.png" alt="Cata Arango · Trascendamos Juntos" class="footer-brand-logo">
+          </a>
+          <p class="quote-editorial" style="font-size: 1rem; color: rgba(255, 249, 232, 0.85); max-width: 320px;">
+            «Integración de Sombra y Luz con soberanía personal, respeto profundo y amor incondicional.»
+          </p>
+        </div>
+        <div>
+          <h4 style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #e5c392; margin-bottom: 1rem;">Navegación</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.875rem;">
+            <li><a href="/" class="body-sm" style="font-weight: 600; color: rgba(255,249,232,0.9);">Inicio</a></li>
+            <li><a href="/sobre-mi" class="body-sm" style="color: rgba(255,249,232,0.75);">Sobre Mí</a></li>
+            <li><a href="/mentorias" class="body-sm" style="color: rgba(255,249,232,0.75);">Mentorías y Cursos</a></li>
+            <li><a href="/comunidad" class="body-sm" style="color: rgba(255,249,232,0.75);">Comunidad</a></li>
+            <li><a href="/mi-espacio" class="body-sm" style="color: #f7d598; font-weight: 600;">Mi Espacio Holístico</a></li>
+            <li><a href="/contacto" class="body-sm" style="color: rgba(255,249,232,0.75);">Contacto &amp; FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #e5c392; margin-bottom: 1rem;">Atención &amp; Pagos</h4>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; color: rgba(255,249,232,0.8);">
+            <span>trascedamosjuntos89@gmail.com</span>
+            <span>L-V 9:00 a.m - 4:00 p.m (Hora Colombia)</span>
+            <span>Tarjetas de Crédito y Débito • PSE</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom" style="border-top: 1px solid rgba(255,255,255,0.12); color: rgba(255, 249, 232, 0.7); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <p>© 2026 CATA ARANGO • Trascendamos Juntos. Todos los derechos reservados.</p>
+        <span style="color: rgba(255, 249, 232, 0.6); font-size: 0.78rem;">Espacio seguro y contenedor de desarrollo integral</span>
+      </div>
+    </div>
+  </footer>
+
   <script src="assets/js/archetype-guides.js"></script>
+  <script src="assets/js/alma-knowledge.js"></script>
   <script src="assets/js/bold-config.js"></script>
   <script src="assets/js/bold-checkout.js"></script>
   <script src="assets/js/cms-runtime.js?v=3.0" defer></script>

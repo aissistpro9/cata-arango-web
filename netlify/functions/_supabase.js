@@ -60,6 +60,27 @@ const COMMUNITY_CHANNELS = [
   }
 ];
 
+const MONTHLY_SERVICES = new Set([
+  'membresia-memoria',
+  'membresia-refugio',
+  'membresia-santuario',
+  'sanacion-consciente',
+  'escritura-terapeutica',
+  'escritura-terapeutica-scanner'
+]);
+
+const PAID_SERVICES = new Set([
+  'membresia-memoria',
+  'membresia-refugio',
+  'membresia-santuario',
+  'sanacion-consciente',
+  'escritura-terapeutica',
+  'escritura-terapeutica-scanner',
+  'regreso-a-ti',
+  'proceso-despertar',
+  'renacer-interno'
+]);
+
 const SERVICE_LABELS = {
   free: 'Nivel 0 · El Despertar (Gratuito)',
   'escritura-terapeutica': 'Escritura Terapéutica & Sanación Consciente',
@@ -195,18 +216,22 @@ async function uploadResourceToSupabase({ filename, contentType, base64 }) {
     'image/jpg': '.jpg',
     'image/png': '.png',
     'image/webp': '.webp',
-    'video/mp4': '.mp4'
+    'video/mp4': '.mp4',
+    'video/webm': '.webm',
+    'video/quicktime': '.mov',
+    'audio/webm': '.webm',
+    'audio/aac': '.aac'
   };
   const normType = String(contentType || '').toLowerCase().trim().split(';')[0];
   const ext = allowedTypes[normType];
   if (!ext) {
-    throw new Error('Formato no permitido. Sube PDF, Audio (MP3/M4A/WAV/OGG), Video MP4 o Imagen.');
+    throw new Error('Formato no permitido. Sube PDF, Audio (MP3/M4A/WAV/OGG/WEBM), Video (MP4/WEBM) o Imagen.');
   }
 
   const cleanBase64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '').trim();
   const buffer = Buffer.from(cleanBase64, 'base64');
-  if (!buffer.length || buffer.length > 25 * 1024 * 1024) {
-    throw new Error('El archivo supera el límite de 25 MB o está vacío.');
+  if (!buffer.length || buffer.length > 50 * 1024 * 1024) {
+    throw new Error('El archivo supera el límite de 50 MB o está vacío.');
   }
 
   const baseName = path.basename(String(filename || 'recurso'), path.extname(String(filename || 'recurso')))
@@ -397,6 +422,15 @@ async function updateUserAccount(email, { fullName, phone, username, bio, newPas
 // ============================================================================
 function computeUserEntitlements(payments = [], enrollments = []) {
   const activeSet = new Set(['free']);
+  const now = Date.now();
+  const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+  const enrollmentByService = new Map();
+  for (const en of enrollments) {
+    if (en && en.service_id && !enrollmentByService.has(en.service_id)) {
+      enrollmentByService.set(en.service_id, en);
+    }
+  }
 
   const grantWithHierarchy = (svc) => {
     if (!svc) return;
@@ -415,13 +449,27 @@ function computeUserEntitlements(payments = [], enrollments = []) {
   };
 
   for (const p of payments) {
-    if (p && p.status === 'APPROVED' && p.service_id) {
+    if (!p || p.status !== 'APPROVED' || !p.service_id) continue;
+    if (MONTHLY_SERVICES.has(p.service_id)) {
+      const enr = enrollmentByService.get(p.service_id);
+      if (enr) {
+        if (enr.status === 'active' && (!enr.expires_at || Date.parse(enr.expires_at) > now)) {
+          grantWithHierarchy(p.service_id);
+        }
+      } else {
+        const paidAt = Date.parse(p.created_at || 0);
+        if (paidAt && now - paidAt <= THIRTY_DAYS_MS) {
+          grantWithHierarchy(p.service_id);
+        }
+      }
+    } else {
       grantWithHierarchy(p.service_id);
     }
   }
+
   for (const en of enrollments) {
     if (en && en.status === 'active' && en.service_id) {
-      if (!en.expires_at || new Date(en.expires_at).getTime() > Date.now()) {
+      if (!en.expires_at || Date.parse(en.expires_at) > now) {
         grantWithHierarchy(en.service_id);
       }
     }
@@ -433,10 +481,13 @@ function computeUserEntitlements(payments = [], enrollments = []) {
   } else if (
     activeSet.has('membresia-refugio') ||
     activeSet.has('membresia-memoria') ||
+    activeSet.has('sanacion-consciente') ||
     activeSet.has('escritura-terapeutica')
   ) {
     communityRole = 'paid';
   }
+
+  const hasPaidAccess = Array.from(activeSet).some(svc => PAID_SERVICES.has(svc));
 
   const allowedChannels = COMMUNITY_CHANNELS
     .filter(ch => activeSet.has(ch.requiredService))
@@ -445,6 +496,7 @@ function computeUserEntitlements(payments = [], enrollments = []) {
   return {
     activeServices: Array.from(activeSet),
     communityRole,
+    hasPaidAccess,
     allowedChannels
   };
 }
@@ -512,23 +564,42 @@ async function updatePaymentOrderStatus(orderId, status) {
   return res.ok;
 }
 
-async function upsertEnrollment({ userEmail, serviceId, serviceName = '', status = 'active', source = 'manual', notes = '' }) {
+async function upsertEnrollment({
+  userEmail,
+  serviceId,
+  serviceName = '',
+  status = 'active',
+  source = 'manual',
+  notes = '',
+  expiresAt = null,
+  autoRenew = true
+}) {
   if (!isSupabaseConfigured()) return null;
   const cleanEmail = String(userEmail || '').trim().toLowerCase();
   const cleanService = String(serviceId || '').trim();
   if (!cleanEmail || !cleanService) throw new Error('Correo y servicio requeridos.');
 
+  let computedExpires = expiresAt;
+  if (!computedExpires && status === 'active' && MONTHLY_SERVICES.has(cleanService)) {
+    computedExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  }
+
+  const body = {
+    user_email: cleanEmail,
+    service_id: cleanService,
+    service_name: serviceName || SERVICE_LABELS[cleanService] || cleanService,
+    status: status || 'active',
+    source: source || 'manual',
+    notes: notes || null,
+    auto_renew: autoRenew !== false
+  };
+  if (computedExpires) body.expires_at = computedExpires;
+  if (status === 'active') body.cancelled_at = null;
+
   const res = await sbFetch('/rest/v1/holistic_enrollments?on_conflict=user_email,service_id', {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-    body: JSON.stringify({
-      user_email: cleanEmail,
-      service_id: cleanService,
-      service_name: serviceName || SERVICE_LABELS[cleanService] || cleanService,
-      status: status || 'active',
-      source: source || 'manual',
-      notes: notes || null
-    })
+    body: JSON.stringify(body)
   });
   if (!res.ok) {
     const t = await res.text().catch(() => '');
@@ -536,6 +607,58 @@ async function upsertEnrollment({ userEmail, serviceId, serviceName = '', status
   }
   const rows = await res.json();
   return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function cancelUserEnrollment(id, userEmail) {
+  if (!isSupabaseConfigured() || !id || !userEmail) return null;
+  const cleanEmail = String(userEmail).trim().toLowerCase();
+  const res = await sbFetch(
+    `/rest/v1/holistic_enrollments?id=eq.${encodeURIComponent(String(id))}&user_email=eq.${encodeURIComponent(cleanEmail)}`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        auto_renew: false,
+        cancelled_at: new Date().toISOString()
+      })
+    }
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
+async function reconcileExpiredEnrollments(filterEmail = '') {
+  if (!isSupabaseConfigured()) return [];
+  const nowIso = new Date().toISOString();
+  let query = `/rest/v1/holistic_enrollments?status=eq.active&expires_at=lt.${encodeURIComponent(nowIso)}&select=*`;
+  if (filterEmail) {
+    query += `&user_email=eq.${encodeURIComponent(String(filterEmail).trim().toLowerCase())}`;
+  }
+  const res = await sbFetch(query, { method: 'GET' });
+  if (!res.ok) return [];
+  const expiredRows = await res.json();
+  if (!Array.isArray(expiredRows) || expiredRows.length === 0) return [];
+
+  const expiredDone = [];
+  for (const row of expiredRows) {
+    const pRes = await sbFetch(`/rest/v1/holistic_enrollments?id=eq.${encodeURIComponent(row.id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'expired' })
+    });
+    if (pRes.ok) {
+      expiredDone.push(row);
+      await createNotification({
+        userEmail: row.user_email,
+        type: 'subscription_expired',
+        title: `Tu ciclo mensual finalizó · ${row.service_name || row.service_id}`,
+        message: 'Tu período de 30 días venció y los canales pagos se pausaron automáticamente. Renueva cuando desees retomar.',
+        linkUrl: '/comunidad'
+      });
+    }
+  }
+  return expiredDone;
 }
 
 async function deleteEnrollment(id) {
@@ -745,6 +868,10 @@ async function updateLiveSession(id, patch) {
   if (patch.recordingUrl !== undefined) body.recording_url = patch.recordingUrl ? String(patch.recordingUrl).trim() : null;
   if (patch.meetUrl !== undefined) body.meet_url = patch.meetUrl ? String(patch.meetUrl).trim() : null;
   if (patch.title !== undefined) body.title = String(patch.title).trim();
+  if (patch.description !== undefined) body.description = String(patch.description || '').trim();
+  if (patch.scheduledAt !== undefined) body.scheduled_at = patch.scheduledAt || null;
+  if (patch.serviceScope !== undefined) body.service_scope = String(patch.serviceScope).trim();
+  if (patch.durationMinutes !== undefined) body.duration_minutes = Number(patch.durationMinutes) || 45;
 
   const res = await sbFetch(`/rest/v1/holistic_live_sessions?id=eq.${encodeURIComponent(id)}`, {
     method: 'PATCH',
@@ -971,7 +1098,22 @@ async function getHolisticProfile(email) {
   const user = await findUserByEmail(cleanEmail);
   if (!user) return null;
 
-  const [payRes, enrollRes, quizRes, scanRes, resRes, journalRes, notesRes, sessRes] = await Promise.all([
+  await reconcileExpiredEnrollments(cleanEmail).catch(() => {});
+
+  const [
+    payRes,
+    enrollRes,
+    quizRes,
+    scanRes,
+    resRes,
+    journalRes,
+    notesRes,
+    sessRes,
+    notifRes,
+    mentRes,
+    vipRes,
+    tplMap
+  ] = await Promise.all([
     sbFetch(`/rest/v1/holistic_payments?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=order_id,service_id,service_name,amount,currency,status,created_at`, { method: 'GET' }),
     sbFetch(`/rest/v1/holistic_enrollments?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
     sbFetch(`/rest/v1/archetype_quiz_results?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&select=id,predominant_archetype,scores,month_key,guide_data,created_at`, { method: 'GET' }),
@@ -979,7 +1121,11 @@ async function getHolisticProfile(email) {
     sbFetch('/rest/v1/holistic_resources?is_published=eq.true&order=created_at.desc', { method: 'GET' }),
     sbFetch(`/rest/v1/holistic_journal_entries?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
     sbFetch(`/rest/v1/holistic_clinical_notes?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc`, { method: 'GET' }),
-    sbFetch('/rest/v1/holistic_live_sessions?order=is_live.desc,created_at.desc', { method: 'GET' })
+    sbFetch('/rest/v1/holistic_live_sessions?order=is_live.desc,created_at.desc', { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_notifications?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.desc&limit=40`, { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_mentorship_progress?user_email=eq.${encodeURIComponent(cleanEmail)}&order=updated_at.desc`, { method: 'GET' }),
+    sbFetch(`/rest/v1/holistic_vip_messages?user_email=eq.${encodeURIComponent(cleanEmail)}&order=created_at.asc&limit=80`, { method: 'GET' }),
+    getActiveTemplatesByArchetype()
   ]);
 
   const payments = payRes.ok ? await payRes.json() : [];
@@ -990,6 +1136,9 @@ async function getHolisticProfile(email) {
   const journalEntries = journalRes.ok ? await journalRes.json() : [];
   const clinicalNotes = notesRes.ok ? await notesRes.json() : [];
   const allSessions = sessRes.ok ? await sessRes.json() : [];
+  const notifications = notifRes.ok ? await notifRes.json() : [];
+  const mentorshipProgress = mentRes.ok ? await mentRes.json() : [];
+  const vipMessages = vipRes.ok ? await vipRes.json() : [];
 
   const entitlements = computeUserEntitlements(payments, enrollments);
   const activeSet = new Set(entitlements.activeServices);
@@ -1012,6 +1161,9 @@ async function getHolisticProfile(email) {
     p => p.service_id === 'escritura-terapeutica-scanner' && p.status === 'APPROVED'
   );
 
+  const isVip = activeSet.has('membresia-santuario') || activeSet.has('renacer-interno');
+  const hasMentorship = entitlements.hasPaidAccess;
+
   return {
     user: {
       id: user.id,
@@ -1026,6 +1178,7 @@ async function getHolisticProfile(email) {
       createdAt: user.created_at
     },
     entitlements,
+    hasPaidAccess: entitlements.hasPaidAccess,
     usedScannerOffer,
     payments: Array.isArray(payments) ? payments : [],
     enrollments: Array.isArray(enrollments) ? enrollments : [],
@@ -1034,16 +1187,21 @@ async function getHolisticProfile(email) {
     resources,
     journalEntries: Array.isArray(journalEntries) ? journalEntries : [],
     clinicalNotes: Array.isArray(clinicalNotes) ? clinicalNotes : [],
-    liveSessions
+    liveSessions,
+    notifications: Array.isArray(notifications) ? notifications : [],
+    mentorshipProgress: hasMentorship && Array.isArray(mentorshipProgress) ? mentorshipProgress : [],
+    vipMessages: isVip && Array.isArray(vipMessages) ? vipMessages : [],
+    archetypeTemplates: tplMap || {}
   };
 }
 
 async function listUsersAdmin(search = '') {
   if (!isSupabaseConfigured()) return [];
+  await reconcileExpiredEnrollments().catch(() => {});
   const [usersRes, enrollRes, payRes] = await Promise.all([
     sbFetch('/rest/v1/holistic_users?order=created_at.desc&select=id,email,username,full_name,phone,avatar_url,google_sub,created_at&limit=200', { method: 'GET' }),
-    sbFetch('/rest/v1/holistic_enrollments?status=eq.active&select=user_email,service_id,service_name', { method: 'GET' }),
-    sbFetch('/rest/v1/holistic_payments?status=eq.APPROVED&select=user_email,service_id,service_name', { method: 'GET' })
+    sbFetch('/rest/v1/holistic_enrollments?status=eq.active&select=user_email,service_id,service_name,status,expires_at', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_payments?status=eq.APPROVED&select=user_email,service_id,service_name,status,created_at', { method: 'GET' })
   ]);
   const users = usersRes.ok ? await usersRes.json() : [];
   const enrollments = enrollRes.ok ? await enrollRes.json() : [];
@@ -1132,6 +1290,521 @@ async function listLandingLeads() {
   return res.ok ? res.json() : [];
 }
 
+// ============================================================================
+// OTP RECUPERACIÓN CLAVE, NOTIFICACIONES, BANCO IA, TAREAS, MENTORÍAS 1:1 Y VIP
+// ============================================================================
+async function createPasswordResetCode({ email, codeHash, expiresAt, ipAddress = '' }) {
+  if (!isSupabaseConfigured()) return null;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const res = await sbFetch('/rest/v1/holistic_password_resets', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      email: cleanEmail,
+      code_hash: String(codeHash),
+      expires_at: expiresAt,
+      attempts: 0,
+      ip_address: String(ipAddress || '').slice(0, 64)
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function getLatestPasswordReset(email) {
+  if (!isSupabaseConfigured()) return null;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const res = await sbFetch(
+    `/rest/v1/holistic_password_resets?email=eq.${encodeURIComponent(cleanEmail)}&used_at=is.null&order=created_at.desc&limit=1`,
+    { method: 'GET' }
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
+async function incrementResetAttempt(id, currentAttempts = 0) {
+  if (!isSupabaseConfigured() || !id) return false;
+  const res = await sbFetch(`/rest/v1/holistic_password_resets?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ attempts: Number(currentAttempts) + 1 })
+  });
+  return res.ok;
+}
+
+async function markResetUsed(id) {
+  if (!isSupabaseConfigured() || !id) return false;
+  const res = await sbFetch(`/rest/v1/holistic_password_resets?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ used_at: new Date().toISOString() })
+  });
+  return res.ok;
+}
+
+async function listArchetypeTemplates(archetypeKey = '') {
+  if (!isSupabaseConfigured()) return [];
+  let q = '/rest/v1/holistic_archetype_templates?order=archetype_key.asc,active.desc,created_at.desc&limit=300';
+  if (archetypeKey) {
+    q = `/rest/v1/holistic_archetype_templates?archetype_key=eq.${encodeURIComponent(archetypeKey)}&order=active.desc,created_at.desc&limit=200`;
+  }
+  const res = await sbFetch(q, { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function getActiveTemplatesByArchetype() {
+  if (!isSupabaseConfigured()) return {};
+  const res = await sbFetch('/rest/v1/holistic_archetype_templates?active=eq.true&order=created_at.desc', { method: 'GET' });
+  const rows = res.ok ? await res.json() : [];
+  const map = {};
+  if (Array.isArray(rows)) {
+    for (const r of rows) {
+      if (!map[r.archetype_key]) map[r.archetype_key] = r;
+    }
+  }
+  return map;
+}
+
+async function createArchetypeTemplate(tpl) {
+  if (!isSupabaseConfigured()) return null;
+  const res = await sbFetch('/rest/v1/holistic_archetype_templates?on_conflict=code', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({
+      code: String(tpl.code).slice(0, 80),
+      archetype_key: String(tpl.archetype_key || 'nino'),
+      title: String(tpl.title || '').slice(0, 180),
+      subtitle: String(tpl.subtitle || '').slice(0, 300),
+      reflection_prompt: String(tpl.reflection_prompt || '').slice(0, 1000),
+      daily_practice: String(tpl.daily_practice || '').slice(0, 1000),
+      prompts: Array.isArray(tpl.prompts) ? tpl.prompts : [],
+      somatic_anchor: String(tpl.somatic_anchor || '').slice(0, 500),
+      shadow_work: String(tpl.shadow_work || '').slice(0, 600),
+      affirmation: String(tpl.affirmation || '').slice(0, 400),
+      active: Boolean(tpl.active),
+      ai_generated: tpl.ai_generated !== false,
+      source: String(tpl.source || 'ai_custom')
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function activateArchetypeTemplate(id) {
+  if (!isSupabaseConfigured() || !id) return null;
+  const getRes = await sbFetch(`/rest/v1/holistic_archetype_templates?id=eq.${encodeURIComponent(id)}&limit=1`, { method: 'GET' });
+  const rows = getRes.ok ? await getRes.json() : [];
+  const target = Array.isArray(rows) && rows[0] ? rows[0] : null;
+  if (!target) return null;
+
+  await sbFetch(
+    `/rest/v1/holistic_archetype_templates?archetype_key=eq.${encodeURIComponent(target.archetype_key)}&active=eq.true`,
+    { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ active: false }) }
+  );
+  const upRes = await sbFetch(`/rest/v1/holistic_archetype_templates?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ active: true })
+  });
+  if (!upRes.ok) return null;
+  const updated = await upRes.json();
+  return Array.isArray(updated) ? updated[0] : updated;
+}
+
+async function createNotification({ userEmail, type = 'info', title, message, linkUrl = '', sentViaEmail = false }) {
+  if (!isSupabaseConfigured() || !userEmail || !title || !message) return null;
+  const res = await sbFetch('/rest/v1/holistic_notifications', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      user_email: String(userEmail).trim().toLowerCase(),
+      type: String(type).slice(0, 40),
+      title: String(title).slice(0, 180),
+      message: String(message).slice(0, 600),
+      link_url: linkUrl ? String(linkUrl).slice(0, 250) : null,
+      sent_via_email: Boolean(sentViaEmail)
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function listUserNotifications(userEmail) {
+  if (!isSupabaseConfigured() || !userEmail) return [];
+  const res = await sbFetch(
+    `/rest/v1/holistic_notifications?user_email=eq.${encodeURIComponent(String(userEmail).trim().toLowerCase())}&order=created_at.desc&limit=40`,
+    { method: 'GET' }
+  );
+  return res.ok ? res.json() : [];
+}
+
+async function markNotificationsRead(userEmail, id = '') {
+  if (!isSupabaseConfigured() || !userEmail) return false;
+  const cleanEmail = String(userEmail).trim().toLowerCase();
+  const filter = id
+    ? `/rest/v1/holistic_notifications?id=eq.${encodeURIComponent(id)}&user_email=eq.${encodeURIComponent(cleanEmail)}`
+    : `/rest/v1/holistic_notifications?user_email=eq.${encodeURIComponent(cleanEmail)}&is_read=eq.false`;
+  const res = await sbFetch(filter, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ is_read: true })
+  });
+  return res.ok;
+}
+
+async function listUsersEligibleForService(serviceScope = 'free', targetEmail = '') {
+  if (!isSupabaseConfigured()) return [];
+  if (serviceScope === 'personal' && targetEmail) {
+    const u = await findUserByEmail(targetEmail);
+    return u ? [{ email: u.email, fullName: u.full_name || u.email }] : [];
+  }
+  const all = await listUsersAdmin('');
+  if (serviceScope === 'free') {
+    return all.map(u => ({ email: u.email, fullName: u.full_name || u.email }));
+  }
+  return all
+    .filter(u => Array.isArray(u.activeServices) && u.activeServices.includes(serviceScope))
+    .map(u => ({ email: u.email, fullName: u.full_name || u.email }));
+}
+
+async function listAdminTasks(scope = '') {
+  if (!isSupabaseConfigured()) return [];
+  let q = '/rest/v1/holistic_admin_tasks?order=status.asc,due_date.asc.nullslast,created_at.desc&limit=200';
+  if (scope) {
+    q = `/rest/v1/holistic_admin_tasks?scope=eq.${encodeURIComponent(scope)}&order=status.asc,due_date.asc.nullslast,created_at.desc&limit=100`;
+  }
+  const res = await sbFetch(q, { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function createAdminTask({ title, description = '', scope = 'semanal', serviceId = '', dueDate = null, dueTime = '', autoGenerated = false }) {
+  if (!isSupabaseConfigured() || !title) return null;
+  const res = await sbFetch('/rest/v1/holistic_admin_tasks', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      title: String(title).trim().slice(0, 180),
+      description: String(description || '').trim().slice(0, 600),
+      scope: ['diario', 'semanal', 'mensual'].includes(scope) ? scope : 'semanal',
+      service_id: serviceId ? String(serviceId).trim() : null,
+      due_date: dueDate || null,
+      due_time: dueTime ? String(dueTime).slice(0, 20) : null,
+      status: 'pendiente',
+      auto_generated: Boolean(autoGenerated)
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function updateAdminTask(id, patch = {}) {
+  if (!isSupabaseConfigured() || !id) return null;
+  const body = {};
+  if (patch.status !== undefined) {
+    body.status = patch.status === 'completada' ? 'completada' : 'pendiente';
+    body.completed_at = body.status === 'completada' ? new Date().toISOString() : null;
+  }
+  if (patch.title !== undefined) body.title = String(patch.title).trim();
+  if (patch.description !== undefined) body.description = String(patch.description).trim();
+  if (patch.scope !== undefined) body.scope = patch.scope;
+  if (patch.dueDate !== undefined) body.due_date = patch.dueDate || null;
+  if (patch.dueTime !== undefined) body.due_time = patch.dueTime || null;
+
+  const res = await sbFetch(`/rest/v1/holistic_admin_tasks?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function deleteAdminTask(id) {
+  if (!isSupabaseConfigured() || !id) return false;
+  const res = await sbFetch(`/rest/v1/holistic_admin_tasks?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return res.ok;
+}
+
+async function getMentorshipProgress(userEmail) {
+  if (!isSupabaseConfigured() || !userEmail) return [];
+  const res = await sbFetch(
+    `/rest/v1/holistic_mentorship_progress?user_email=eq.${encodeURIComponent(String(userEmail).trim().toLowerCase())}&order=updated_at.desc`,
+    { method: 'GET' }
+  );
+  return res.ok ? res.json() : [];
+}
+
+async function upsertMentorshipProgress({
+  userEmail,
+  serviceId,
+  sessionsTotal,
+  sessionsCompleted,
+  femaleLineageNotes,
+  maleLineageNotes,
+  rootPattern,
+  integrationHomework,
+  sessionLogs,
+  nextSessionAt
+}) {
+  if (!isSupabaseConfigured() || !userEmail || !serviceId) return null;
+  const body = {
+    user_email: String(userEmail).trim().toLowerCase(),
+    service_id: String(serviceId).trim(),
+    updated_at: new Date().toISOString()
+  };
+  if (sessionsTotal !== undefined) body.sessions_total = Math.max(1, Number(sessionsTotal) || 1);
+  if (sessionsCompleted !== undefined) body.sessions_completed = Math.max(0, Number(sessionsCompleted) || 0);
+  if (femaleLineageNotes !== undefined) body.female_lineage_notes = String(femaleLineageNotes || '');
+  if (maleLineageNotes !== undefined) body.male_lineage_notes = String(maleLineageNotes || '');
+  if (rootPattern !== undefined) body.root_pattern = String(rootPattern || '');
+  if (integrationHomework !== undefined) body.integration_homework = String(integrationHomework || '');
+  if (Array.isArray(sessionLogs)) body.session_logs = sessionLogs;
+  if (nextSessionAt !== undefined) body.next_session_at = nextSessionAt || null;
+
+  const res = await sbFetch('/rest/v1/holistic_mentorship_progress?on_conflict=user_email,service_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function markVipMessagesRead(userEmail) {
+  if (!isSupabaseConfigured() || !userEmail) return false;
+  const cleanEmail = String(userEmail).trim().toLowerCase();
+  const res = await sbFetch(
+    `/rest/v1/holistic_vip_messages?user_email=eq.${encodeURIComponent(cleanEmail)}&sender_role=eq.student&is_read=eq.false`,
+    { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ is_read: true }) }
+  );
+  return res.ok;
+}
+
+async function listVipMessages(userEmail = '', limit = 100) {
+  if (!isSupabaseConfigured()) return [];
+  const q = userEmail
+    ? `/rest/v1/holistic_vip_messages?user_email=eq.${encodeURIComponent(String(userEmail).trim().toLowerCase())}&order=created_at.asc&limit=${limit}`
+    : `/rest/v1/holistic_vip_messages?order=created_at.desc&limit=${limit}`;
+  const res = await sbFetch(q, { method: 'GET' });
+  return res.ok ? res.json() : [];
+}
+
+async function createVipMessage({ userEmail, senderRole = 'student', messageText = '', audioUrl = '' }) {
+  if (!isSupabaseConfigured() || !userEmail) return null;
+  const res = await sbFetch('/rest/v1/holistic_vip_messages', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      user_email: String(userEmail).trim().toLowerCase(),
+      sender_role: senderRole === 'admin' ? 'admin' : 'student',
+      message_text: String(messageText || '').trim().slice(0, 2000) || null,
+      audio_url: audioUrl ? String(audioUrl).trim() : null
+    })
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : rows;
+}
+
+async function getOperationsAndMetrics() {
+  if (!isSupabaseConfigured()) return null;
+  await reconcileExpiredEnrollments().catch(() => {});
+
+  const now = Date.now();
+  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+  const monthKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+
+  const [
+    usersRes,
+    enrollRes,
+    payRes,
+    journalRes,
+    quizRes,
+    postsRes,
+    commentsRes,
+    sessionsRes,
+    resourcesRes,
+    leadsRes,
+    tasks,
+    vipMessages
+  ] = await Promise.all([
+    sbFetch('/rest/v1/holistic_users?select=email,full_name,username,phone,created_at', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_enrollments?order=created_at.desc', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_payments?order=created_at.desc', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_journal_entries?select=user_email,month_key,created_at&order=created_at.desc&limit=500', { method: 'GET' }),
+    sbFetch('/rest/v1/archetype_quiz_results?select=user_email,predominant_archetype,month_key,created_at&order=created_at.desc&limit=500', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_community_posts?select=channel_slug,author_email,author_name,created_at', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_community_comments?select=author_email,created_at', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_live_sessions?order=is_live.desc,created_at.desc', { method: 'GET' }),
+    sbFetch('/rest/v1/holistic_resources?select=service_scope,month_key,resource_type,created_at', { method: 'GET' }),
+    sbFetch('/rest/v1/landing_leads?select=email,joined_community,created_at', { method: 'GET' }),
+    listAdminTasks(),
+    listVipMessages('', 60)
+  ]);
+
+  const users = usersRes.ok ? await usersRes.json() : [];
+  const enrollments = enrollRes.ok ? await enrollRes.json() : [];
+  const payments = payRes.ok ? await payRes.json() : [];
+  const journals = journalRes.ok ? await journalRes.json() : [];
+  const quizzes = quizRes.ok ? await quizRes.json() : [];
+  const posts = postsRes.ok ? await postsRes.json() : [];
+  const comments = commentsRes.ok ? await commentsRes.json() : [];
+  const sessions = sessionsRes.ok ? await sessionsRes.json() : [];
+  const resources = resourcesRes.ok ? await resourcesRes.json() : [];
+  const leads = leadsRes.ok ? await leadsRes.json() : [];
+
+  const userMap = new Map(users.map(u => [u.email, u]));
+  const lastActivityByEmail = new Map();
+  const bumpActivity = (email, dt) => {
+    if (!email || !dt) return;
+    const t = Date.parse(dt);
+    if (!Number.isFinite(t)) return;
+    if (!lastActivityByEmail.has(email) || t > lastActivityByEmail.get(email)) {
+      lastActivityByEmail.set(email, t);
+    }
+  };
+  journals.forEach(j => bumpActivity(j.user_email, j.created_at));
+  quizzes.forEach(q => bumpActivity(q.user_email, q.created_at));
+  posts.forEach(p => bumpActivity(p.author_email, p.created_at));
+  comments.forEach(c => bumpActivity(c.author_email, c.created_at));
+
+  const approvedPayments = payments.filter(p => p.status === 'APPROVED');
+  let revenueUSD = 0;
+  let revenueCOP = 0;
+  approvedPayments.forEach(p => {
+    const cur = String(p.currency || '').toUpperCase();
+    const amt = Number(p.amount || 0);
+    if (cur === 'USD') revenueUSD += amt;
+    else revenueCOP += amt;
+  });
+
+  const activeEnrollments = enrollments.filter(e => e.status === 'active' && (!e.expires_at || Date.parse(e.expires_at) > now));
+  const expiringSoon = activeEnrollments.filter(e => e.expires_at && (Date.parse(e.expires_at) - now) <= 5 * 24 * 60 * 60 * 1000);
+  const expiredEnrollments = enrollments.filter(e => e.status === 'expired');
+
+  // Roster by service/community
+  const serviceRoster = {};
+  Object.keys(SERVICE_LABELS).forEach(k => { serviceRoster[k] = []; });
+  const pushRoster = (svc, email, extra = {}) => {
+    if (!svc) return;
+    if (!serviceRoster[svc]) serviceRoster[svc] = [];
+    if (serviceRoster[svc].some(x => x.email === email)) return;
+    const u = userMap.get(email) || {};
+    serviceRoster[svc].push({
+      email,
+      fullName: u.full_name || u.username || email,
+      phone: u.phone || '',
+      expiresAt: extra.expires_at || null,
+      autoRenew: extra.auto_renew !== false,
+      source: extra.source || 'paid'
+    });
+  };
+  activeEnrollments.forEach(e => pushRoster(e.service_id, e.user_email, e));
+  approvedPayments.forEach(p => {
+    if (!MONTHLY_SERVICES.has(p.service_id)) {
+      pushRoster(p.service_id, p.user_email, { source: 'bold' });
+    }
+  });
+
+  // Inactive paid students (>7 days without practice/quiz/post)
+  const paidEmails = new Set();
+  Object.entries(serviceRoster).forEach(([svc, members]) => {
+    if (PAID_SERVICES.has(svc)) members.forEach(m => paidEmails.add(m.email));
+  });
+  const inactiveStudents = [];
+  paidEmails.forEach(email => {
+    const u = userMap.get(email);
+    const lastTs = lastActivityByEmail.get(email) || (u ? Date.parse(u.created_at) : 0);
+    const days = Math.floor((now - lastTs) / (24 * 60 * 60 * 1000));
+    if (days >= 7) {
+      inactiveStudents.push({
+        email,
+        fullName: (u && (u.full_name || u.username)) || email,
+        daysInactive: days
+      });
+    }
+  });
+
+  // Auto-checklist ("Qué falta hacer esta semana / este mes")
+  const hasThisMonthAudio = resources.some(r => r.month_key === monthKey && r.resource_type === 'audio');
+  const hasWeeklyLive = sessions.some(s => s.is_live || (s.scheduled_at && Date.parse(s.scheduled_at) >= sevenDaysAgo));
+  const pendingCheckItems = [];
+  if (!hasThisMonthAudio) {
+    pendingCheckItems.push({ code: 'audio_mensual', label: `Subir audio semanal / mensual de ${monthKey} para Memoria Sagrada y Despertar`, scope: 'semanal' });
+  }
+  if (!hasWeeklyLive) {
+    pendingCheckItems.push({ code: 'sesion_vivo', label: 'Programar o activar la sesión en vivo de Sanación Consciente / El Refugio de esta semana', scope: 'semanal' });
+  }
+  const unreadVip = vipMessages.filter(m => m.sender_role === 'student' && !m.is_read);
+  if (unreadVip.length > 0) {
+    pendingCheckItems.push({ code: 'vip_inbox', label: `Responder ${unreadVip.length} mensaje(s) prioritario(s) 1 a 1 en El Santuario VIP`, scope: 'diario' });
+  }
+  if (inactiveStudents.length > 0) {
+    pendingCheckItems.push({ code: 'inactivos', label: `Enviar recordatorio amoroso a ${inactiveStudents.length} alumna(s) con +7 días sin práctica`, scope: 'semanal' });
+  }
+  if (expiringSoon.length > 0) {
+    pendingCheckItems.push({ code: 'por_vencer', label: `${expiringSoon.length} suscripción(es) vencen en los próximos 5 días`, scope: 'diario' });
+  }
+
+  // Community & archetype metrics
+  const channelCounts = {};
+  const activeCommunityAuthors = new Set();
+  posts.forEach(p => {
+    channelCounts[p.channel_slug] = (channelCounts[p.channel_slug] || 0) + 1;
+    if (p.author_email) activeCommunityAuthors.add(p.author_email);
+  });
+  comments.forEach(c => { if (c.author_email) activeCommunityAuthors.add(c.author_email); });
+
+  const archetypeDistribution = { nino: 0, victima: 0, saboteador: 0, complaciente: 0 };
+  quizzes.forEach(q => {
+    const k = String(q.predominant_archetype || '').toLowerCase();
+    if (k.includes('nino') || k.includes('niño')) archetypeDistribution.nino++;
+    else if (k.includes('victima') || k.includes('víctima')) archetypeDistribution.victima++;
+    else if (k.includes('saboteador')) archetypeDistribution.saboteador++;
+    else if (k.includes('complaciente')) archetypeDistribution.complaciente++;
+  });
+
+  const leadsTotal = leads.length;
+  const leadsJoined = leads.filter(l => l.joined_community).length;
+
+  return {
+    metrics: {
+      totalUsers: users.length,
+      paidUsersCount: paidEmails.size,
+      activeSubscriptions: activeEnrollments.length,
+      expiringSoonCount: expiringSoon.length,
+      expiredSubscriptions: expiredEnrollments.length,
+      revenueUSD,
+      revenueCOP,
+      approvedPaymentsCount: approvedPayments.length,
+      communityPostsCount: posts.length,
+      communityCommentsCount: comments.length,
+      communityParticipantsCount: activeCommunityAuthors.size,
+      channelCounts,
+      liveSessionsCount: sessions.length,
+      leadsTotal,
+      leadsJoined,
+      archetypeDistribution
+    },
+    serviceLabels: SERVICE_LABELS,
+    serviceRoster,
+    recentPayments: payments.slice(0, 40),
+    activeEnrollments: activeEnrollments.slice(0, 60),
+    inactiveStudents,
+    pendingCheckItems,
+    tasks,
+    vipMessages,
+    upcomingSessions: sessions
+  };
+}
+
 module.exports = {
   saveLandingLead,
   markLeadJoinedCommunity,
@@ -1185,5 +1858,29 @@ module.exports = {
   updateCommunityAd,
   deleteCommunityAd,
   getHolisticProfile,
-  listUsersAdmin
+  listUsersAdmin,
+  cancelUserEnrollment,
+  reconcileExpiredEnrollments,
+  createPasswordResetCode,
+  getLatestPasswordReset,
+  incrementResetAttempt,
+  markResetUsed,
+  listArchetypeTemplates,
+  getActiveTemplatesByArchetype,
+  createArchetypeTemplate,
+  activateArchetypeTemplate,
+  createNotification,
+  listUserNotifications,
+  markNotificationsRead,
+  listUsersEligibleForService,
+  listAdminTasks,
+  createAdminTask,
+  updateAdminTask,
+  deleteAdminTask,
+  getMentorshipProgress,
+  upsertMentorshipProgress,
+  markVipMessagesRead,
+  listVipMessages,
+  createVipMessage,
+  getOperationsAndMetrics
 };

@@ -281,11 +281,12 @@
   function renderElevenLabsWidget(widgetsData) {
     try {
       const path = (window.location.pathname || '').toLowerCase();
-      if (path === '/panel' || path.endsWith('/admin.html')) return;
+      if (document.querySelector('meta[name="cata-admin-panel"]') || path === '/panel' || path.endsWith('/admin.html')) return;
 
       const defaultWidgets = {
         elevenlabsActive: true,
-        elevenlabsAgentId: 'agent_4301m6vny004frp8mgcqy6cb1xyj'
+        elevenlabsAgentId: 'agent_4301m6vny004frp8mgcqy6cb1xyj',
+        elevenlabsPrompt: ''
       };
       let stored = null;
       try {
@@ -295,6 +296,15 @@
       const isActive = cfg.elevenlabsActive !== false;
       const agentId = (cfg.elevenlabsAgentId || defaultWidgets.elevenlabsAgentId).trim();
 
+      let dynVars = null;
+      if (window.ALMA_KNOWLEDGE && typeof window.ALMA_KNOWLEDGE.getDynamicVariables === 'function') {
+        dynVars = window.ALMA_KNOWLEDGE.getDynamicVariables(
+          cfg.elevenlabsPrompt ? { system_context: cfg.elevenlabsPrompt } : {}
+        );
+      } else if (cfg.elevenlabsPrompt) {
+        dynVars = { system_context: cfg.elevenlabsPrompt };
+      }
+
       if (isActive && agentId) {
         let el = document.querySelector('elevenlabs-convai');
         if (!el) {
@@ -303,6 +313,11 @@
           document.body.appendChild(el);
         } else if (el.getAttribute('agent-id') !== agentId) {
           el.setAttribute('agent-id', agentId);
+        }
+        if (dynVars) {
+          try {
+            el.setAttribute('dynamic-variables', JSON.stringify(dynVars));
+          } catch (_) {}
         }
 
         if (!document.getElementById('elevenlabs-convai-script')) {

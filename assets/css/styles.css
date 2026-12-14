@@ -3942,5 +3942,46 @@ textarea.form-control {
   }
 }
 
+/* Botón Iniciar Sesión en Header Público (Visible y Responsive en Desktop y Móvil) */
+.btn.btn-login-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0.44rem 0.9rem !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  border-radius: 999px !important;
+  background: rgba(78, 97, 78, 0.1) !important;
+  color: var(--primary) !important;
+  border: 1px solid rgba(78, 97, 78, 0.28) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.btn.btn-login-pill:hover {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+@media (max-width: 480px) {
+  .btn.btn-login-pill {
+    padding: 0.38rem 0.65rem !important;
+    font-size: 0.7rem !important;
+  }
+}
+
+/* Seguridad Responsive Anti-Overflow (320px - 1440px) */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+img, video, iframe {
+  max-width: 100%;
+}
+@media (max-width: 768px) {
+  .grid[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 
 
