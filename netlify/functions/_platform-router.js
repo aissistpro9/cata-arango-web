@@ -1084,8 +1084,8 @@ function createPlatformRouter({
         smtp: smtpStatus,
         supabase: { configured: supabase.isSupabaseConfigured() },
         bold: {
-          configured: Boolean((process.env.BOLD_API_KEY || '').trim() && (process.env.BOLD_SECRET_KEY || '').trim()),
-          publicKeyConfigured: Boolean((process.env.BOLD_API_KEY || '').trim())
+          configured: Boolean(((process.env.BOLD_IDENTITY_KEY || process.env.BOLD_API_KEY || '').trim()) && (process.env.BOLD_SECRET_KEY || '').trim()),
+          publicKeyConfigured: Boolean((process.env.BOLD_IDENTITY_KEY || process.env.BOLD_API_KEY || '').trim())
         },
         googleOAuth: {
           clientIdConfigured: Boolean((process.env.GOOGLE_CLIENT_ID || '').trim()),
