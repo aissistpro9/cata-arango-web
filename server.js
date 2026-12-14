@@ -497,6 +497,7 @@ app.use('/api', createLiveRoomRouter({ verifyUserToken, verifyAdminToken }));
 app.use('/api', createPlatformRouter({
   requireUserAuth,
   requireAdminAuth,
+  signAdminToken,
   signUserToken,
   verifyUserToken,
   verifyAdminToken,

@@ -3524,6 +3524,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      const mAdm = /admin_token=([^&]+)/.exec(window.location.hash || '');
+      if (mAdm && mAdm[1]) {
+        try {
+          const tok = decodeURIComponent(mAdm[1]);
+          sessionStorage.setItem('cata_admin_token', tok);
+          localStorage.setItem('cata_admin_token', tok);
+          sessionStorage.setItem('cata_admin_authenticated', 'true');
+          localStorage.setItem('cata_admin_authenticated', 'true');
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (_) {}
+      }
       // Verificar autenticación
       checkAdminAuth();
 
@@ -4450,7 +4461,15 @@
             <div><strong>SMTP Gmail (Envío OTP / Avisos):</strong> ${badge(c.smtp?.ok, c.smtp?.ok ? 'CONECTADO (' + (c.smtp.user || '') + ')' : 'ERROR / PENDIENTE (' + (c.smtp?.error || '') + ')')}</div>
             <div><strong>Supabase DB &amp; Storage:</strong> ${badge(c.supabase?.configured, c.supabase?.configured ? 'ACTIVO' : 'NO CONFIGURADO')}</div>
             <div><strong>Pasarela Bold:</strong> ${badge(c.bold?.configured, c.bold?.configured ? 'ACTIVA' : 'FALTA CLAVE')}</div>
-            <div><strong>Google OAuth (Login):</strong> ${badge(c.googleOAuth?.clientIdConfigured && c.googleOAuth?.clientSecretConfigured, c.googleOAuth?.clientIdConfigured ? 'CONFIGURADO' : 'PENDIENTE')}</div>
+            <div><strong>Google OAuth (Login):</strong> ${badge(c.googleOAuth?.clientIdConfigured && c.googleOAuth?.gisOriginAuthorized, c.googleOAuth?.gisOriginAuthorized ? 'AUTORIZADO EN GOOGLE CLOUD' : 'FALTA AUTORIZAR DOMINIO EN GOOGLE CLOUD')}
+              ${c.googleOAuth && !c.googleOAuth.gisOriginAuthorized ? `
+                <div style="margin-top:0.35rem; padding:0.6rem 0.75rem; background:rgba(255,157,148,0.08); border:1px solid rgba(255,157,148,0.3); border-radius:8px; font-size:0.78rem;">
+                  Agrega en Google Cloud Console → Credenciales → OAuth Client:<br>
+                  <strong>Origen JS:</strong> <code>${escAdminHtml(c.googleOAuth.expectedOrigin || '')}</code><br>
+                  <strong>Redirect URI:</strong> <code>${escAdminHtml(c.googleOAuth.expectedRedirectUri || '')}</code>
+                </div>
+              ` : ''}
+            </div>
             <div><strong>ElevenLabs API Key (Sync remoto):</strong> ${badge(c.elevenlabs?.apiKeyConfigured, c.elevenlabs?.apiKeyConfigured ? 'CONECTADA' : 'OPCIONAL NO DEFINIDA (Usa runtime web)')}</div>
             <div><strong>Salas WebRTC Nativas:</strong> ${badge(c.webrtcLiveRooms?.active, 'ACTIVAS SIN IFRAME')}</div>
           </div>

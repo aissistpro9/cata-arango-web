@@ -59,6 +59,7 @@ function getRequestSiteUrl(req) {
 function createPlatformRouter({
   requireUserAuth,
   requireAdminAuth,
+  signAdminToken,
   signUserToken,
   verifyUserToken,
   verifyAdminToken,
@@ -66,6 +67,31 @@ function createPlatformRouter({
   loginRateLimiter
 }) {
   const router = express.Router();
+  const gsiOriginCache = new Map();
+
+  const GOOGLE_ADMIN_EMAILS = new Set([
+    String(process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
+    String(process.env.GMAIL_USER || '').trim().toLowerCase(),
+    'trascedamosjuntos89@gmail.com'
+  ].filter(Boolean));
+
+  async function checkGsiOriginAllowed(clientId, siteUrl) {
+    if (!clientId || !siteUrl) return false;
+    const key = `${clientId}|${siteUrl}`;
+    const cached = gsiOriginCache.get(key);
+    if (cached && Date.now() - cached.ts < 5 * 60 * 1000) return cached.allowed;
+    try {
+      const r = await fetch(
+        `https://accounts.google.com/gsi/status?client_id=${encodeURIComponent(clientId)}&as=123`,
+        { headers: { Origin: siteUrl, Referer: siteUrl + '/' } }
+      );
+      const allowed = r.status === 200;
+      gsiOriginCache.set(key, { allowed, ts: Date.now() });
+      return allowed;
+    } catch (_) {
+      return false;
+    }
+  }
 
   async function resolveActor(req) {
     const authHeader = req.headers['authorization'] || '';
@@ -106,11 +132,17 @@ function createPlatformRouter({
   // ============================================================================
   // 1. GOOGLE OAUTH & CONFIGURACIÓN DE AUTH
   // ============================================================================
-  router.get('/auth/config', (req, res) => {
+  router.get('/auth/config', async (req, res) => {
     const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const cleanId = clientId && !clientId.startsWith('REEMPLAZAR') ? clientId : '';
+    const siteUrl = getRequestSiteUrl(req);
+    const gisOriginAuthorized = cleanId ? await checkGsiOriginAllowed(cleanId, siteUrl) : false;
     res.json({
-      googleEnabled: Boolean(clientId && !clientId.startsWith('REEMPLAZAR')),
-      googleClientId: clientId && !clientId.startsWith('REEMPLAZAR') ? clientId : ''
+      googleEnabled: Boolean(cleanId),
+      googleClientId: cleanId,
+      gisOriginAuthorized,
+      expectedOrigin: siteUrl,
+      expectedRedirectUri: `${siteUrl}/api/auth/google/callback`
     });
   });
 
@@ -132,8 +164,18 @@ function createPlatformRouter({
         return res.status(401).json({ error: 'Token de Google rechazado por audiencia o verificación.' });
       }
 
+      const cleanEmail = String(info.email).trim().toLowerCase();
+      if (GOOGLE_ADMIN_EMAILS.has(cleanEmail) && typeof signAdminToken === 'function') {
+        return res.json({
+          success: true,
+          role: 'admin',
+          redirectTo: '/transcendamos333',
+          token: signAdminToken()
+        });
+      }
+
       const user = await supabase.upsertGoogleUser({
-        email: info.email,
+        email: cleanEmail,
         fullName: info.name || info.given_name || '',
         googleSub: info.sub || '',
         avatarUrl: info.picture || ''
@@ -142,6 +184,7 @@ function createPlatformRouter({
       const token = signUserToken(user.email);
       return res.json({
         success: true,
+        role: 'user',
         token,
         user: {
           email: user.email,
@@ -221,8 +264,14 @@ function createPlatformRouter({
         return res.redirect(`${returnTo}?google_error=email`);
       }
 
+      const gCleanEmail = String(gUser.email).trim().toLowerCase();
+      if (GOOGLE_ADMIN_EMAILS.has(gCleanEmail) && typeof signAdminToken === 'function') {
+        const admToken = signAdminToken();
+        return res.redirect(`/transcendamos333#admin_token=${encodeURIComponent(admToken)}`);
+      }
+
       const user = await supabase.upsertGoogleUser({
-        email: gUser.email,
+        email: gCleanEmail,
         fullName: gUser.name || '',
         googleSub: gUser.sub || '',
         avatarUrl: gUser.picture || ''
@@ -1078,6 +1127,9 @@ function createPlatformRouter({
 
   router.get('/admin/system-status', requireAdminAuth, async (req, res) => {
     const smtpStatus = await mailer.verifySmtpConnection();
+    const gClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const siteUrl = getRequestSiteUrl(req);
+    const gisOriginAuthorized = gClientId ? await checkGsiOriginAllowed(gClientId, siteUrl) : false;
     res.json({
       success: true,
       connections: {
@@ -1088,8 +1140,12 @@ function createPlatformRouter({
           publicKeyConfigured: Boolean((process.env.BOLD_IDENTITY_KEY || process.env.BOLD_API_KEY || '').trim())
         },
         googleOAuth: {
-          clientIdConfigured: Boolean((process.env.GOOGLE_CLIENT_ID || '').trim()),
-          clientSecretConfigured: Boolean((process.env.GOOGLE_CLIENT_SECRET || '').trim())
+          clientIdConfigured: Boolean(gClientId),
+          clientSecretConfigured: Boolean((process.env.GOOGLE_CLIENT_SECRET || '').trim()),
+          clientId: gClientId,
+          gisOriginAuthorized,
+          expectedOrigin: siteUrl,
+          expectedRedirectUri: `${siteUrl}/api/auth/google/callback`
         },
         elevenlabs: {
           agentId: almaKnowledge.AGENT_ID,

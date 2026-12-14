@@ -808,7 +808,7 @@
       if (err) {
         const alertEl = document.getElementById('authAlert');
         if (alertEl) {
-          alertEl.textContent = 'No se pudo completar el inicio con Google (' + err + '). Puedes intentarlo de nuevo o usar correo y clave.';
+          alertEl.textContent = 'Google OAuth (' + err + '): falta autorizar este dominio en Google Cloud Console o cancelaste el acceso. Mientras tanto, puedes ingresar con tu correo/contraseña o restablecer tu clave arriba.';
           alertEl.style.display = 'block';
         }
       }
@@ -824,6 +824,10 @@
           if (area) area.style.display = 'none';
           return;
         }
+        // Mantener siempre 1 único botón limpio (#googleRedirectBtn) sin iframes duplicados ni errores 403 visibles.
+        // Solo habilitar Google One-Tap silencioso si este origen ya está autorizado en Google Cloud Console.
+        if (!cfg.gisOriginAuthorized) return;
+
         const s = document.createElement('script');
         s.src = 'https://accounts.google.com/gsi/client';
         s.async = true;
@@ -842,6 +846,12 @@
                   });
                   const d = await r.json();
                   if (r.ok && d.token) {
+                    if (d.role === 'admin' && d.redirectTo) {
+                      localStorage.setItem('cata_admin_token', d.token);
+                      sessionStorage.setItem('cata_admin_token', d.token);
+                      window.location.href = d.redirectTo;
+                      return;
+                    }
                     localStorage.setItem('cata_user_token', d.token);
                     localStorage.setItem('cata_user_email', d.user?.email || '');
                     if (d.user?.fullName) localStorage.setItem('cata_user_name', d.user.fullName);
@@ -850,18 +860,7 @@
                 } catch (e) {}
               }
             });
-            const slot = document.getElementById('gisButtonSlot');
-            if (slot) {
-              const btnW = Math.min(320, Math.max(220, window.innerWidth - 76));
-              window.google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with', width: btnW });
-              // Evita el botón de Google duplicado: si el botón oficial se renderizó, ocultamos el de respaldo
-              setTimeout(function() {
-                if (slot.children.length > 0) {
-                  var fallbackBtn = document.getElementById('googleRedirectBtn');
-                  if (fallbackBtn) fallbackBtn.style.display = 'none';
-                }
-              }, 400);
-            }
+            window.google.accounts.id.prompt();
           }
         };
         document.head.appendChild(s);
