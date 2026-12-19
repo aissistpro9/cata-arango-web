@@ -551,6 +551,20 @@
     }
     .sidebar-close-btn { display: none; }
 
+    @media (max-width: 860px) {
+      .admin-header-brand > div:not(.admin-menu-btn) { min-width: 0; overflow: hidden; flex: 1; }
+      .admin-header-brand > img { display: none; }
+      .admin-header-title { display: block; max-width: 100%; }
+      .admin-header-actions > * { flex-shrink: 0; }
+    }
+    @media (max-width: 640px) {
+      /* Bot\u00f3n Guardar Todo solo con \u00edcono para no pisar el t\u00edtulo */
+      .admin-header-actions .btn-gold { font-size: 0 !important; width: 40px; height: 40px; padding: 0 !important; justify-content: center; gap: 0; }
+      .admin-header-actions .btn-gold .material-symbols-outlined { font-size: 20px !important; }
+      .admin-header-title { font-size: 0.88rem; }
+      .btn-site-link, .btn-admin-logout { width: 40px; height: 40px; padding: 0 !important; justify-content: center; }
+    }
+
     @media (max-width: 640px) {
       .main-content div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
       .main-content .card { padding: 1rem; }
