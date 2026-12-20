@@ -6,7 +6,8 @@
   const ICE_CONFIG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
     ]
   };
 
@@ -126,15 +127,39 @@
         tile = document.createElement('div');
         tile.className = `slr-tile${role === 'host' ? ' is-host' : ''}`;
         tile.dataset.peer = peerId;
-        tile.innerHTML = `<video autoplay playsinline ${peerId === 'local' ? 'muted' : ''}></video><div class="slr-tile-label"></div>`;
+        tile.innerHTML = `<video autoplay playsinline ${peerId === 'local' ? 'muted data-local="1"' : ''}></video><div class="slr-tile-label"></div>`;
         gridEl.appendChild(tile);
       }
       const video = tile.querySelector('video');
       if (stream && video.srcObject !== stream) {
         video.srcObject = stream;
+        video.playsInline = true;
+        if (peerId !== 'local') {
+          video.muted = false;
+          video.volume = 1;
+          const pr = video.play();
+          if (pr && pr.catch) pr.catch(() => showSoundPrompt());
+        }
       }
       const lbl = tile.querySelector('.slr-tile-label');
       lbl.innerHTML = `${role === 'host' ? '🌿 ' : ''}${escapeText(label)}${hand ? ' ✋' : ''}`;
+    }
+
+    function showSoundPrompt() {
+      if (containerEl.querySelector('#slrSoundBtn')) return;
+      const b = document.createElement('button');
+      b.id = 'slrSoundBtn';
+      b.type = 'button';
+      b.className = 'slr-btn active';
+      b.style.cssText = 'position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:5;';
+      b.textContent = '🔊 Toca para activar el sonido';
+      b.onclick = () => {
+        gridEl.querySelectorAll('video').forEach(v => { if (v.dataset.local !== '1') { v.muted = false; v.play().catch(() => {}); } });
+        b.remove();
+      };
+      const shell = containerEl.querySelector('.slr-shell');
+      shell.style.position = 'relative';
+      shell.appendChild(b);
     }
 
     function removeTile(peerId) {
@@ -171,6 +196,7 @@
     function ensurePeerConnection(remotePeerId, remoteInfo, initiator) {
       if (pcs.has(remotePeerId)) return pcs.get(remotePeerId);
       const pc = new RTCPeerConnection(ICE_CONFIG);
+      pc._pendingIce = [];
       pcs.set(remotePeerId, pc);
       if (remoteInfo) peerMeta.set(remotePeerId, remoteInfo);
 
@@ -206,10 +232,10 @@
 
     async function initMedia() {
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       } catch (_) {
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+          localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
           camOn = false;
           camBtn.classList.add('off');
           camBtn.textContent = '📷 Sin cámara';
@@ -284,15 +310,26 @@
         const msg = JSON.parse(ev.data);
         const fromId = msg.fromPeerId;
         const pc = ensurePeerConnection(fromId, { name: msg.fromName, role: msg.fromRole }, false);
+        const flushIce = async () => {
+          const q = pc._pendingIce || [];
+          pc._pendingIce = [];
+          for (const c of q) { await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); }
+        };
         if (msg.type === 'offer') {
           await pc.setRemoteDescription(new RTCSessionDescription(msg.payload));
+          await flushIce();
           const ans = await pc.createAnswer();
           await pc.setLocalDescription(ans);
           postSignal(fromId, 'answer', pc.localDescription);
         } else if (msg.type === 'answer') {
           await pc.setRemoteDescription(new RTCSessionDescription(msg.payload));
+          await flushIce();
         } else if (msg.type === 'ice-candidate' && msg.payload) {
-          await pc.addIceCandidate(new RTCIceCandidate(msg.payload)).catch(() => {});
+          if (pc.remoteDescription && pc.remoteDescription.type) {
+            await pc.addIceCandidate(new RTCIceCandidate(msg.payload)).catch(() => {});
+          } else {
+            pc._pendingIce.push(msg.payload);
+          }
         }
       });
 
