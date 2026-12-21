@@ -77,7 +77,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=*');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://accounts.google.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://checkout.bold.co https://api.web3forms.com https://unpkg.com https://cdn.jsdelivr.net https://elevenlabs.io https://*.elevenlabs.io https://apis.google.com https://accounts.google.com; worker-src 'self' blob: data: https:; child-src 'self' blob: https:; connect-src 'self' https: wss: ws: blob: data: stun: turn: turns:; media-src 'self' data: https: blob:; frame-src 'self' https://checkout.bold.co https://www.youtube.com https://youtube.com https://elevenlabs.io https://*.elevenlabs.io https://calendar.google.com https://meet.google.com https://accounts.google.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://checkout.bold.co https://accounts.google.com;");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://accounts.google.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://checkout.bold.co https://www.paypal.com https://www.sandbox.paypal.com https://*.paypal.com https://*.paypalobjects.com https://api.web3forms.com https://unpkg.com https://cdn.jsdelivr.net https://elevenlabs.io https://*.elevenlabs.io https://apis.google.com https://accounts.google.com; worker-src 'self' blob: data: https:; child-src 'self' blob: https:; connect-src 'self' https: wss: ws: blob: data: stun: turn: turns:; media-src 'self' data: https: blob:; frame-src 'self' https://checkout.bold.co https://www.paypal.com https://www.sandbox.paypal.com https://*.paypal.com https://www.youtube.com https://youtube.com https://elevenlabs.io https://*.elevenlabs.io https://calendar.google.com https://meet.google.com https://accounts.google.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://checkout.bold.co https://www.paypal.com https://www.sandbox.paypal.com https://accounts.google.com;");
   next();
 });
 
@@ -1012,6 +1012,24 @@ app.get('/api/admin/leads.csv', requireAdminAuth, async (req, res) => {
 });
 
 // Standard API Routes
+app.get('/api/paypal-config', (req, res) => {
+  try {
+    const { getPayPalConfig } = require('./netlify/functions/_paypal');
+    const cfg = getPayPalConfig();
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({
+      enabled: cfg.configured,
+      clientId: cfg.configured ? cfg.clientId : '',
+      env: cfg.env,
+      currency: 'USD'
+    });
+  } catch {
+    return res.json({ enabled: false, clientId: '', env: 'sandbox', currency: 'USD' });
+  }
+});
+app.all('/api/paypal-create-order', runNetlifyFunction('./netlify/functions/paypal-create-order.js'));
+app.all('/api/paypal-capture-order', runNetlifyFunction('./netlify/functions/paypal-capture-order.js'));
+app.all('/api/paypal-webhook', runNetlifyFunction('./netlify/functions/paypal-webhook.js'));
 app.all('/api/bold-checkout', runNetlifyFunction('./netlify/functions/bold-checkout.js'));
 app.all('/api/bold-webhook', runNetlifyFunction('./netlify/functions/bold-webhook.js'));
 app.all('/api/contact', runNetlifyFunction('./netlify/functions/contact.js'));

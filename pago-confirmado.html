@@ -32,9 +32,9 @@
         <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Emblema Sol y Luna" style="width: 52px; height: 52px; object-fit: contain;">
       </div>
 
-      <div class="badge-pill" style="margin-bottom: 1rem; background: rgba(78, 97, 78, 0.12); color: var(--primary);">
+      <div class="badge-pill" id="confirmBadgePill" style="margin-bottom: 1rem; background: rgba(78, 97, 78, 0.12); color: var(--primary);">
         <span class="material-symbols-outlined" style="font-size: 16px;">verified_user</span>
-        <span>RESERVA INICIADA CON ÉXITO</span>
+        <span id="confirmBadgeText">RESERVA INICIADA CON ÉXITO</span>
       </div>
 
       <h1 class="headline-md" style="margin-bottom: 1rem;" data-cms="pago_hero_title">
@@ -85,6 +85,9 @@
       </div>
 
       <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="/mi-espacio" class="btn btn-primary" style="font-size: 0.85rem;">
+          Ir a Mi Espacio Holístico
+        </a>
         <a href="/mentorias" class="btn btn-outline" style="font-size: 0.82rem;">
           Ver Más Mentorías
         </a>
@@ -107,6 +110,12 @@
       const amount = urlParams.get('monto') || urlParams.get('amount') || '';
       const currency = urlParams.get('moneda') || urlParams.get('currency') || 'COP';
       const customer = urlParams.get('nombre') || urlParams.get('customer') || '';
+      const gateway = (urlParams.get('gateway') || '').toLowerCase();
+
+      if (gateway === 'paypal') {
+        const badgeText = document.getElementById('confirmBadgeText');
+        if (badgeText) badgeText.textContent = 'PAGO CONFIRMADO VÍA PAYPAL · ACCESO ACTIVADO';
+      }
 
       document.getElementById('summaryService').textContent = service;
       document.getElementById('summaryCustomer').textContent = customer || 'Consultante';

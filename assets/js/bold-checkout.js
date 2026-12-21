@@ -11,6 +11,11 @@
 
   let currentProduct = null;
   let currentCurrency = 'COP'; // COP o USD
+  let currentGateway = 'bold'; // bold o paypal
+  let paypalConfig = { enabled: false, clientId: '', env: 'sandbox', currency: 'USD' };
+  let paypalConfigLoaded = false;
+  let paypalSdkPromise = null;
+  let paypalButtonsRendered = false;
 
   // Formateadores numéricos
   const formatCOP = (num) => '$' + Number(num).toLocaleString('es-CO') + ' COP';
@@ -101,6 +106,27 @@
 
               <div id="boldCheckoutAlert" style="display: none; padding: 0.9rem 1rem; border-radius: 10px; background: #fdf2ef; border: 1px solid #e6b8ad; color: #7a271a; font-size: 0.85rem; margin-bottom: 0.85rem; line-height: 1.45;"></div>
 
+              <!-- Selector de Pasarela de Pago (Bold / PayPal) -->
+              <div id="checkoutGatewaySelector" class="checkout-gateway-selector" style="display: none;">
+                <span class="checkout-gateway-label">Elige tu medio de pago seguro</span>
+                <div class="checkout-gateway-tabs">
+                  <button type="button" class="checkout-gateway-btn active" data-gateway="bold" onclick="window.setCheckoutGateway('bold')">
+                    <span class="checkout-gateway-btn-title">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">account_balance</span>
+                      <span>Bold (Colombia)</span>
+                    </span>
+                    <span class="checkout-gateway-btn-sub">PSE, Tarjetas débito/crédito · COP o USD</span>
+                  </button>
+                  <button type="button" class="checkout-gateway-btn" data-gateway="paypal" onclick="window.setCheckoutGateway('paypal')">
+                    <span class="checkout-gateway-btn-title">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">public</span>
+                      <span>PayPal (Internacional)</span>
+                    </span>
+                    <span class="checkout-gateway-btn-sub">Cuenta PayPal o Tarjeta · Cobro en USD</span>
+                  </button>
+                </div>
+              </div>
+
               <!-- Banner de Medios de Pago Aceptados -->
               <div class="bold-badges-container">
                 <div class="bold-badges-header">
@@ -109,17 +135,31 @@
                 </div>
                 <div class="bold-methods-list">
                   <span class="bold-method-pill">Tarjetas de Crédito y Débito</span>
-                  <span class="bold-method-pill">PSE (Transferencia Segura)</span>
+                  <span class="bold-method-pill">PSE (Colombia)</span>
+                  <span class="bold-method-pill">PayPal Internacional (USD)</span>
                   <span class="bold-method-pill">Cifrado SSL 256 bits</span>
                 </div>
               </div>
 
-              <!-- Botones de Acción -->
-              <div class="bold-actions-stack">
+              <!-- Botones de Acción Bold -->
+              <div id="boldActionsStack" class="bold-actions-stack">
                 <button type="submit" id="boldSubmitBtn" class="btn btn-primary bold-btn-submit">
                   <span class="material-symbols-outlined">shield_with_heart</span>
-                  <span>Continuar al Pago Seguro</span>
+                  <span>Continuar al Pago Seguro con Bold</span>
                 </button>
+              </div>
+
+              <!-- Contenedor PayPal Smart Buttons -->
+              <div id="paypalCheckoutArea" class="checkout-paypal-box" style="display: none;">
+                <p class="checkout-paypal-note">
+                  <span class="material-symbols-outlined" style="font-size: 17px; color: #4e614e;">verified_user</span>
+                  <span>Completa tus datos arriba y haz clic en PayPal para pagar en <strong>USD</strong> de forma cifrada e inmediata.</span>
+                </p>
+                <div id="paypalProcessingStatus" class="checkout-paypal-status">
+                  <span class="material-symbols-outlined" style="font-size: 18px; animation: spin 1s infinite linear;">sync</span>
+                  <span id="paypalStatusText">Confirmando tu pago seguro con PayPal...</span>
+                </div>
+                <div id="paypalButtonsMount"></div>
               </div>
 
               <p class="bold-security-footnote">
@@ -206,6 +246,8 @@
     });
 
     updatePriceDisplay();
+    initPayPalConfigIfNeeded();
+    window.setCheckoutGateway(currentCurrency === 'USD' && paypalConfig.enabled ? 'paypal' : 'bold');
 
     const modal = document.getElementById('boldCheckoutModal');
     modal.style.display = 'flex';
@@ -229,7 +271,292 @@
     document.querySelectorAll('.bold-cur-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-cur') === curr);
     });
+    if (curr === 'COP' && currentGateway === 'paypal') {
+      window.setCheckoutGateway('bold');
+    }
     updatePriceDisplay();
+  };
+
+  function showCheckoutAlert(message, extraOpts) {
+    const alertBox = document.getElementById('boldCheckoutAlert');
+    if (!alertBox) return;
+    alertBox.style.display = 'block';
+    alertBox.textContent = message || 'Verifica tus datos para continuar.';
+    if (extraOpts && extraOpts.requiresUpgrade && extraOpts.upgradeProductId) {
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'btn btn-primary';
+      upBtn.style.cssText = 'margin-top: 0.75rem; width: 100%; font-size: 0.85rem;';
+      upBtn.textContent = 'Continuar con el Plan Mensual ($55 USD / mes)';
+      upBtn.onclick = function () {
+        window.openBoldCheckout(extraOpts.upgradeProductId, currentCurrency);
+      };
+      alertBox.appendChild(document.createElement('br'));
+      alertBox.appendChild(upBtn);
+    }
+  }
+
+  function clearCheckoutAlert() {
+    const alertBox = document.getElementById('boldCheckoutAlert');
+    if (alertBox) {
+      alertBox.style.display = 'none';
+      alertBox.innerHTML = '';
+    }
+  }
+
+  async function initPayPalConfigIfNeeded() {
+    if (paypalConfigLoaded) {
+      const selector = document.getElementById('checkoutGatewaySelector');
+      if (selector) selector.style.display = paypalConfig.enabled ? 'block' : 'none';
+      return paypalConfig;
+    }
+    try {
+      const res = await fetch('/api/paypal-config', { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      if (data && data.enabled && data.clientId) {
+        paypalConfig = data;
+      }
+    } catch (err) {
+      console.warn('No se pudo consultar configuración de PayPal:', err);
+    } finally {
+      paypalConfigLoaded = true;
+      const selector = document.getElementById('checkoutGatewaySelector');
+      if (selector) selector.style.display = paypalConfig.enabled ? 'block' : 'none';
+    }
+    return paypalConfig;
+  }
+
+  function loadPayPalSdk() {
+    if (!paypalConfig.enabled || !paypalConfig.clientId) {
+      return Promise.reject(new Error('PayPal no está configurado.'));
+    }
+    if (window.paypal && typeof window.paypal.Buttons === 'function') {
+      return Promise.resolve(window.paypal);
+    }
+    if (paypalSdkPromise) return paypalSdkPromise;
+
+    paypalSdkPromise = new Promise((resolve, reject) => {
+      const existing = document.getElementById('paypal-js-sdk');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.paypal));
+        existing.addEventListener('error', () => reject(new Error('No se pudo cargar el SDK de PayPal.')));
+        return;
+      }
+      const script = document.createElement('script');
+      script.id = 'paypal-js-sdk';
+      script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypalConfig.clientId)}&currency=USD&intent=capture&locale=es_CO`;
+      script.async = true;
+      script.onload = () => {
+        if (window.paypal && typeof window.paypal.Buttons === 'function') {
+          resolve(window.paypal);
+        } else {
+          reject(new Error('SDK de PayPal no inicializó correctamente.'));
+        }
+      };
+      script.onerror = () => {
+        paypalSdkPromise = null;
+        reject(new Error('Error cargando PayPal. Verifica tu conexión e intenta de nuevo.'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return paypalSdkPromise;
+  }
+
+  function validateCheckoutFormForPayPal() {
+    const nameEl = document.getElementById('boldCustomerName');
+    const emailEl = document.getElementById('boldCustomerEmail');
+    const phoneEl = document.getElementById('boldCustomerPhone');
+    const pwEl = document.getElementById('boldCustomerPassword');
+    const userToken = localStorage.getItem('cata_user_token') || sessionStorage.getItem('cata_user_token') || '';
+
+    const name = (nameEl?.value || '').trim();
+    const email = (emailEl?.value || '').trim();
+    const phone = (phoneEl?.value || '').trim();
+    const password = pwEl?.value || '';
+
+    if (!name) {
+      showCheckoutAlert('Por favor ingresa tu nombre completo antes de continuar con PayPal.');
+      nameEl?.focus();
+      return null;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showCheckoutAlert('Por favor ingresa un correo electrónico válido antes de continuar con PayPal.');
+      emailEl?.focus();
+      return null;
+    }
+    if (!phone) {
+      showCheckoutAlert('Por favor ingresa tu número de WhatsApp o teléfono.');
+      phoneEl?.focus();
+      return null;
+    }
+    if (!userToken && password.length < 6) {
+      showCheckoutAlert('Crea o ingresa una contraseña de mínimo 6 caracteres para guardar tu Hoja de Vida Holística.');
+      pwEl?.focus();
+      return null;
+    }
+
+    clearCheckoutAlert();
+    return { name, email, phone, password, userToken };
+  }
+
+  async function renderPayPalButtonsIfNeeded() {
+    const mount = document.getElementById('paypalButtonsMount');
+    const statusBox = document.getElementById('paypalProcessingStatus');
+    const statusText = document.getElementById('paypalStatusText');
+    if (!mount) return;
+    if (paypalButtonsRendered && mount.childElementCount > 0) return;
+
+    mount.innerHTML = '<div style="text-align:center; padding: 0.75rem; font-size: 0.82rem; color: #6b6156;">Cargando botón seguro de PayPal...</div>';
+
+    try {
+      const paypal = await loadPayPalSdk();
+      mount.innerHTML = '';
+
+      paypal.Buttons({
+        style: {
+          layout: 'vertical',
+          color: 'gold',
+          shape: 'pill',
+          label: 'paypal',
+          height: 46
+        },
+        onClick: function (_data, actions) {
+          const valid = validateCheckoutFormForPayPal();
+          if (!valid) {
+            return actions.reject();
+          }
+          return actions.resolve();
+        },
+        createOrder: async function () {
+          if (!currentProduct) throw new Error('No hay un servicio seleccionado.');
+          const form = validateCheckoutFormForPayPal();
+          if (!form) throw new Error('Completa tus datos para continuar.');
+
+          const reqHeaders = { 'Content-Type': 'application/json' };
+          if (form.userToken) {
+            reqHeaders['Authorization'] = 'Bearer ' + form.userToken;
+          }
+
+          const res = await fetch('/api/paypal-create-order', {
+            method: 'POST',
+            headers: reqHeaders,
+            body: JSON.stringify({
+              serviceId: currentProduct.id,
+              customerName: form.name,
+              customerEmail: form.email,
+              customerPhone: form.phone,
+              customerPassword: form.password
+            })
+          });
+
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok || !data.paypalOrderId) {
+            showCheckoutAlert(
+              (data && data.error) || 'No se pudo iniciar la orden con PayPal. Intenta nuevamente.',
+              data || null
+            );
+            throw new Error((data && data.error) || 'Error creando orden PayPal');
+          }
+
+          if (data.userToken) {
+            localStorage.setItem('cata_user_token', data.userToken);
+            localStorage.setItem('cata_user_email', form.email.toLowerCase());
+            localStorage.setItem('cata_user_name', form.name);
+          }
+
+          return data.paypalOrderId;
+        },
+        onApprove: async function (data) {
+          clearCheckoutAlert();
+          if (statusBox) {
+            statusBox.style.display = 'flex';
+            if (statusText) statusText.textContent = 'Confirmando tu pago seguro con PayPal...';
+          }
+
+          const res = await fetch('/api/paypal-capture-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ paypalOrderId: data.orderID })
+          });
+
+          const capture = await res.json().catch(() => null);
+          if (!res.ok || !capture || !capture.ok) {
+            if (statusBox) statusBox.style.display = 'none';
+            showCheckoutAlert(
+              (capture && capture.error) || 'No pudimos confirmar el cobro en PayPal. Si se realizó un cargo, contáctanos por WhatsApp.'
+            );
+            return;
+          }
+
+          const customerName = document.getElementById('boldCustomerName')?.value.trim() || '';
+          const serviceName = capture.serviceName || currentProduct?.name || 'Proceso Holístico';
+          const amount = capture.amount || currentProduct?.priceUSD || '';
+
+          sessionStorage.setItem('cata_last_order', JSON.stringify({
+            orderId: capture.orderId,
+            captureId: capture.captureId || '',
+            gateway: 'paypal',
+            serviceName,
+            amount,
+            currency: 'USD',
+            customerName,
+            date: new Date().toISOString()
+          }));
+
+          window.location.href = `/pago-confirmado?orderId=${encodeURIComponent(capture.orderId)}` +
+            `&gateway=paypal` +
+            `&servicio=${encodeURIComponent(serviceName)}` +
+            `&monto=${encodeURIComponent(amount)}` +
+            `&moneda=USD` +
+            `&nombre=${encodeURIComponent(customerName)}`;
+        },
+        onCancel: function () {
+          if (statusBox) statusBox.style.display = 'none';
+          showCheckoutAlert('Pago con PayPal cancelado. Puedes intentarlo nuevamente o elegir Bold.');
+        },
+        onError: function (err) {
+          if (statusBox) statusBox.style.display = 'none';
+          const alertBox = document.getElementById('boldCheckoutAlert');
+          if (!alertBox || alertBox.style.display === 'none') {
+            console.error('Error en flujo PayPal:', err);
+            showCheckoutAlert('Ocurrió un inconveniente al conectar con PayPal. Intenta de nuevo.');
+          }
+        }
+      }).render('#paypalButtonsMount');
+
+      paypalButtonsRendered = true;
+    } catch (err) {
+      mount.innerHTML = '';
+      showCheckoutAlert(err.message || 'No se pudo cargar PayPal en este momento.');
+    }
+  }
+
+  window.setCheckoutGateway = function (gateway) {
+    currentGateway = gateway === 'paypal' && paypalConfig.enabled ? 'paypal' : 'bold';
+
+    document.querySelectorAll('.checkout-gateway-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-gateway') === currentGateway);
+    });
+
+    const boldStack = document.getElementById('boldActionsStack');
+    const paypalArea = document.getElementById('paypalCheckoutArea');
+
+    if (currentGateway === 'paypal') {
+      if (currentCurrency !== 'USD') {
+        currentCurrency = 'USD';
+        document.querySelectorAll('.bold-cur-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-cur') === 'USD');
+        });
+        updatePriceDisplay();
+      }
+      if (boldStack) boldStack.style.display = 'none';
+      if (paypalArea) paypalArea.style.display = 'block';
+      renderPayPalButtonsIfNeeded();
+    } else {
+      if (boldStack) boldStack.style.display = 'flex';
+      if (paypalArea) paypalArea.style.display = 'none';
+    }
   };
 
   function updatePriceDisplay() {
@@ -475,6 +802,7 @@
   // Inicializar al cargar el DOM
   document.addEventListener('DOMContentLoaded', function () {
     createCheckoutModal();
+    initPayPalConfigIfNeeded();
 
     // Enlazar botones que tengan data-bold-product
     document.querySelectorAll('[data-bold-product]').forEach(btn => {
