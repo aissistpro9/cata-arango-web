@@ -899,6 +899,8 @@
       const overlay = document.getElementById('welcomeOverlay');
       if (overlay) {
         overlay.classList.add('hidden');
+        overlay.style.display = 'none';
+        overlay.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       }
       try {
@@ -914,6 +916,8 @@
     function openWelcomeScreen() {
       const overlay = document.getElementById('welcomeOverlay');
       if (overlay) {
+        overlay.style.display = '';
+        overlay.setAttribute('aria-hidden', 'false');
         overlay.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         document.body.style.overflow = 'hidden';
