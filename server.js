@@ -814,8 +814,8 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// 2. Panel de Autogestión (Acceso privado exclusivamente por slug secreto)
-app.get(['/transcendamos333', '/trascendamos333'], (req, res) => {
+// 2. Panel de Autogestión (Acceso directo por /panel/* y alias retrocompatible /transcendamos333/*)
+app.get(['/panel', '/panel/:section', '/transcendamos333', '/transcendamos333/:section', '/trascendamos333', '/trascendamos333/:section'], (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(__dirname, 'admin.html'));

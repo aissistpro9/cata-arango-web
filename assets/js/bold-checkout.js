@@ -11,7 +11,7 @@
 
   let currentProduct = null;
   let currentCurrency = 'COP'; // COP o USD
-  let currentGateway = 'bold'; // bold o paypal
+  let currentGateway = 'bold'; // bold, paypal o western
   let paypalConfig = { enabled: false, clientId: '', env: 'sandbox', currency: 'USD' };
   let paypalConfigLoaded = false;
   let paypalSdkPromise = null;
@@ -50,7 +50,7 @@
             <div class="bold-product-card">
               <div class="bold-product-meta">
                 <span id="boldProductBadge" class="bold-product-badge">Mentoría 1 a 1</span>
-                <span id="boldProductDuration" class="bold-product-duration">1.5 Horas</span>
+                <span id="boldProductDuration" class="bold-product-duration">1 Hora (60 min)</span>
               </div>
               <h4 id="boldProductName" class="bold-product-name">Regreso a Ti</h4>
               <p id="boldProductDesc" class="bold-product-desc">
@@ -106,23 +106,30 @@
 
               <div id="boldCheckoutAlert" style="display: none; padding: 0.9rem 1rem; border-radius: 10px; background: #fdf2ef; border: 1px solid #e6b8ad; color: #7a271a; font-size: 0.85rem; margin-bottom: 0.85rem; line-height: 1.45;"></div>
 
-              <!-- Selector de Pasarela de Pago (Bold / PayPal) -->
-              <div id="checkoutGatewaySelector" class="checkout-gateway-selector" style="display: none;">
+              <!-- Selector de Pasarela de Pago (Bold / PayPal / Western Union) -->
+              <div id="checkoutGatewaySelector" class="checkout-gateway-selector" style="display: block;">
                 <span class="checkout-gateway-label">Elige tu medio de pago seguro</span>
-                <div class="checkout-gateway-tabs">
+                <div class="checkout-gateway-tabs" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
                   <button type="button" class="checkout-gateway-btn active" data-gateway="bold" onclick="window.setCheckoutGateway('bold')">
                     <span class="checkout-gateway-btn-title">
                       <span class="material-symbols-outlined" style="font-size: 18px;">account_balance</span>
                       <span>Bold (Colombia)</span>
                     </span>
-                    <span class="checkout-gateway-btn-sub">PSE, Tarjetas débito/crédito · COP o USD</span>
+                    <span class="checkout-gateway-btn-sub">PSE, Tarjetas · COP o USD</span>
                   </button>
-                  <button type="button" class="checkout-gateway-btn" data-gateway="paypal" onclick="window.setCheckoutGateway('paypal')">
+                  <button type="button" class="checkout-gateway-btn" id="paypalGatewayTabBtn" data-gateway="paypal" style="display: none;" onclick="window.setCheckoutGateway('paypal')">
                     <span class="checkout-gateway-btn-title">
                       <span class="material-symbols-outlined" style="font-size: 18px;">public</span>
                       <span>PayPal (Internacional)</span>
                     </span>
-                    <span class="checkout-gateway-btn-sub">Cuenta PayPal o Tarjeta · Cobro en USD</span>
+                    <span class="checkout-gateway-btn-sub">PayPal o Tarjeta · USD</span>
+                  </button>
+                  <button type="button" class="checkout-gateway-btn" data-gateway="western" onclick="window.setCheckoutGateway('western')">
+                    <span class="checkout-gateway-btn-title">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">payments</span>
+                      <span>Western Union</span>
+                    </span>
+                    <span class="checkout-gateway-btn-sub">Giro internacional · MTCN</span>
                   </button>
                 </div>
               </div>
@@ -137,6 +144,7 @@
                   <span class="bold-method-pill">Tarjetas de Crédito y Débito</span>
                   <span class="bold-method-pill">PSE (Colombia)</span>
                   <span class="bold-method-pill">PayPal Internacional (USD)</span>
+                  <span class="bold-method-pill">Western Union</span>
                   <span class="bold-method-pill">Cifrado SSL 256 bits</span>
                 </div>
               </div>
@@ -160,6 +168,33 @@
                   <span id="paypalStatusText">Confirmando tu pago seguro con PayPal...</span>
                 </div>
                 <div id="paypalButtonsMount"></div>
+              </div>
+
+              <!-- Contenedor Western Union -->
+              <div id="westernUnionCheckoutArea" style="display: none; background: #fbf8f1; border: 1.5px solid #d7c3a3; border-radius: 14px; padding: 1.15rem 1.25rem; margin-top: 0.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: #3d342d;">
+                  <span class="material-symbols-outlined" style="font-size: 20px; color: #8c7355;">payments</span>
+                  <strong style="font-size: 0.95rem;">Datos para Giro por Western Union</strong>
+                </div>
+                <div style="background: #ffffff; border: 1px solid #e6dccb; border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.86rem; color: #2f342e; display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem;">
+                  <div><strong>Nombre:</strong> Aura Catalina Arango Rivera</div>
+                  <div><strong>Cédula:</strong> 1017169286</div>
+                  <div><strong>Ciudad:</strong> Medellín, Antioquia (Colombia)</div>
+                  <div><strong>Valor a enviar:</strong> <span id="wuAmountDisplay" style="color: #8c7355; font-weight: 700;">$88 USD</span></div>
+                </div>
+                <p style="font-size: 0.82rem; color: #5a4f44; line-height: 1.5; margin: 0 0 0.9rem;">
+                  Realiza tu giro en cualquier punto o app de <strong>Western Union</strong> y envíanos el comprobante o número <strong>MTCN</strong> por WhatsApp o al correo <strong>trascedamosjuntos89@gmail.com</strong> para confirmar tu pago y activar tu acceso de inmediato.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+                  <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;" onclick="window.sendWesternUnionReceipt('whatsapp')">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">send</span>
+                    <span>Enviar comprobante Western Union</span>
+                  </button>
+                  <button type="button" class="btn btn-outline" style="width: 100%; cursor: pointer; font-size: 0.82rem; padding: 0.65rem 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="window.sendWesternUnionReceipt('email')">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">mail</span>
+                    <span>O enviar comprobante por Correo (trascedamosjuntos89@gmail.com)</span>
+                  </button>
+                </div>
               </div>
 
               <p class="bold-security-footnote">
@@ -305,9 +340,12 @@
   }
 
   async function initPayPalConfigIfNeeded() {
+    const selector = document.getElementById('checkoutGatewaySelector');
+    const paypalTab = document.getElementById('paypalGatewayTabBtn');
+    if (selector) selector.style.display = 'block';
+
     if (paypalConfigLoaded) {
-      const selector = document.getElementById('checkoutGatewaySelector');
-      if (selector) selector.style.display = paypalConfig.enabled ? 'block' : 'none';
+      if (paypalTab) paypalTab.style.display = paypalConfig.enabled ? '' : 'none';
       return paypalConfig;
     }
     try {
@@ -320,8 +358,8 @@
       console.warn('No se pudo consultar configuración de PayPal:', err);
     } finally {
       paypalConfigLoaded = true;
-      const selector = document.getElementById('checkoutGatewaySelector');
-      if (selector) selector.style.display = paypalConfig.enabled ? 'block' : 'none';
+      if (selector) selector.style.display = 'block';
+      if (paypalTab) paypalTab.style.display = paypalConfig.enabled ? '' : 'none';
     }
     return paypalConfig;
   }
@@ -533,7 +571,13 @@
   }
 
   window.setCheckoutGateway = function (gateway) {
-    currentGateway = gateway === 'paypal' && paypalConfig.enabled ? 'paypal' : 'bold';
+    if (gateway === 'western') {
+      currentGateway = 'western';
+    } else if (gateway === 'paypal' && paypalConfig.enabled) {
+      currentGateway = 'paypal';
+    } else {
+      currentGateway = 'bold';
+    }
 
     document.querySelectorAll('.checkout-gateway-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-gateway') === currentGateway);
@@ -541,6 +585,7 @@
 
     const boldStack = document.getElementById('boldActionsStack');
     const paypalArea = document.getElementById('paypalCheckoutArea');
+    const westernArea = document.getElementById('westernUnionCheckoutArea');
 
     if (currentGateway === 'paypal') {
       if (currentCurrency !== 'USD') {
@@ -552,10 +597,53 @@
       }
       if (boldStack) boldStack.style.display = 'none';
       if (paypalArea) paypalArea.style.display = 'block';
+      if (westernArea) westernArea.style.display = 'none';
       renderPayPalButtonsIfNeeded();
+    } else if (currentGateway === 'western') {
+      if (boldStack) boldStack.style.display = 'none';
+      if (paypalArea) paypalArea.style.display = 'none';
+      if (westernArea) westernArea.style.display = 'block';
+      updatePriceDisplay();
     } else {
       if (boldStack) boldStack.style.display = 'flex';
       if (paypalArea) paypalArea.style.display = 'none';
+      if (westernArea) westernArea.style.display = 'none';
+    }
+  };
+
+  window.sendWesternUnionReceipt = function (channel) {
+    if (!currentProduct) return;
+    const config = window.BOLD_CONFIG || {};
+    const name = document.getElementById('boldCustomerName')?.value.trim() || '(Tu nombre)';
+    const email = document.getElementById('boldCustomerEmail')?.value.trim() || '(Tu correo)';
+    const phone = document.getElementById('boldCustomerPhone')?.value.trim() || '(Tu WhatsApp)';
+    const amountText = `${formatUSD(currentProduct.priceUSD)} / ${formatCOP(currentProduct.priceCOP)}`;
+
+    const message =
+      `Hola Catalina, acabo de realizar / voy a enviar mi pago por Western Union:\n\n` +
+      `• Servicio: ${currentProduct.name}\n` +
+      `• Valor: ${amountText}\n` +
+      `• Destinatario: Aura Catalina Arango Rivera (Cédula 1017169286 · Medellín, Antioquia, Colombia)\n` +
+      `• Mi Nombre: ${name}\n` +
+      `• Mi Correo: ${email}\n` +
+      `• Mi WhatsApp: ${phone}\n` +
+      `• Número MTCN / Comprobante: [adjunto o escribo aquí]\n\n` +
+      `Por favor confirmar mi pago y activar mi acceso. ¡Muchas gracias!`;
+
+    if (channel === 'email') {
+      const contactEmail = config.contactEmail || 'trascedamosjuntos89@gmail.com';
+      const subject = `Comprobante Western Union · ${currentProduct.shortName || currentProduct.name}`;
+      window.location.href = `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      return;
+    }
+
+    const waPhone = config.whatsappNumber || '573143385095';
+    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
+    const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.location.href = waUrl;
+    } else {
+      window.open(waUrl, '_blank');
     }
   };
 
@@ -563,6 +651,7 @@
     if (!currentProduct) return;
     const priceVal = document.getElementById('boldPriceValue');
     const priceSec = document.getElementById('boldPriceSecondary');
+    const wuAmt = document.getElementById('wuAmountDisplay');
 
     if (currentCurrency === 'COP') {
       priceVal.textContent = formatCOP(currentProduct.priceCOP);
@@ -570,6 +659,9 @@
     } else {
       priceVal.textContent = formatUSD(currentProduct.priceUSD);
       priceSec.textContent = `(${formatCOP(currentProduct.priceCOP)})`;
+    }
+    if (wuAmt) {
+      wuAmt.textContent = `${formatUSD(currentProduct.priceUSD)} (${formatCOP(currentProduct.priceCOP)})`;
     }
   }
 

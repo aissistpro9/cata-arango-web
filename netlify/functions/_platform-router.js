@@ -169,7 +169,7 @@ function createPlatformRouter({
         return res.json({
           success: true,
           role: 'admin',
-          redirectTo: '/transcendamos333',
+          redirectTo: '/panel',
           token: signAdminToken()
         });
       }
@@ -359,6 +359,102 @@ function createPlatformRouter({
   router.post('/me/notifications/read', requireUserAuth, async (req, res) => {
     const ok = await supabase.markNotificationsRead(req.holisticUser.email, req.body?.id || '');
     res.json({ success: ok });
+  });
+
+  // CRUD Eliminar notificaciones individuales o leídas
+  router.delete('/me/notifications/:id', requireUserAuth, async (req, res) => {
+    const ok = await supabase.deleteUserNotification(req.holisticUser.email, req.params.id);
+    res.json({ success: ok });
+  });
+
+  router.delete('/me/notifications', requireUserAuth, async (req, res) => {
+    const ok = await supabase.deleteUserNotification(req.holisticUser.email, '');
+    res.json({ success: ok });
+  });
+
+  // Feed progresivo anual de El Despertar ($0): 1 carta semanal liberada por semana + reflexión diaria (365 días)
+  router.get('/me/despertar-feed', requireUserAuth, (req, res) => {
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const dayOfYear = Math.max(1, Math.min(365, Math.floor((now - startOfYear) / 86400000) + 1));
+    const currentWeek = Math.max(1, Math.min(52, Math.ceil(dayOfYear / 7)));
+
+    const WEEKLY_THEMES = [
+      'Soltar el piloto automático y volver al cuerpo',
+      'Reconocer la voz crítica sin obedecerla',
+      'Poner un límite amoroso sin culpa',
+      'Habitar el silencio sin huir hacia la hiperproductividad',
+      'Mirar al niño interior con compasión adulta',
+      'Honrar tu linaje sin cargar lealtades invisibles',
+      'Respirar antes de reaccionar desde la herida',
+      'Elegirte sin esperar validación externa',
+      'Transformar el perfeccionismo en presencia suficiente',
+      'Dar permiso a las emociones incómodas para pasar',
+      'Reconstruir la confianza en tu intuición corporal',
+      'Cerrar ciclos emocionales con gratitud y soberanía'
+    ];
+
+    const DAILY_SEEDS = [
+      'Hoy no tienes que demostrar tu valor; solo habitar tu presencia.',
+      'Respira profundo tres veces antes de decir que sí a algo que tu cuerpo rechaza.',
+      'Lo que hoy te incomoda puede estar mostrándote un límite que necesita nacer.',
+      'Elegirte no es egoísmo: es el inicio de vínculos honestos.',
+      'Tu sistema nervioso aprende paz cuando bajas el ritmo un 10% hoy.',
+      'Observa qué historia te cuentas cuando algo no sale perfecto.',
+      'Hoy practica una pausa consciente de 2 minutos sin pantallas.'
+    ];
+
+    const unlockedLetters = [];
+    for (let w = currentWeek; w >= Math.max(1, currentWeek - 3); w--) {
+      const theme = WEEKLY_THEMES[(w - 1) % WEEKLY_THEMES.length];
+      unlockedLetters.push({
+        week: w,
+        year: now.getFullYear(),
+        title: `Carta de Consciencia · Semana ${w}`,
+        theme,
+        excerpt: `Esta semana trabajamos: "${theme}". Dedica 10 minutos a observar en qué momento del día actúas en automático y escribe qué necesita tu cuerpo hoy.`,
+        unlocked: true
+      });
+    }
+
+    const dailyReflection = {
+      dayOfYear,
+      date: now.toISOString().slice(0, 10),
+      title: `Reflexión Diaria · Día ${dayOfYear} de 365`,
+      message: DAILY_SEEDS[(dayOfYear - 1) % DAILY_SEEDS.length]
+    };
+
+    res.json({
+      success: true,
+      currentWeek,
+      dayOfYear,
+      dailyReflection,
+      weeklyLetters: unlockedLetters,
+      nextUnlockNote: `La Carta de la Semana ${Math.min(52, currentWeek + 1)} se habilitará automáticamente el próximo lunes.`
+    });
+  });
+
+  // Guardar grabación de sesión en vivo (Biblioteca de Grabaciones o Bitácora 1 a 1)
+  router.post('/live-recordings', requireAdminAuth, async (req, res) => {
+    try {
+      const { title, serviceScope, fileUrl, description, durationSeconds } = req.body || {};
+      if (!title) return res.status(400).json({ error: 'Título de grabación requerido.' });
+      const saved = await supabase.createResource({
+        title: security.sanitizeHeaderText(title, 140),
+        description: security.sanitizeHeaderText(
+          description || `Grabación oficial de sesión en vivo (${Math.round((Number(durationSeconds) || 0) / 60)} min).`,
+          400
+        ),
+        resourceType: 'recording',
+        fileUrl: String(fileUrl || '').trim(),
+        contentMarkdown: '',
+        serviceScope: String(serviceScope || 'membresia-refugio').trim(),
+        archetypeTag: ''
+      });
+      res.status(201).json({ success: true, recording: saved });
+    } catch (err) {
+      res.status(500).json({ error: 'No se pudo registrar la grabación.' });
+    }
   });
 
   // Cancelar renovación automática de suscripción mensual

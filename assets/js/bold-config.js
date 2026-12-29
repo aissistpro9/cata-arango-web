@@ -50,12 +50,12 @@ window.BOLD_CONFIG = {
   products: {
     "regreso-a-ti": {
       id: "regreso-a-ti",
-      name: "Regreso a Ti — Mentoría Individual (90 min)",
+      name: "Regreso a Ti — Mentoría Individual (60 min)",
       shortName: "Regreso a Ti",
       category: "Mentoría 1 a 1",
       priceUSD: 88,
       priceCOP: 360000,
-      duration: "1 sesión de 90 minutos",
+      duration: "1 sesión de 60 minutos (1 hora)",
       badge: "Nivel Inicial",
       description: "Identificación del bloqueo emocional raíz, reconexión con tu cuerpo, ejercicio de escritura terapéutico y audio guiado de 5 a 7 min."
     },
@@ -66,9 +66,9 @@ window.BOLD_CONFIG = {
       category: "Inmersión 3 Semanas",
       priceUSD: 222,
       priceCOP: 900000,
-      duration: "3 sesiones de 90 minutos c/u",
+      duration: "3 sesiones de 70 minutos c/u",
       badge: "Inmersión Recomendada",
-      description: "Mapeo y desprogramación del bloqueo raíz primario, sanación de la herida del niño interior, abandono, culpa, heridas o traumas identificados en sesión y ritual de soberanía."
+      description: "Mapeo y desprogramación del bloqueo raíz primario, sanación de la herida del niño interior, acompañamiento cercano y sesiones grabadas y guardadas en tu bitácora."
     },
     "renacer-interno": {
       id: "renacer-interno",
@@ -112,7 +112,7 @@ window.BOLD_CONFIG = {
       priceCOP: 70000,
       duration: "Mensual Recurrente",
       badge: "Nivel I",
-      description: "1 audio semanal progresivo de reprogramación subconsciente, La Voz Que Habita En Mí - Sanando Mi Diálogo Interno (PDF) y acceso a la Bóveda Activa."
+      description: "3 audios al mes progresivos de reprogramación de creencias y memoria intracelular, La Voz Que Habita En Mí - Sanando Mi Diálogo Interno (PDF) y biblioteca con acceso a audios de los meses anteriores."
     },
     "membresia-refugio": {
       id: "membresia-refugio",
@@ -123,7 +123,7 @@ window.BOLD_CONFIG = {
       priceCOP: 185000,
       duration: "Mensual Recurrente",
       badge: "Nivel II · Recomendado",
-      description: "2 círculos en vivo al mes por Zoom con Catalina Arango, canal privado de WhatsApp con Cata y sesiones de preguntas en vivo."
+      description: "1 sesión grupal Q&A en vivo al mes con Catalina Arango, canal privado de WhatsApp con Cata y 2 audios al mes + grabaciones disponibles."
     },
     "membresia-santuario": {
       id: "membresia-santuario",
@@ -134,7 +134,7 @@ window.BOLD_CONFIG = {
       priceCOP: 1200000,
       duration: "Mensual Recurrente",
       badge: "Nivel III · VIP",
-      description: "1 sesión en vivo al mes de manera grupal, 1 audio semanal + canal prioritario de WhatsApp y pase total (Despertar + Memoria Sagrada + El Refugio)."
+      description: "2 sesiones en vivo al mes de manera grupal, 1 audio semanal + canal prioritario de WhatsApp y acceso total (Despertar + Memoria Sagrada + El Refugio)."
     }
   }
 };

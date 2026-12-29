@@ -92,7 +92,7 @@
         </p>
 
         <p class="hero-mystic-text" data-cms="comunidad_hero_text">
-          Círculos en vivo por Zoom, canal privado de introspección y programas de autorregulación guiados por Catalina Arango Rivera.
+          Círculos en vivo dentro de la plataforma, canal privado de introspección y programas de autorregulación guiados por Catalina Arango Rivera.
         </p>
 
       </div>
@@ -107,191 +107,267 @@
     <section id="sacredThreeContainer" class="section" style="padding-top: 2rem; position: relative; overflow: hidden;">
       <div class="container" style="position: relative; z-index: 2;">
         
-        <div style="text-align: center; max-width: 700px; margin: 0 auto 3rem;">
+        <div style="text-align: center; max-width: 720px; margin: 0 auto 2.5rem;">
           <div class="section-crest">
             <span class="section-crest-line"></span>
             <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="Emblema Sol y Luna" class="sol-luna-icon sol-luna-sm">
             <span class="section-crest-line"></span>
           </div>
-          <span class="eyebrow" style="justify-content: center; margin-bottom: 0.5rem;">MEMBRESÍAS MENSUALES</span>
-          <h2 class="headline-lg">Círculos de Práctica & Acompañamiento</h2>
+          <span class="eyebrow" style="justify-content: center; margin-bottom: 0.5rem;">ESPACIOS GRATUITOS &amp; MEMBRESÍAS DE PAGO</span>
+          <h2 class="headline-lg">Círculos de Práctica &amp; Acompañamiento</h2>
           <p class="body-md" style="margin-top: 0.75rem;">
-            Elige el nivel de profundidad que mejor se ajuste a tu momento y camina en tribu con almas en tu misma sintonía.
+            Hemos separado claramente nuestro contenido gratuito de las membresías y programas de pago para que elijas con total claridad.
           </p>
+
+          <!-- Pestañas visuales Contenido Gratuito vs Programas y Membresías de Pago -->
+          <div id="communityFilterTabs" style="display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; margin-top: 1.5rem; padding: 0.45rem; background: rgba(47, 52, 46, 0.08); border-radius: 999px; border: 1px solid rgba(116, 136, 115, 0.22);">
+            <button type="button" class="btn btn-primary" data-community-tab="all" onclick="filterCommunitySections('all', this)" style="padding: 0.55rem 1.25rem; font-size: 0.82rem; border: none; cursor: pointer;">Ver Todo</button>
+            <button type="button" class="btn btn-outline" data-community-tab="free" onclick="filterCommunitySections('free', this)" style="padding: 0.55rem 1.25rem; font-size: 0.82rem; cursor: pointer;">Contenido Gratuito ($0)</button>
+            <button type="button" class="btn btn-outline" data-community-tab="paid" onclick="filterCommunitySections('paid', this)" style="padding: 0.55rem 1.25rem; font-size: 0.82rem; cursor: pointer;">Programas y Membresías de Pago</button>
+          </div>
         </div>
 
-        <div class="community-tiers-grid">
-
-          <!-- TIER 1: EL DESPERTAR ($0) -->
-          <div class="pricing-card">
-            <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
+        <!-- ================================================================
+             BLOQUE 1: CONTENIDO GRATUITO (EL DESPERTAR $0 + ESCÁNER)
+             ================================================================ -->
+        <div id="contenido-gratuito" data-section-type="free" style="margin-bottom: 4rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem; padding-bottom: 0.85rem; border-bottom: 1.5px solid rgba(116, 136, 115, 0.25);">
             <div>
-              <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
-                <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
-                <span>Nivel 0 · Gratuito</span>
-              </span>
-              <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL DESPERTAR</h3>
-              <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
-                <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel1_price">$0</span>
-                <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD · LIBRE</span>
-              </div>
-              <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel1_desc">
-                Un espacio abierto y gratuito para desarmar el piloto automático y reconectar con tu cuerpo.
-              </p>
-
-              <div class="pricing-card-box">
-                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>1 audio semanal progresivo (de 7 a 12 min)</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>Carta de consciencia semanal (reflexiones)</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>Canal abierto de WhatsApp de reflexiones</span>
-                  </li>
-                </ul>
-              </div>
+              <span class="eyebrow" style="color: var(--primary); margin-bottom: 0.2rem; display: block;">ACCESO LIBRE · SIN COSTO</span>
+              <h3 class="headline-md" style="margin: 0;">Contenido Gratuito</h3>
             </div>
-            <div style="position: relative; z-index: 1;">
-              <a href="/contacto" class="btn btn-primary" style="width: 100%;">
-                <span>Unirme Gratis</span>
-              </a>
-            </div>
+            <span class="badge-pill" style="background: rgba(116, 136, 115, 0.14); color: var(--primary); font-weight: 700;">$0 USD · Abierto para ti</span>
           </div>
 
-          <!-- TIER 2: MEMORIA SAGRADA ($17) -->
-          <div class="pricing-card">
-            <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
-            <div>
-              <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
-                <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
-                <span>Nivel 1 · Autoguiado</span>
-              </span>
-              <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">MEMORIA SAGRADA</h3>
-              <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
-                <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel2_price">$17</span>
-                <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD / MES</span>
-              </div>
-              <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel2_desc">
-                Reprogramación subconsciente y sanación celular. Disuelve lealtades invisibles a tu ritmo.
-              </p>
+          <div class="grid grid-2" style="align-items: stretch; gap: 1.75rem;">
+            <!-- TIER 1: EL DESPERTAR ($0) -->
+            <div class="pricing-card">
+              <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
+              <div>
+                <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
+                  <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
+                  <span>Nivel 0 · Gratuito</span>
+                </span>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL DESPERTAR</h3>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
+                  <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel1_price">$0</span>
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD · LIBRE</span>
+                </div>
+                <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel1_desc">
+                  Un espacio abierto y gratuito para desarmar el piloto automático y reconectar con tu cuerpo.
+                </p>
 
-              <div class="pricing-card-box">
-                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>1 audio semanal progresivo de reprogramación</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>La Voz Que Habita En Mí - Sanando Mi Diálogo Interno (PDF)</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>Acceso a la Bóveda Activa (audios acumulados)</span>
-                  </li>
-                </ul>
+                <div class="pricing-card-box">
+                  <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>1 audio al mes progresivo (de 5 a 7 min)</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Escáner de Patrones + Carta de consciencia semanal</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Reflexión diaria + Canal abierto de WhatsApp</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 1;">
+                <a href="/mi-espacio?tab=comunidad" class="btn btn-primary" style="width: 100%;">
+                  <span>Unirme Gratis</span>
+                </a>
               </div>
             </div>
-            <div style="position: relative; z-index: 1;">
-              <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-memoria', 'USD')">
-                <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
-                <span>Unirme en Línea · $17 USD</span>
-              </button>
+
+            <!-- RECURSO GRATUITO: ESCÁNER DE PATRONES -->
+            <div class="pricing-card">
+              <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
+              <div>
+                <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
+                  <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
+                  <span>Herramienta Gratuita</span>
+                </span>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">ESCÁNER DE PATRONES</h3>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
+                  <span class="pricing-price" style="font-size: 2rem;">$0</span>
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD · GRATUITO</span>
+                </div>
+                <p class="body-sm tier-desc" style="position: relative; z-index: 1;">
+                  Test de Rol Inconsciente + Audio somático guiado de 8 minutos para calmar el sistema nervioso y reconocer qué patrón te frena hoy.
+                </p>
+
+                <div class="pricing-card-box">
+                  <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Diagnóstico de rol inconsciente personalizado</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Audio guiado de 8 minutos para regulación emocional</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Acceso inmediato a tu correo electrónico</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 1;">
+                <a href="/#santuario-calma" class="btn btn-primary" style="width: 100%;">
+                  <span>Hacer Mi Escáner Gratis</span>
+                </a>
+              </div>
             </div>
           </div>
+        </div>
 
-          <!-- TIER 3: EL REFUGIO ($45) - RECOMENDADO -->
-          <div class="pricing-card featured">
-            <div class="card-featured-label">
-              <span>Comunidad Más Elegida</span>
-              <span class="card-label-dot"></span>
-              <span>Nivel II · En Vivo</span>
-            </div>
+        <!-- ================================================================
+             BLOQUE 2: PROGRAMAS Y MEMBRESÍAS DE PAGO
+             ================================================================ -->
+        <div id="programas-pago" data-section-type="paid">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem; padding-bottom: 0.85rem; border-bottom: 1.5px solid rgba(167, 127, 96, 0.3);">
             <div>
-              <span class="eyebrow" style="color: #f7d598; display: inline-flex; margin-bottom: 0.5rem;">
-                <span>Círculos Grupales</span>
-              </span>
-              <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL REFUGIO</h3>
-              <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
-                <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel3_price">$45</span>
-                <span style="font-size: 0.75rem; font-weight: 700; color: #f7d598; text-transform: uppercase;">USD / MES</span>
-              </div>
-              <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel3_desc">
-                Contenedor seguro de pares para acompañar tu proceso sin la doctrina de la autoculpa.
-              </p>
-
-              <div class="pricing-card-box">
-                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>2 sesiones grupales Q&amp;A en vivo al mes (Zoom)</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>Canal privado de WhatsApp con Cata</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>1 audio semanal + grabaciones disponibles</span>
-                  </li>
-                </ul>
-              </div>
+              <span class="eyebrow" style="color: var(--secondary); margin-bottom: 0.2rem; display: block;">ACOMPAÑAMIENTO PROFUNDO &amp; EN VIVO</span>
+              <h3 class="headline-md" style="margin: 0;">Programas y Membresías de Pago</h3>
             </div>
-            <div style="position: relative; z-index: 1;">
-              <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-refugio', 'USD')">
-                <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
-                <span>Entrar en Línea · $45 USD</span>
-              </button>
-            </div>
+            <span class="badge-pill" style="background: var(--secondary-container); color: var(--secondary); font-weight: 700;">Bold · PayPal · Western Union</span>
           </div>
 
-          <!-- TIER 4: EL SANTUARIO ($297) - VIP -->
-          <div class="pricing-card">
-            <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
-            <div>
-              <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
-                <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
-                <span>Nivel 3 · VIP Grupal</span>
-              </span>
-              <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL SANTUARIO</h3>
-              <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
-                <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel4_price">$297</span>
-                <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD / MES</span>
-              </div>
-              <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel4_desc">
-                Sesión grupal mensual en vivo + canal prioritario de WhatsApp + acceso total al ecosistema.
-              </p>
+          <div class="grid grid-3" style="align-items: stretch;">
 
-              <div class="pricing-card-box">
-                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span><strong>1 sesión en vivo al mes de manera grupal</strong></span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>1 audio semanal + canal prioritario WhatsApp</span>
-                  </li>
-                  <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
-                    <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
-                    <span>Pase total: Despertar + Memoria + Refugio</span>
-                  </li>
-                </ul>
+            <!-- TIER 2: MEMORIA SAGRADA ($17) -->
+            <div class="pricing-card">
+              <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
+              <div>
+                <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
+                  <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
+                  <span>Nivel 1 · Autoguiado</span>
+                </span>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">MEMORIA SAGRADA</h3>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
+                  <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel2_price">$17</span>
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD / MES</span>
+                </div>
+                <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel2_desc">
+                  Reprogramación subconsciente y sanación celular. Disuelve lealtades invisibles a tu ritmo.
+                </p>
+
+                <div class="pricing-card-box">
+                  <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>3 audios al mes progresivos de reprogramación de creencias y memoria intracelular</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>La Voz Que Habita En Mí - Sanando Mi Diálogo Interno (PDF)</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Biblioteca y acceso a audios de los meses anteriores</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 1;">
+                <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-memoria', 'USD')">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
+                  <span>Unirme en Línea · $17 USD</span>
+                </button>
               </div>
             </div>
-            <div style="position: relative; z-index: 1;">
-              <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-santuario', 'USD')">
-                <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
-                <span>Acceder en Línea · $297 USD</span>
-              </button>
+
+            <!-- TIER 3: EL REFUGIO ($45) - RECOMENDADO -->
+            <div class="pricing-card featured">
+              <div class="card-featured-label">
+                <span>Comunidad Más Elegida</span>
+                <span class="card-label-dot"></span>
+                <span>Nivel II · En Vivo</span>
+              </div>
+              <div>
+                <span class="eyebrow" style="color: #f7d598; display: inline-flex; margin-bottom: 0.5rem;">
+                  <span>Círculos Grupales</span>
+                </span>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL REFUGIO</h3>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
+                  <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel3_price">$45</span>
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #f7d598; text-transform: uppercase;">USD / MES</span>
+                </div>
+                <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel3_desc">
+                  Contenedor seguro de pares para acompañar tu proceso sin la doctrina de la autoculpa.
+                </p>
+
+                <div class="pricing-card-box">
+                  <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>1 sesión grupal Q&amp;A en vivo al mes</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Canal privado de WhatsApp con Cata</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #f7d598; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>2 audios al mes + grabaciones disponibles</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 1;">
+                <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-refugio', 'USD')">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
+                  <span>Entrar en Línea · $45 USD</span>
+                </button>
+              </div>
             </div>
+
+            <!-- TIER 4: EL SANTUARIO ($297) - VIP -->
+            <div class="pricing-card">
+              <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" aria-hidden="true">
+              <div>
+                <span class="eyebrow eyebrow-sol-luna" style="color: #e5c392; display: inline-flex; margin-bottom: 0.5rem;">
+                  <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
+                  <span>Nivel 3 · VIP Grupal</span>
+                </span>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 1;">EL SANTUARIO</h3>
+                <div style="display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; position: relative; z-index: 1;">
+                  <span class="pricing-price" style="font-size: 2rem;" data-cms="comunidad_nivel4_price">$297</span>
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #e5c392; text-transform: uppercase;">USD / MES</span>
+                </div>
+                <p class="body-sm tier-desc" style="position: relative; z-index: 1;" data-cms="comunidad_nivel4_desc">
+                  2 sesiones grupales al mes en vivo + canal prioritario de WhatsApp + acceso total al ecosistema.
+                </p>
+
+                <div class="pricing-card-box">
+                  <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span><strong>2 sesiones en vivo al mes de manera grupal</strong></span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>1 audio semanal + canal prioritario WhatsApp</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 0.4rem;">
+                      <span class="material-symbols-outlined" style="color: #e5c392; font-size: 16px; margin-top: 2px;">check_circle</span>
+                      <span>Acceso total: Despertar + Memoria + Refugio</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 1;">
+                <button type="button" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer;" onclick="openBoldCheckout('membresia-santuario', 'USD')">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">lock</span>
+                  <span>Acceder en Línea · $297 USD</span>
+                </button>
+              </div>
+            </div>
+
           </div>
-
         </div>
 
         <!-- Portal Web Integrado de Comunidad (Gratuita y Niveles de Pago sin salir de la Web) -->
@@ -316,19 +392,19 @@
         </div>
 
         <!-- Featured Section: Programa de Escritura Terapéutica ($55 USD / mes) -->
-        <div style="margin-top: 4rem; background: var(--surface-low); border-radius: var(--radius-xl); padding: clamp(2rem, 5vw, 3.5rem); border: 1px solid rgba(116, 136, 115, 0.15); position: relative; overflow: hidden;">
+        <div data-section-type="paid" style="margin-top: 4rem; background: var(--surface-low); border-radius: var(--radius-xl); padding: clamp(2rem, 5vw, 3.5rem); border: 1px solid rgba(116, 136, 115, 0.15); position: relative; overflow: hidden;">
           <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="card-sol-luna-watermark" style="opacity: 0.10; top: -15px; right: -15px; width: 140px; height: 140px;">
           <div class="grid-12" style="position: relative; z-index: 1;">
             
             <div class="col-span-7" style="display: flex; flex-direction: column; gap: 1rem;">
               <div class="badge-pill" style="background: var(--secondary-container); color: var(--secondary); display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content;">
                 <img src="assets/images/LOGO_SOL_Y_LUNA-removebg.png" alt="" class="sol-luna-icon sol-luna-xs">
-                <span>Programa Autogestionado + Grupal Semanal</span>
+                <span>Programa de Pago · Autogestionado + Grupal Semanal</span>
               </div>
 
               <h2 class="headline-md">Programa de Escritura Terapéutica & Sanación Consciente</h2>
               <p class="body-md">
-                Diseñado para quienes buscan un contenedor profundo e íntimo a su propio ritmo. A través de la <strong>Escritura Terapéutica</strong>, aprendes a desarmar la autoexigencia, reconciliar la sombra y reencontrar tu paz interior.
+                Diseñado para quienes buscan un contenedor profundo e íntimo a su propio ritmo. A través de la <strong>Escritura Terapéutica</strong>, aprendes a desarmar la autoexigencia, reconciliar la sombra y reencontrar tu libertad interior. Reprogramamos tus creencias y sesgos limitantes del ego para resignificar el dolor, tomar mejores decisiones, aprender a elegirte y trabajar la sombra (heridas y traumas), aprendiendo a elegir desde la consciencia y no desde la herida.
               </p>
               <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.92rem;" class="body-sm">
                 <li style="display: flex; align-items: flex-start; gap: 0.55rem;">
@@ -337,7 +413,7 @@
                 </li>
                 <li style="display: flex; align-items: flex-start; gap: 0.55rem;">
                   <span class="material-symbols-outlined" style="color: var(--secondary); font-size: 18px; margin-top: 2px;">check_circle</span>
-                  <span><strong>2. Sesión en vivo de preguntas y respuestas de sanación interior en grupo de 30 min (semanal)</strong></span>
+                  <span><strong>2. Sesión en vivo de preguntas y respuestas de sanación interior grupal de 30 min (semanal)</strong></span>
                 </li>
                 <li style="display: flex; align-items: flex-start; gap: 0.55rem;">
                   <span class="material-symbols-outlined" style="color: var(--secondary); font-size: 18px; margin-top: 2px;">check_circle</span>
@@ -477,6 +553,18 @@
     function toggleMobileMenu() {
       const drawer = document.getElementById('mobileNavDrawer');
       drawer.classList.toggle('open');
+    }
+
+    function filterCommunitySections(mode, activeBtn) {
+      document.querySelectorAll('#communityFilterTabs [data-community-tab]').forEach(btn => {
+        const isActive = btn === activeBtn;
+        btn.classList.toggle('btn-primary', isActive);
+        btn.classList.toggle('btn-outline', !isActive);
+      });
+      document.querySelectorAll('[data-section-type]').forEach(sec => {
+        const type = sec.getAttribute('data-section-type');
+        sec.style.display = (mode === 'all' || mode === type) ? '' : 'none';
+      });
     }
   </script>
 

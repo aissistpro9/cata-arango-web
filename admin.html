@@ -879,82 +879,82 @@
       <button type="button" class="sidebar-close-btn" onclick="closeAdminMenu()" aria-label="Cerrar menú"><span class="material-symbols-outlined">close</span></button>
       <div class="sidebar-section-title">Páginas de la Web</div>
       <ul class="sidebar-nav">
-        <li><a href="#" class="active" onclick="switchTab('inicio')">
+        <li><a href="/panel/inicio" class="active" onclick="event.preventDefault(); switchTab('inicio')">
           <span class="material-symbols-outlined">home</span> 1. Inicio (/)
         </a></li>
-        <li><a href="#" onclick="switchTab('sobremi')">
+        <li><a href="/panel/sobremi" onclick="event.preventDefault(); switchTab('sobremi')">
           <span class="material-symbols-outlined">person</span> 2. Sobre Mí (/sobre-mi)
         </a></li>
-        <li><a href="#" onclick="switchTab('mentorias')">
+        <li><a href="/panel/mentorias" onclick="event.preventDefault(); switchTab('mentorias')">
           <span class="material-symbols-outlined">self_improvement</span> 3. Mentorías & Cursos
         </a></li>
-        <li><a href="#" onclick="switchTab('comunidad')">
+        <li><a href="/panel/comunidad" onclick="event.preventDefault(); switchTab('comunidad')">
           <span class="material-symbols-outlined">groups</span> 4. Comunidad Sagrada
         </a></li>
-        <li><a href="#" onclick="switchTab('testimonios')">
+        <li><a href="/panel/testimonios" onclick="event.preventDefault(); switchTab('testimonios')">
           <span class="material-symbols-outlined">reviews</span> 5. Testimonios en Video
         </a></li>
-        <li><a href="#" onclick="switchTab('escaner')">
+        <li><a href="/panel/escaner" onclick="event.preventDefault(); switchTab('escaner')">
           <span class="material-symbols-outlined">psychology</span> 6. Escáner de Patrones
         </a></li>
-        <li><a href="#" onclick="switchTab('contacto')">
+        <li><a href="/panel/contacto" onclick="event.preventDefault(); switchTab('contacto')">
           <span class="material-symbols-outlined">calendar_month</span> 7. Contacto & FAQ
         </a></li>
-        <li><a href="#" onclick="switchTab('pagoconfirmado')">
+        <li><a href="/panel/pagoconfirmado" onclick="event.preventDefault(); switchTab('pagoconfirmado')">
           <span class="material-symbols-outlined">check_circle</span> 8. Pago Confirmado
         </a></li>
       </ul>
 
       <div class="sidebar-section-title">Promociones & Landings</div>
       <ul class="sidebar-nav">
-        <li><a href="#" onclick="switchTab('tirilla')">
+        <li><a href="/panel/tirilla" onclick="event.preventDefault(); switchTab('tirilla')">
           <span class="material-symbols-outlined">campaign</span> Tirilla de Promoción
         </a></li>
-        <li><a href="#" onclick="switchTab('landing1')">
+        <li><a href="/panel/landing1" onclick="event.preventDefault(); switchTab('landing1')">
           <span class="material-symbols-outlined">web</span> Landing 1 (Regreso a Ti)
         </a></li>
-        <li><a href="#" onclick="switchTab('landing2')">
+        <li><a href="/panel/landing2" onclick="event.preventDefault(); switchTab('landing2')">
           <span class="material-symbols-outlined">web</span> Landing 2 (Escritura)
         </a></li>
-        <li><a href="#" onclick="switchTab('landing3')">
+        <li><a href="/panel/landing3" onclick="event.preventDefault(); switchTab('landing3')">
           <span class="material-symbols-outlined">web</span> Landing 3 (Despertar)
         </a></li>
-        <li><a href="#" onclick="switchTab('landing4')">
+        <li><a href="/panel/landing4" onclick="event.preventDefault(); switchTab('landing4')">
           <span class="material-symbols-outlined">rocket_launch</span> Landing 4 (Embudo Comunidad)
         </a></li>
       </ul>
 
       <div class="sidebar-section-title">Plataforma &amp; Comunidad (Software)</div>
       <ul class="sidebar-nav">
-        <li><a href="#" onclick="switchTab('operaciones')">
+        <li><a href="/panel/operaciones" onclick="event.preventDefault(); switchTab('operaciones')">
           <span class="material-symbols-outlined">event_note</span> Operaciones &amp; Agenda
         </a></li>
-        <li><a href="#" onclick="switchTab('metricas')">
+        <li><a href="/panel/metricas" onclick="event.preventDefault(); switchTab('metricas')">
           <span class="material-symbols-outlined">monitoring</span> Panel de Métricas
         </a></li>
-        <li><a href="#" onclick="switchTab('bancoia')">
+        <li><a href="/panel/bancoia" onclick="event.preventDefault(); switchTab('bancoia')">
           <span class="material-symbols-outlined">auto_awesome</span> Banco 120 Guías IA
         </a></li>
-        <li><a href="#" onclick="switchTab('alumnas')">
+        <li><a href="/panel/alumnas" onclick="event.preventDefault(); switchTab('alumnas')">
           <span class="material-symbols-outlined">badge</span> Alumnas &amp; Hojas de Vida
         </a></li>
-        <li><a href="#" onclick="switchTab('recursos')">
+        <li><a href="/panel/recursos" onclick="event.preventDefault(); switchTab('recursos')">
           <span class="material-symbols-outlined">cloud_upload</span> Subir Recursos por Servicio
         </a></li>
-        <li><a href="#" onclick="switchTab('videollamadas')">
+        <li><a href="/panel/videollamadas" onclick="event.preventDefault(); switchTab('videollamadas')">
           <span class="material-symbols-outlined">video_camera_front</span> Salas de Videollamada
         </a></li>
-        <li><a href="#" onclick="switchTab('forocomunidad')">
+        <li><a href="/panel/forocomunidad" onclick="event.preventDefault(); switchTab('forocomunidad')">
           <span class="material-symbols-outlined">forum</span> Comunidad &amp; Publicidad
         </a></li>
       </ul>
 
       <div class="sidebar-section-title">Sistema & Respaldos</div>
       <ul class="sidebar-nav">
-        <li><a href="#" onclick="switchTab('global')">
+        <li><a href="/panel/global" onclick="event.preventDefault(); switchTab('global')">
           <span class="material-symbols-outlined">settings</span> Configuración Global
         </a></li>
-        <li><a href="#" onclick="switchTab('backup')">
+        <li><a href="/panel/backup" onclick="event.preventDefault(); switchTab('backup')">
           <span class="material-symbols-outlined">backup</span> Respaldo & Restaurar
         </a></li>
       </ul>
@@ -2723,7 +2723,7 @@
     function closeAdminMenu() { document.body.classList.remove('admin-menu-open'); }
     window.addEventListener('resize', function() { if (window.innerWidth > 860) closeAdminMenu(); });
 
-    function switchTab(tabId) {
+    function switchTab(tabId, skipUrlPush) {
       closeAdminMenu();
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
@@ -2736,6 +2736,13 @@
 
       const mob = document.getElementById('mobileSectionSelector');
       if (mob) mob.value = tabId;
+
+      if (!skipUrlPush && window.history && typeof window.history.pushState === 'function') {
+        const cleanSlug = `/panel/${encodeURIComponent(tabId)}`;
+        if (window.location.pathname !== cleanSlug) {
+          window.history.pushState({ tabId }, '', cleanSlug);
+        }
+      }
 
       if (['alumnas', 'recursos', 'videollamadas', 'forocomunidad'].includes(tabId)) {
         loadPlatformOverview();
@@ -2756,6 +2763,15 @@
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function syncTabFromUrl() {
+      const m = window.location.pathname.match(/^\/(?:panel|transcendamos333|trascendamos333)\/([a-z0-9_-]+)/i);
+      if (m && m[1] && document.getElementById('tab-' + m[1])) {
+        switchTab(m[1], true);
+      }
+    }
+    window.addEventListener('popstate', syncTabFromUrl);
+    document.addEventListener('DOMContentLoaded', syncTabFromUrl);
 
     function markDirty() {
       isDirty = true;

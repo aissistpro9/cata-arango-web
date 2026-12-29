@@ -1456,6 +1456,19 @@ async function markNotificationsRead(userEmail, id = '') {
   return res.ok;
 }
 
+async function deleteUserNotification(userEmail, id = '') {
+  if (!isSupabaseConfigured() || !userEmail) return false;
+  const cleanEmail = String(userEmail).trim().toLowerCase();
+  const filter = id
+    ? `/rest/v1/holistic_notifications?id=eq.${encodeURIComponent(id)}&user_email=eq.${encodeURIComponent(cleanEmail)}`
+    : `/rest/v1/holistic_notifications?user_email=eq.${encodeURIComponent(cleanEmail)}&is_read=eq.true`;
+  const res = await sbFetch(filter, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=minimal' }
+  });
+  return res.ok;
+}
+
 async function listUsersEligibleForService(serviceScope = 'free', targetEmail = '') {
   if (!isSupabaseConfigured()) return [];
   if (serviceScope === 'personal' && targetEmail) {
@@ -1872,6 +1885,7 @@ module.exports = {
   createNotification,
   listUserNotifications,
   markNotificationsRead,
+  deleteUserNotification,
   listUsersEligibleForService,
   listAdminTasks,
   createAdminTask,

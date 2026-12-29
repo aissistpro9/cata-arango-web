@@ -39,7 +39,9 @@
     "comunidad_refugio_usd": "45",
     "comunidad_refugio_cop": "185.000",
     "comunidad_santuario_usd": "297",
-    "comunidad_santuario_cop": "1.200.000"
+    "comunidad_santuario_cop": "1.200.000",
+    "sobremi_metric2_num": "3",
+    "sobremi_metric2_label": "Años de Trayectoria & Liderazgo"
   },
   "landings": {
     "landing1": {
@@ -54,7 +56,7 @@
       "heroImage": "assets/images/cata_portrait.webp",
       "price": "$88 USD",
       "priceSecondary": "$360.000 COP",
-      "priceNote": "Sesión 1 a 1 de 90 min · Modalidad Virtual o Presencial Medellín",
+      "priceNote": "Sesión 1 a 1 de 60 min (1 hora) · Modalidad Virtual o Presencial Medellín",
       "cta": "Quiero Mi Espacio · $88 USD",
       "ctaAction": "checkout:regreso-a-ti",
       "ctaUrl": "mentorias-y-cursos.html#regreso-a-ti",
@@ -136,7 +138,7 @@
       "heroImage": "assets/images/cata_sobremi_1.jpg",
       "price": "$222 USD",
       "priceSecondary": "$900.000 COP",
-      "priceNote": "3 sesiones de 90 min + Bitácora Semanal + Acompañamiento",
+      "priceNote": "3 sesiones de 70 min c/u + Grabaciones en Bitácora + Acompañamiento cercano",
       "cta": "Iniciar Mi Despertar · $222 USD",
       "ctaAction": "checkout:proceso-despertar",
       "ctaUrl": "mentorias-y-cursos.html#despertar",
@@ -150,18 +152,18 @@
       "features": [
         {
           "icon": "hub",
-          "title": "01 · El Origen (90 min)",
+          "title": "01 · El Origen (70 min)",
           "desc": "Mapeo emocional exhaustivo y desprogramación del bloqueo raíz y mandato inconsciente primario."
         },
         {
           "icon": "child_care",
-          "title": "02 · El Niño Interior (90 min)",
+          "title": "02 · El Niño Interior (70 min)",
           "desc": "Sanación de la herida de abandono, rechazo, culpa inconsciente y heridas o traumas que emerjan en sesión."
         },
         {
           "icon": "shield_moon",
-          "title": "03 · Soberanía & Cierre (90 min)",
-          "desc": "Ritual sagrado de integración, anclaje interior y recuperación del poder personal."
+          "title": "03 · Soberanía & Cierre (70 min)",
+          "desc": "Ritual sagrado de integración, anclaje interior y recuperación del poder personal. Sesiones grabadas en tu bitácora."
         }
       ]
     }
